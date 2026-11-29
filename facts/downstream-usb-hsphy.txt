@@ -1,0 +1,15 @@
+		hsphy@88e3000 {
+			usb-repeater = <0x57e>;
+			dummy-supply = <0x57e>;
+			compatible = "qcom,usb-snps-eusb2-phy";
+			reg = <0x88e3000 0x154 0x88e2000 0x04 0xc276000 0x04>;
+			reg-names = "eusb2_phy_base\0eud_enable_reg\0eud_detect_reg";
+			vdd-supply = <0x233>;
+			vdda12-supply = <0x234>;
+			qcom,vdd-voltage-level = <0x00 0xd6d80 0xd6d80>;
+			clocks = <0x20 0x00 0x24 0x1f>;
+			clock-names = "ref_clk_src\0ref_clk";
+			resets = <0x24 0x15>;
+			reset-names = "phy_reset";
+			phandle = <0x231>;
+		};

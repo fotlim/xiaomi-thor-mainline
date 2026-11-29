@@ -1,0 +1,113 @@
+### sm8450-hdk
+make[1]: Entering directory '/home/builder/thor-mainline/linux/build'
+  DTC [C] arch/arm64/boot/dts/qcom/sm8450-hdk.dtb
+arch/arm64/boot/dts/qcom/sm8450-hdk.dtb: cpu@0 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x04\x00\x00\x00\x00' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8450-hdk.dtb: cpu@100 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x04\x00\x00\x00\x00' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8450-hdk.dtb: cpu@200 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x04\x00\x00\x00\x00' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8450-hdk.dtb: cpu@300 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x04\x00\x00\x00\x00' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8450-hdk.dtb: cpu@400 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x04\x00\x00\x00\x01' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8450-hdk.dtb: cpu@500 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x04\x00\x00\x00\x01' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8450-hdk.dtb: cpu@600 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x04\x00\x00\x00\x01' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8450-hdk.dtb: cpu@700 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x04\x00\x00\x00\x02' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+make[1]: Leaving directory '/home/builder/thor-mainline/linux/build'
+### sm8475-nothing-pong
+make[1]: Entering directory '/home/builder/thor-mainline/linux/build'
+  DTC [C] arch/arm64/boot/dts/qcom/sm8475-nothing-pong.dtb
+arch/arm64/boot/dts/qcom/sm8475-nothing-pong.dtb: cpu@0 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x00' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-nothing-pong.dtb: cpu@100 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x00' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-nothing-pong.dtb: cpu@200 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x00' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-nothing-pong.dtb: cpu@300 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x00' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-nothing-pong.dtb: cpu@400 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x01' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-nothing-pong.dtb: cpu@500 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x01' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-nothing-pong.dtb: cpu@600 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x01' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-nothing-pong.dtb: cpu@700 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x02' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-nothing-pong.dtb: repeater@4f (nxp,eusb2-repeater): 'reset-gpio' does not match any of the regexes: '^pinctrl-[0-9]+$'
+	from schema $id: http://devicetree.org/schemas/phy/nxp,eusb2-repeater.yaml
+arch/arm64/boot/dts/qcom/sm8475-nothing-pong.dtb: /soc@0/geniqup@ac0000/i2c@a94000/codec@34: failed to match any schema with compatible: ['nxp,tfa9873', 'nxp,tfa9872']
+arch/arm64/boot/dts/qcom/sm8475-nothing-pong.dtb: /soc@0/geniqup@ac0000/i2c@a94000/codec@34: failed to match any schema with compatible: ['nxp,tfa9873', 'nxp,tfa9872']
+arch/arm64/boot/dts/qcom/sm8475-nothing-pong.dtb: /soc@0/geniqup@ac0000/i2c@a94000/codec@35: failed to match any schema with compatible: ['nxp,tfa9873', 'nxp,tfa9872']
+arch/arm64/boot/dts/qcom/sm8475-nothing-pong.dtb: /soc@0/geniqup@ac0000/i2c@a94000/codec@35: failed to match any schema with compatible: ['nxp,tfa9873', 'nxp,tfa9872']
+arch/arm64/boot/dts/qcom/sm8475-nothing-pong.dtb: /soc@0/display-subsystem@ae00000/dsi@ae94000/panel@0: failed to match any schema with compatible: ['visionox,nt37705']
+arch/arm64/boot/dts/qcom/sm8475-nothing-pong.dtb: pmic-glink (qcom,sm8475-pmic-glink): compatible: 'oneOf' conditional failed, one must be fixed:
+	['qcom,sm8475-pmic-glink', 'qcom,sm8450-pmic-glink', 'qcom,pmic-glink'] is too long
+	'qcom,sm8475-pmic-glink' is not one of ['qcom,qcm6490-pmic-glink', 'qcom,sc8180x-pmic-glink', 'qcom,sc8280xp-pmic-glink', 'qcom,sm8350-pmic-glink', 'qcom,sm8450-pmic-glink', 'qcom,sm8550-pmic-glink']
+	'qcom,sm8475-pmic-glink' is not one of ['qcom,sm7325-pmic-glink']
+	'qcom,sm8475-pmic-glink' is not one of ['qcom,sm8650-pmic-glink', 'qcom,x1e80100-pmic-glink']
+	'qcom,pmic-glink' was expected
+	'qcom,qcm6490-pmic-glink' was expected
+	'qcom,sm8550-pmic-glink' was expected
+	from schema $id: http://devicetree.org/schemas/soc/qcom/qcom,pmic-glink.yaml
+arch/arm64/boot/dts/qcom/sm8475-nothing-pong.dtb: /pmic-glink: failed to match any schema with compatible: ['qcom,sm8475-pmic-glink', 'qcom,sm8450-pmic-glink', 'qcom,pmic-glink']
+arch/arm64/boot/dts/qcom/sm8475-nothing-pong.dtb: wcn6855-pmu (qcom,wcn6855-pmu): 'vddpmumx-supply' is a required property
+	from schema $id: http://devicetree.org/schemas/regulator/qcom,qca6390-pmu.yaml
+arch/arm64/boot/dts/qcom/sm8475-nothing-pong.dtb: wcn6855-pmu (qcom,wcn6855-pmu): 'vddpmucx-supply' is a required property
+	from schema $id: http://devicetree.org/schemas/regulator/qcom,qca6390-pmu.yaml
+make[1]: Leaving directory '/home/builder/thor-mainline/linux/build'
+### sm8475-xiaomi-diting
+make[1]: Entering directory '/home/builder/thor-mainline/linux/build'
+  DTC [C] arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb: cpu@0 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x00' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb: cpu@100 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x00' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb: cpu@200 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x00' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb: cpu@300 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x00' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb: cpu@400 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x01' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb: cpu@500 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x01' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb: cpu@600 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x01' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb: cpu@700 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x02' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb: eusb2_repeater@4f (nxp,eusb2-repeater): 'reset-gpio' does not match any of the regexes: '^pinctrl-[0-9]+$'
+	from schema $id: http://devicetree.org/schemas/phy/nxp,eusb2-repeater.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb: pmic@2 (qcom,pm8350c): gpio@8800: 'eusb2_reset_ctrl_default' does not match any of the regexes: '-hog(-[0-9]+)?$', '-state$', '^pinctrl-[0-9]+$'
+	from schema $id: http://devicetree.org/schemas/mfd/qcom,spmi-pmic.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb: gpio@8800 (qcom,pm8350c-gpio): 'eusb2_reset_ctrl_default' does not match any of the regexes: '-hog(-[0-9]+)?$', '-state$', '^pinctrl-[0-9]+$'
+	from schema $id: http://devicetree.org/schemas/pinctrl/qcom,pmic-gpio.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb: rsc@17a00000 (qcom,rpmh-rsc): regulators-1:ldo1: Unevaluated properties are not allowed ('regulator_name' was unexpected)
+	from schema $id: http://devicetree.org/schemas/soc/qcom/qcom,rpmh-rsc.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb: regulators-1 (qcom,pm8350c-rpmh-regulators): ldo1: Unevaluated properties are not allowed ('regulator_name' was unexpected)
+	from schema $id: http://devicetree.org/schemas/regulator/qcom,rpmh-regulator.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb: ldo1: regulator_name: b'pm8350c_l1\x00' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+make[1]: Leaving directory '/home/builder/thor-mainline/linux/build'
+### sm8475-xiaomi-thor
+make[1]: Entering directory '/home/builder/thor-mainline/linux/build'
+  DTC [C] arch/arm64/boot/dts/qcom/sm8475-xiaomi-thor.dtb
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-thor.dtb: cpu@0 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x00' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-thor.dtb: cpu@100 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x00' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-thor.dtb: cpu@200 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x00' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-thor.dtb: cpu@300 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x00' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-thor.dtb: cpu@400 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x01' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-thor.dtb: cpu@500 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x01' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-thor.dtb: cpu@600 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x01' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-thor.dtb: cpu@700 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x02' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+make[1]: Leaving directory '/home/builder/thor-mainline/linux/build'

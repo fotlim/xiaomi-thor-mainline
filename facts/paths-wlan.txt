@@ -1,0 +1,9 @@
+/reserved-memory/cnss_wlan_region                                      line 341
+/soc/pinctrl@f000000/cnss_pins/cnss_wlan_en_active                     line 5647
+/soc/pinctrl@f000000/cnss_pins/cnss_wlan_en_active/mux                 line 5650
+/soc/pinctrl@f000000/cnss_pins/cnss_wlan_en_active/config              line 5655
+/soc/pinctrl@f000000/cnss_pins/cnss_wlan_en_sleep                      line 5663
+/soc/pinctrl@f000000/cnss_pins/cnss_wlan_en_sleep/mux                  line 5666
+/soc/pinctrl@f000000/cnss_pins/cnss_wlan_en_sleep/config               line 5671
+/soc/qcom,ipa@3e00000/ipa_smmu_wlan                                    line 13109
+/soc/qmi-tmd-devices/modem/wlan                                        line 20589

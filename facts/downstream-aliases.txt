@@ -1,0 +1,17 @@
+﻿	aliases {
+		swr3 = "/soc/spf_core_platform/lpass-cdc/wsa2-macro@31E0000/wsa2_swr_master";
+		swr2 = "/soc/spf_core_platform/lpass-cdc/va-macro@33F0000/va_swr_master";
+		swr1 = "/soc/spf_core_platform/lpass-cdc/rx-macro@3200000/rx_swr_master";
+		swr0 = "/soc/spf_core_platform/lpass-cdc/wsa-macro@3240000/wsa_swr_master";
+		serial0 = "/soc/qcom,qup_uart@99c000";
+		hsuart0 = "/soc/qcom,qup_uart@894000";
+		ufshc1 = "/soc/ufshc@1d84000";
+		mmc1 = "/soc/sdhci@8804000";
+		i2c0 = "/soc/i2c@994000";
+		i2c1 = "/soc/i2c@a84000";
+		i2c2 = "/soc/i2c@880000";
+		i2c3 = "/soc/i2c@884000";
+		i2c4 = "/soc/i2c@890000";
+		i2c5 = "/soc/i2c@888000";
+		phandle = <0x265>;
+	};

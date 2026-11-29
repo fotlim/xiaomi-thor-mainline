@@ -1,0 +1,2 @@
+/soc/qcom,qup_uart@99c000                                              line 13502
+/soc/qcom,qup_uart@894000                                              line 14853

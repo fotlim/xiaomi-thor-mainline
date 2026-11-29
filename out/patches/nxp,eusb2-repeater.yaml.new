@@ -1,0 +1,80 @@
+# SPDX-License-Identifier: (GPL-2.0 OR BSD-2-Clause)
+%YAML 1.2
+---
+$id: http://devicetree.org/schemas/phy/nxp,eusb2-repeater.yaml#
+$schema: http://devicetree.org/meta-schemas/core.yaml#
+
+title: NXP eUSB2 to USB 2.0 repeater
+
+description: |
+  The NXP eUSB2 repeater converts between eUSB2 and USB 2.0 signalling
+  levels and lets an eUSB2-only PHY drive a legacy USB 2.0 connector. It is
+  controlled over I2C and is modelled as a PHY provider so that the eUSB2
+  PHY can reference it through the "phys" property.
+
+properties:
+  compatible:
+    const: nxp,eusb2-repeater
+
+  reg:
+    maxItems: 1
+
+  "#phy-cells":
+    const: 0
+
+  vdd18-supply:
+    description: 1.8 V supply
+
+  vdd3-supply:
+    description: 3.0 V supply
+
+  reset-gpios:
+    description: GPIO connected to the RESET_N line of the repeater
+    maxItems: 1
+
+  qcom,param-override-seq:
+    description: |
+      Optional sequence of (register, value) pairs, given as an even number
+      of cells, written to the repeater when it is set up in peripheral mode.
+    $ref: /schemas/types.yaml#/definitions/uint32-array
+    minItems: 2
+    maxItems: 8
+
+  qcom,param-override-seq-host:
+    description: |
+      Optional sequence of (register, value) pairs, given as an even number
+      of cells, written to the repeater when it is set up in host mode.
+    $ref: /schemas/types.yaml#/definitions/uint32-array
+    minItems: 2
+    maxItems: 8
+
+required:
+  - compatible
+  - reg
+  - "#phy-cells"
+  - vdd18-supply
+  - vdd3-supply
+
+additionalProperties: false
+
+examples:
+  - |
+    i2c {
+        #address-cells = <1>;
+        #size-cells = <0>;
+
+        repeater@4f {
+            compatible = "nxp,eusb2-repeater";
+            reg = <0x4f>;
+            #phy-cells = <0>;
+
+            vdd18-supply = <&vdd18_1p8>;
+            vdd3-supply = <&vdd3_3p0>;
+
+            reset-gpios = <&gpio 7 GPIO_ACTIVE_HIGH>;
+
+            qcom,param-override-seq = <0x62 0x08 0x00 0x07>;
+            qcom,param-override-seq-host = <0x63 0x08 0x22 0x07>;
+        };
+    };
+...

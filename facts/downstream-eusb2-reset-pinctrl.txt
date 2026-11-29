@@ -1,0 +1,13 @@
+					eusb2_reset_ctrl {
+
+						eusb2_reset_ctrl_default {
+							phandle = <0x57d>;
+							qcom,drive-strength = <0x02>;
+							power-source = <0x01>;
+							bias-disable;
+							output-enable;
+							input-enable;
+							function = "normal";
+							pins = "gpio7";
+						};
+					};

@@ -1,0 +1,10 @@
+		display_panel_vddio {
+			compatible = "regulator-fixed";
+			regulator-name = "display_panel_vddio";
+			regulator-min-microvolt = <0x1b7740>;
+			regulator-max-microvolt = <0x1b7740>;
+			gpio = <0x3c 0x4a 0x00>;
+			enable-active-high;
+			regulator-boot-on;
+			phandle = <0x6ee>;
+		};

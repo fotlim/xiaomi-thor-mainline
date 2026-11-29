@@ -1,0 +1,5 @@
+/soc/spi@990000                                                        line 13811
+/soc/spi@990000/fts@0                                                  line 13831
+/soc/spi@990000/fts@0/fts,cfg_0                                        line 13884
+/soc/spi@994000                                                        line 14052
+/soc/spi@998000                                                        line 14090

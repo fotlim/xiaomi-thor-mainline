@@ -1,0 +1,137 @@
+/*
+ * 探针64：打开 SCSI 命令日志，做一次 write+fsync（预期会卡），让内核把
+ *          「哪条 SCSI 命令超时/被 abort」打到控制台上。
+ *
+ * 这一步故意不 panic：卡住之后由 hung task 检测（30 秒）和 SCSI EH 打印现场。
+ */
+typedef unsigned long u64;
+typedef unsigned int u32;
+typedef long s64;
+
+static inline s64 sc1(s64 n, s64 a)
+{
+	register s64 x8 asm("x8") = n;
+	register s64 x0 asm("x0") = a;
+	asm volatile("svc #0" : "+r"(x0) : "r"(x8) : "memory");
+	return x0;
+}
+static inline s64 sc2(s64 n, s64 a, s64 b)
+{
+	register s64 x8 asm("x8") = n;
+	register s64 x0 asm("x0") = a;
+	register s64 x1 asm("x1") = b;
+	asm volatile("svc #0" : "+r"(x0) : "r"(x8), "r"(x1) : "memory");
+	return x0;
+}
+static inline s64 sc3(s64 n, s64 a, s64 b, s64 c)
+{
+	register s64 x8 asm("x8") = n;
+	register s64 x0 asm("x0") = a;
+	register s64 x1 asm("x1") = b;
+	register s64 x2 asm("x2") = c;
+	asm volatile("svc #0" : "+r"(x0) : "r"(x8), "r"(x1), "r"(x2) : "memory");
+	return x0;
+}
+static inline s64 sc4(s64 n, s64 a, s64 b, s64 c, s64 d)
+{
+	register s64 x8 asm("x8") = n;
+	register s64 x0 asm("x0") = a;
+	register s64 x1 asm("x1") = b;
+	register s64 x2 asm("x2") = c;
+	register s64 x3 asm("x3") = d;
+	asm volatile("svc #0" : "+r"(x0) : "r"(x8), "r"(x1), "r"(x2), "r"(x3) : "memory");
+	return x0;
+}
+static inline s64 sc5(s64 n, s64 a, s64 b, s64 c, s64 d, s64 e)
+{
+	register s64 x8 asm("x8") = n;
+	register s64 x0 asm("x0") = a;
+	register s64 x1 asm("x1") = b;
+	register s64 x2 asm("x2") = c;
+	register s64 x3 asm("x3") = d;
+	register s64 x4 asm("x4") = e;
+	asm volatile("svc #0" : "+r"(x0) : "r"(x8), "r"(x1), "r"(x2), "r"(x3), "r"(x4) : "memory");
+	return x0;
+}
+
+#define SYS_mkdir     34
+#define SYS_mount     40
+#define SYS_openat    56
+#define SYS_close     57
+#define SYS_lseek     62
+#define SYS_write     64
+#define SYS_fsync     82
+#define SYS_nanosleep 101
+
+#define O_RDWR   2
+#define SEEK_SET 0
+
+#define MTDOOPS_BASE  (65536ULL * 512ULL)
+#define LOG_OFF       (MTDOOPS_BASE + 8388608ULL)
+
+static unsigned char buf[4096];
+
+static void slp(long sec)
+{
+	static long ts[2];
+
+	ts[0] = sec;
+	ts[1] = 0;
+	sc2(SYS_nanosleep, (s64)ts, 0);
+}
+
+void _start(void)
+{
+	s64 fd, n;
+
+	sc2(SYS_mkdir, (s64)"/dev", 0755);
+	sc5(SYS_mount, (s64)"devtmpfs", (s64)"/dev", (s64)"devtmpfs", 0, 0);
+	sc2(SYS_mkdir, (s64)"/sys", 0755);
+	sc5(SYS_mount, (s64)"sysfs", (s64)"/sys", (s64)"sysfs", 0, 0);
+	sc2(SYS_mkdir, (s64)"/proc", 0755);
+	sc5(SYS_mount, (s64)"proc", (s64)"/proc", (s64)"proc", 0, 0);
+
+	/* hung task 阈值 30 秒 */
+	fd = sc4(SYS_openat, -100, (s64)"/proc/sys/kernel/hung_task_timeout_secs", 1, 0);
+	if (fd >= 0) {
+		sc3(SYS_write, fd, (s64)"30", 2);
+		sc1(SYS_close, fd);
+	}
+
+	/* 打开 SCSI 命令日志（全部） */
+	fd = sc4(SYS_openat, -100, (s64)"/proc/sys/dev/scsi/logging_level", 1, 0);
+	if (fd >= 0) {
+		sc3(SYS_write, fd, (s64)"0xffffffff", 10);
+		sc1(SYS_close, fd);
+	}
+
+	{
+		int i;
+
+		for (i = 0; i < 4096; i++)
+			buf[i] = 0;
+		{
+			const char *m = "THORLOG1";
+
+			for (i = 0; i < 8; i++)
+				buf[i] = (unsigned char)m[i];
+		}
+		buf[8] = 'S';
+		buf[9] = '4';
+	}
+
+	slp(15);
+
+	fd = sc4(SYS_openat, -100, (s64)"/dev/sda", O_RDWR, 0);
+	if (fd >= 0) {
+		if (sc3(SYS_lseek, fd, (s64)LOG_OFF, SEEK_SET) >= 0) {
+			n = sc3(SYS_write, fd, (s64)buf, 4096);
+			(void)n;
+			/* 这一步预期会卡：SYNCHRONIZE CACHE */
+			sc1(SYS_fsync, fd);
+		}
+	}
+
+	for (;;)
+		slp(3600);
+}

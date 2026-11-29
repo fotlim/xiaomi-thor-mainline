@@ -1,0 +1,6 @@
+/soc/display_panel_vci                                                 line 776
+/soc/display_panel_vddd                                                line 787
+/soc/display_panel_vddio                                               line 798
+/soc/pinctrl@f000000/display_panel_avdd_default                        line 2088
+/soc/pinctrl@f000000/display_panel_avdd_default/config                 line 2091
+/soc/pinctrl@f000000/display_panel_avdd_default/mux                    line 2098

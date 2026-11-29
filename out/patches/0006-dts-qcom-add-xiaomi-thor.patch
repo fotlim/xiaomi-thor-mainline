@@ -1,0 +1,438 @@
+diff --git a/arch/arm64/boot/dts/qcom/sm8475-xiaomi-thor.dts b/arch/arm64/boot/dts/qcom/sm8475-xiaomi-thor.dts
+new file mode 100644
+--- /dev/null
++++ b/arch/arm64/boot/dts/qcom/sm8475-xiaomi-thor.dts
+@@ -0,0 +1,432 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * Xiaomi 12S Ultra (thor) - Qualcomm SM8475 "cape"
++ *
++ * Hardware facts in this file were taken from the vendor device tree that
++ * ships in the stock boot stack (dtbo partition, fragment for "thor"),
++ * decompiled and merged against the stock "cape" base DT, then translated
++ * to the upstream bindings.  Each non-obvious value carries a comment with
++ * its origin; anything that could not be confirmed is marked TODO instead
++ * of being guessed.
++ *
++ * Bring-up order for this board:
++ *   1. reserved-memory + UART + USB      (this revision)
++ *   2. UFS + RPMH regulators             (this revision)
++ *   3. display / panel                   (TODO)
++ *   4. touchscreen                       (TODO)
++ *   5. WiFi/BT (WCN6856 / QCA6490)       (TODO)
++ */
++
++/dts-v1/;
++
++#include <dt-bindings/arm/qcom,ids.h>
++#include <dt-bindings/gpio/gpio.h>
++#include <dt-bindings/input/input.h>
++#include <dt-bindings/pinctrl/qcom,pmic-gpio.h>
++#include <dt-bindings/regulator/qcom,rpmh-regulator.h>
++
++#include "sm8475.dtsi"
++#include "pm8350.dtsi"
++#include "pm8350b.dtsi"
++#include "pm8350c.dtsi"
++#include "pm8450.dtsi"
++#include "pmk8350.dtsi"
++#include "pmr735a.dtsi"
++
++/*
++ * thor keeps the XBL crash/SC regions next to the 0xa6xxxxxx bank instead of
++ * at the stock SM8450 addresses, and its ADSP image lives at 0x9fd00000
++ * (waipio keeps it at 0x85e00000).  The platform defaults would either
++ * reserve the wrong memory or collide with the ADSP region.
++ * xbl_sc is already covered by the platform's xbl_sc_mem2@a6e00000 node.
++ */
++/delete-node/ &adsp_mem;
++/delete-node/ &rmtfs_mem;
++/delete-node/ &xbl_ramdump_mem;
++/delete-node/ &xbl_sc_mem;
++
++/ {
++	model = "Xiaomi 12S Ultra";
++	compatible = "xiaomi,thor", "qcom,sm8475";
++	chassis-type = "handset";
++
++	/* Debug UART is uart7 @0x99c000 (vendor: /soc/qcom,qup_uart@99c000). */
++	aliases {
++		serial0 = &uart7;
++	};
++
++	chosen {
++		#address-cells = <2>;
++		#size-cells = <2>;
++		ranges;
++
++		bootargs = "PMOS_NOSPLASH console=tty0";
++
++		/*
++		 * The bootloader leaves the splash framebuffer at 0xb8000000,
++		 * see the vendor reserved-memory node splash_region
++		 * (reg = <0x00 0xb8000000 0x00 0x2b00000>).
++		 * Panel is a 1440x3200 AMOLED (vendor timing node
++		 * qcom,mdss_dsi_l1_38_0c_0a_dsc_cmd, touch controller reports
++		 * x-max = 14400 / y-max = 32000 in 0.1 mm units).
++		 */
++		framebuffer: framebuffer@b8000000 {
++			compatible = "simple-framebuffer";
++			reg = <0x0 0xb8000000 0x0 0x2b00000>;
++			width = <1440>;
++			height = <3200>;
++			stride = <(1440 * 4)>;
++			format = "a8r8g8b8";
++
++			clocks = <&gcc GCC_DISP_HF_AXI_CLK>;
++		};
++	};
++
++	/*
++	 * Vendor uses a gpio-keys node with a single "vol_up" key on
++	 * PM8350 gpio6 (active low, 32 ms debounce).  Power and volume down
++	 * are wired to the PMK8350 PON block (pwrkey / resin), see below.
++	 */
++	gpio-keys {
++		compatible = "gpio-keys";
++		pinctrl-0 = <&key_vol_up_default>;
++		pinctrl-names = "default";
++
++		key-volume-up {
++			label = "Volume Up";
++			gpios = <&pm8350_gpios 6 GPIO_ACTIVE_LOW>;
++			linux,code = <KEY_VOLUMEUP>;
++			debounce-interval = <32>;
++			wakeup-source;
++		};
++	};
++
++	reserved-memory {
++		/* vendor: xbl_ramdump_region@a6b80000 */
++		xbl_ramdump_mem: memory@a6b80000 {
++			reg = <0x0 0xa6b80000 0x0 0x280000>;
++			no-map;
++		};
++
++		/* vendor: adsp_region@9fd00000 */
++		adsp_mem: memory@9fd00000 {
++			reg = <0x0 0x9fd00000 0x0 0x3100000>;
++			no-map;
++		};
++
++		/* vendor: ramoops@0xa7000000 + mtdoops_pmsg@0xa7000000 */
++		ramoops@a7000000 {
++			compatible = "ramoops";
++			reg = <0x0 0xa7000000 0x0 0x400000>;
++
++			record-size = <0x200000>;
++			pmsg-size = <0x200000>;
++			console-size = <0x200000>;
++			no-map;
++		};
++
++		/* vendor: splash_region, label "cont_splash_region" */
++		splash_region@b8000000 {
++			reg = <0x0 0xb8000000 0x0 0x2b00000>;
++			no-map;
++		};
++
++		/*
++		 * TODO: qcom,rmtfs-mem is not described by the vendor DT
++		 * (it only exposes the legacy qcom,sharedmem-uio node), so its
++		 * real placement is unknown.  Add it together with the modem
++		 * remoteproc once the region can be confirmed on hardware.
++		 */
++	};
++
++	vph_pwr: vph-pwr-regulator {
++		compatible = "regulator-fixed";
++		regulator-name = "vph_pwr";
++		regulator-min-microvolt = <3700000>;
++		regulator-max-microvolt = <3700000>;
++
++		regulator-always-on;
++		regulator-boot-on;
++	};
++};
++
++&apps_rsc {
++	regulators-0 {
++		compatible = "qcom,pm8350-rpmh-regulators";
++		qcom,pmic-id = "b";
++
++		/*
++		 * Supply topology (vendor PMIC description):
++		 *   vdd-l1-l4-supply = <&pm8350_s11>;
++		 *   vdd-l2-l7-supply = <&vreg_bob>;
++		 *   vdd-l3-l5-supply = <&pm8350_s11>;
++		 *   vdd-l6-l9-l10-supply = <&pm8350_s12>;
++		 *
++		 * ARC regulators:
++		 *   s5 - gfx.lvl
++		 *   l8 - lcx.lvl
++		 */
++
++		pm8350_s10: smps10 {
++			regulator-name = "pm8350_s10";
++			regulator-min-microvolt = <1800000>;
++			regulator-max-microvolt = <1800000>;
++		};
++
++		pm8350_s11: smps11 {
++			regulator-name = "pm8350_s11";
++			regulator-min-microvolt = <382000>;
++			regulator-max-microvolt = <1170000>;
++		};
++
++		pm8350_s12: smps12 {
++			regulator-name = "pm8350_s12";
++			regulator-min-microvolt = <1224000>;
++			regulator-max-microvolt = <2040000>;
++		};
++
++		pm8350_l2: ldo2 {
++			regulator-name = "pm8350_l2";
++			regulator-min-microvolt = <2700000>;
++			regulator-max-microvolt = <3300000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		pm8350_l5: ldo5 {
++			regulator-name = "pm8350_l5";
++			regulator-min-microvolt = <720000>;
++			regulator-max-microvolt = <958000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		pm8350_l7: ldo7 {
++			regulator-name = "pm8350_l7";
++			regulator-min-microvolt = <2400000>;
++			regulator-max-microvolt = <3544000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		pm8350_l9: ldo9 {
++			regulator-name = "pm8350_l9";
++			regulator-min-microvolt = <1200000>;
++			regulator-max-microvolt = <1304000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++		};
++	};
++
++	regulators-1 {
++		compatible = "qcom,pm8350c-rpmh-regulators";
++		qcom,pmic-id = "c";
++
++		/*
++		 * Supply topology (vendor PMIC description):
++		 *   vdd-l1-l12-supply = <&pm8350c_s1>;
++		 *   vdd-l2-l8-supply = <&pm8350c_s1>;
++		 *   vdd-l3-l4-l5-l7-l13-supply = <&vreg_bob>;
++		 *   vdd-l6-l9-l11-supply = <&vreg_bob>;
++		 *   vdd-l10-supply = <&pm8350_s12>;
++		 *   vdd-bob-supply = <&vph_pwr>;
++		 *
++		 * ARC regulators:
++		 *   s2 - mxc.lvl
++		 *   s4 - mss.lvl
++		 *   s6 - cx.lvl
++		 */
++
++		pm8350c_s1: smps1 {
++			regulator-name = "pm8350c_s1";
++			regulator-min-microvolt = <1800000>;
++			regulator-max-microvolt = <2024000>;
++		};
++
++		vreg_bob: bob {
++			regulator-name = "vreg_bob";
++			regulator-min-microvolt = <3008000>;
++			regulator-max-microvolt = <3960000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_AUTO>;
++		};
++
++		pm8350c_l2: ldo2 {
++			regulator-name = "pm8350c_l2";
++			regulator-min-microvolt = <1800000>;
++			regulator-max-microvolt = <1980000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		pm8350c_l9: ldo9 {
++			regulator-name = "pm8350c_l9";
++			regulator-min-microvolt = <3300000>;
++			regulator-max-microvolt = <3300000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		pm8350c_l10: ldo10 {
++			regulator-name = "pm8350c_l10";
++			regulator-min-microvolt = <1200000>;
++			regulator-max-microvolt = <1304000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++		};
++	};
++};
++
++&gpi_dma0 {
++	status = "okay";
++};
++
++&gpi_dma1 {
++	status = "okay";
++};
++
++&gpi_dma2 {
++	status = "okay";
++};
++
++&qupv3_id_0 {
++	status = "okay";
++};
++
++&qupv3_id_1 {
++	status = "okay";
++};
++
++&qupv3_id_2 {
++	status = "okay";
++};
++
++/* Voltage rails only. QUP ports other than i2c5 are still to be described. */
++
++/*
++ * NXP eUSB2 repeater (i2c0 on the vendor numbering, i2c5 upstream):
++ *   vendor: /soc/i2c@994000/eusb2_repeater@4f
++ *   3.0 V rail is pm8350_l2, 1.8 V rail is pm8350_s10,
++ *   reset line is PM8350C gpio7.
++ */
++&i2c5 {
++	clock-frequency = <100000>;
++	status = "okay";
++
++	nxp_eusb2_repeater: repeater@4f {
++		compatible = "nxp,eusb2-repeater";
++		reg = <0x4f>;
++
++		vdd18-supply = <&pm8350_s10>;
++		vdd3-supply = <&pm8350_l2>;
++
++		reset-gpios = <&pm8350c_gpios 7 GPIO_ACTIVE_HIGH>;
++		pinctrl-names = "default";
++		pinctrl-0 = <&eusb2_reset_ctrl_default>;
++
++		#phy-cells = <0>;
++
++		/* vendor: qcom,param-override-seq / -host */
++		qcom,param-override-seq = <0x62 0x08 0x00 0x07>;
++		qcom,param-override-seq-host = <0x63 0x08 0x22 0x07>;
++	};
++};
++
++/* vendor: pm8350c pinctrl eusb2_reset_ctrl, pins "gpio7" */
++&pm8350c_gpios {
++	eusb2_reset_ctrl_default: eusb2-reset-ctrl-default-state {
++		pins = "gpio7";
++		function = PMIC_GPIO_FUNC_NORMAL;
++		input-enable;
++		output-enable;
++		bias-disable;
++		power-source = <1>;	/* 1.8 V */
++		qcom,drive-strength = <PMIC_GPIO_STRENGTH_MED>;
++	};
++};
++
++/* vendor: pm8350 pinctrl key_vol_up, pins "gpio6", pull up, input */
++&pm8350_gpios {
++	key_vol_up_default: key-vol-up-default-state {
++		pins = "gpio6";
++		function = PMIC_GPIO_FUNC_NORMAL;
++		bias-pull-up;
++		input-enable;
++		power-source = <1>;	/* 1.8 V */
++	};
++};
++
++&pon_pwrkey {
++	status = "okay";
++};
++
++/* vendor: resin is reported as KEY_VOLUMEDOWN (linux,code = <114>) */
++&pon_resin {
++	linux,code = <KEY_VOLUMEDOWN>;
++	status = "okay";
++};
++
++/* Debug console, matches the pin mux of the vendor 2-wire UART (gpio26/27) */
++&uart7 {
++	status = "okay";
++};
++
++&ufs_mem_hc {
++	status = "okay";
++
++	reset-gpios = <&tlmm 210 GPIO_ACTIVE_LOW>;
++
++	vcc-supply = <&pm8350_l7>;
++	vcc-max-microamp = <1100000>;
++	vccq-supply = <&pm8350_l9>;
++	vccq-max-microamp = <1200000>;
++};
++
++&ufs_mem_phy {
++	status = "okay";
++
++	vdda-phy-supply = <&pm8350_l5>;
++	vdda-pll-supply = <&pm8350c_l10>;
++};
++
++/* USB-C port is USB 2.0 only, eUSB2 PHY + external repeater */
++&usb_1 {
++	qcom,select-utmi-as-pipe-clk;
++	status = "okay";
++};
++
++&usb_1_dwc3 {
++	/* peripheral mode keeps the gadget stack available for early debugging */
++	dr_mode = "peripheral";
++	maximum-speed = "high-speed";
++	phys = <&usb_1_hsphy>;
++	phy-names = "usb2-phy";
++};
++
++&usb_1_hsphy {
++	vdd-supply = <&pm8350_l5>;
++	vdda12-supply = <&pm8350c_l10>;
++
++	phys = <&nxp_eusb2_repeater>;
++
++	status = "okay";
++};
++
++/*
++ * TODO(display): panel is a 1440x3200 AMOLED driven over 4-lane DSI with
++ * DSC; vendor node qcom,mdss_dsi_l1_38_0c_0a_dsc_cmd.  Enable &mdss,
++ * &mdss_dsi0 and &mdss_dsi0_phy once a panel driver exists, together with:
++ *   display_panel_vci   - fixed 3.0 V, enable on tlmm gpio75
++ *   display_panel_vddio - fixed 1.8 V, enable on tlmm gpio74
++ *   display_panel_vddd  - fixed 1.5 V, enable on tlmm gpio64
++ * (vendor regulators display_panel_vci/vddio/vddd, all "regulator-boot-on").
++ *
++ * TODO(touch): FTS-type controller over SPI4 (vendor /soc/spi@990000/fts@0,
++ * vendor compatible is the odd "st,spi", firmware st_fts_l1.ftb; the vendor
++ * string suggests FocalTech, worth confirming on the hardware):
++ *   interrupt-parent = <&tlmm>, interrupts = <21 IRQ_TYPE_EDGE_FALLING>
++ *   reset-gpios = <&tlmm 20 GPIO_ACTIVE_LOW>
++ *   vdd-supply = <&pm8350c_l2> (1.8 V)
++ *   avdd-supply = <&pm8350c_l9> (3.3 V)
++ * No mainline driver exists for it yet.
++ *
++ * TODO(WiFi/BT): WCN6856 (QCA6490) on PCIe0
++ * (vendor /soc/qcom,cnss-qca6490@b0000000):
++ *   wlan-en on tlmm gpio80, bt-en on gpio81, sw-ctrl on gpio82
++ *   PMU rails: pmr735a_s2 (aon), pm8350_s11 (dig), pm8350_s10 (io),
++ *              pm8350c_s1 (rfa1), pm8350_s12 (rfa2), pmr735a_s3 (ipa),
++ *              pmr735a_l7 (ant switch)
++ * Needs the WCN6856 PMU description plus the actual firmware from the
++ * vendor partition.
++ */

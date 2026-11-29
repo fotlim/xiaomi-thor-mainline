@@ -1,0 +1,38 @@
+		dsi_panel_pwr_supply_L1 {
+			#address-cells = <0x01>;
+			#size-cells = <0x00>;
+			phandle = <0x6e8>;
+
+			qcom,panel-supply-entry@2 {
+				reg = <0x02>;
+				qcom,supply-name = "vddd";
+				qcom,supply-min-voltage = <0x16e360>;
+				qcom,supply-max-voltage = <0x16e360>;
+				qcom,supply-enable-load = <0x493e0>;
+				qcom,supply-disable-load = <0x00>;
+				qcom,supply-post-on-sleep = <0x01>;
+				qcom,supply-post-off-sleep = <0x01>;
+			};
+
+			qcom,panel-supply-entry@1 {
+				reg = <0x01>;
+				qcom,supply-name = "vddio";
+				qcom,supply-min-voltage = <0x1b7740>;
+				qcom,supply-max-voltage = <0x1b7740>;
+				qcom,supply-enable-load = <0x493e0>;
+				qcom,supply-disable-load = <0x50>;
+				qcom,supply-post-on-sleep = <0x01>;
+				qcom,supply-post-off-sleep = <0x01>;
+			};
+
+			qcom,panel-supply-entry@0 {
+				reg = <0x00>;
+				qcom,supply-name = "vci";
+				qcom,supply-min-voltage = <0x2dc6c0>;
+				qcom,supply-max-voltage = <0x2dc6c0>;
+				qcom,supply-enable-load = <0x493e0>;
+				qcom,supply-disable-load = <0x00>;
+				qcom,supply-post-on-sleep = <0x01>;
+				qcom,supply-post-off-sleep = <0x01>;
+			};
+		};

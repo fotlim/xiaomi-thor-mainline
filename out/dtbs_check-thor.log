@@ -1,0 +1,24 @@
+make[1]: Entering directory '/home/builder/thor-mainline/linux/build'
+  SCHEMA  Documentation/devicetree/bindings/processed-schema.json
+  DTC [C] arch/arm64/boot/dts/qcom/sm8475-xiaomi-thor.dtb
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-thor.dtb: cpu@0 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x00' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-thor.dtb: cpu@100 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x00' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-thor.dtb: cpu@200 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x00' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-thor.dtb: cpu@300 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x00' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-thor.dtb: cpu@400 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x01' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-thor.dtb: cpu@500 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x01' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-thor.dtb: cpu@600 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x01' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-thor.dtb: cpu@700 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x02' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-thor.dtb: repeater@4f (nxp,eusb2-repeater): qcom,param-override-seq: [98, 8, 0, 7] is too long
+	from schema $id: http://devicetree.org/schemas/phy/nxp,eusb2-repeater.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-thor.dtb: repeater@4f (nxp,eusb2-repeater): qcom,param-override-seq-host: [99, 8, 34, 7] is too long
+	from schema $id: http://devicetree.org/schemas/phy/nxp,eusb2-repeater.yaml
+make[1]: Leaving directory '/home/builder/thor-mainline/linux/build'

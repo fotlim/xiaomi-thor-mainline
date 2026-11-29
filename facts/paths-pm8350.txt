@@ -1,0 +1,7 @@
+/soc/qcom,spmi@c42d000/qcom,pm8350@1                                   line 11258
+/soc/qcom,spmi@c42d000/qcom,pm8350@1/pinctrl@8800                      line 11264
+/soc/qcom,spmi@c42d000/qcom,pm8350@1/pinctrl@8800/key_vol_up           line 11273
+/soc/qcom,spmi@c42d000/qcom,pm8350@1/pinctrl@8800/key_vol_up/key_vol_up_default line 11275
+/soc/qcom,spmi@c42d000/qcom,pm8350@1/pinctrl@8800/pm8350_rear_tof_therm line 11285
+/soc/qcom,spmi@c42d000/qcom,pm8350@1/pinctrl@8800/pm8350_rear_tof_therm/pm8350_rear_tof_therm_default line 11287
+/soc/qcom,spmi@c42d000/qcom,pm8350@1/qcom,temp-alarm@a00               line 11295

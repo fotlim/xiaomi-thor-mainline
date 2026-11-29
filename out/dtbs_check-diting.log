@@ -1,0 +1,35 @@
+make[1]: Entering directory '/home/builder/thor-mainline/linux/build'
+  DTC [C] arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb: cpu@0 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x00' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb: cpu@100 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x00' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb: cpu@200 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x00' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb: cpu@300 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x00' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb: cpu@400 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x01' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb: cpu@500 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x01' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb: cpu@600 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x01' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb: cpu@700 (qcom,kryo780): qcom,freq-domain: b'\x00\x00\x00\x05\x00\x00\x00\x02' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb: eusb2_repeater@4f (nxp,eusb2-repeater): 'reset-gpio' does not match any of the regexes: '^pinctrl-[0-9]+$'
+	from schema $id: http://devicetree.org/schemas/phy/nxp,eusb2-repeater.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb: eusb2_repeater@4f (nxp,eusb2-repeater): qcom,param-override-seq: [80, 6, 0, 7, 99, 8] is too long
+	from schema $id: http://devicetree.org/schemas/phy/nxp,eusb2-repeater.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb: eusb2_repeater@4f (nxp,eusb2-repeater): qcom,param-override-seq-host: [64, 6, 34, 7, 99, 8, 1, 10] is too long
+	from schema $id: http://devicetree.org/schemas/phy/nxp,eusb2-repeater.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb: pmic@2 (qcom,pm8350c): gpio@8800: 'eusb2_reset_ctrl_default' does not match any of the regexes: '-hog(-[0-9]+)?$', '-state$', '^pinctrl-[0-9]+$'
+	from schema $id: http://devicetree.org/schemas/mfd/qcom,spmi-pmic.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb: gpio@8800 (qcom,pm8350c-gpio): 'eusb2_reset_ctrl_default' does not match any of the regexes: '-hog(-[0-9]+)?$', '-state$', '^pinctrl-[0-9]+$'
+	from schema $id: http://devicetree.org/schemas/pinctrl/qcom,pmic-gpio.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb: rsc@17a00000 (qcom,rpmh-rsc): regulators-1:ldo1: Unevaluated properties are not allowed ('regulator_name' was unexpected)
+	from schema $id: http://devicetree.org/schemas/soc/qcom/qcom,rpmh-rsc.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb: regulators-1 (qcom,pm8350c-rpmh-regulators): ldo1: Unevaluated properties are not allowed ('regulator_name' was unexpected)
+	from schema $id: http://devicetree.org/schemas/regulator/qcom,rpmh-regulator.yaml
+arch/arm64/boot/dts/qcom/sm8475-xiaomi-diting.dtb: ldo1: regulator_name: b'pm8350c_l1\x00' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+make[1]: Leaving directory '/home/builder/thor-mainline/linux/build'

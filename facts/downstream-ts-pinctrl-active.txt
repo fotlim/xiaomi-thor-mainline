@@ -1,0 +1,14 @@
+			mi_ts_active {
+				phandle = <0x581>;
+
+				config {
+					bias-pull-up;
+					drive-strength = <0x08>;
+					pins = "gpio21\0gpio20";
+				};
+
+				mux {
+					function = "gpio";
+					pins = "gpio21\0gpio20";
+				};
+			};

@@ -1,0 +1,1606 @@
+
+phy-msm-snps-eusb2.ko:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+0000000000000000 <__cfi_check>:
+       0:	d503245f 	bti	c
+       4:	d2848888 	mov	x8, #0x2444                	// #9284
+       8:	f2a52488 	movk	x8, #0x2924, lsl #16
+       c:	f2d487c8 	movk	x8, #0xa43e, lsl #32
+      10:	f2e05668 	movk	x8, #0x2b3, lsl #48
+      14:	eb08001f 	cmp	x0, x8
+      18:	540002cc 	b.gt	70 <__cfi_check+0x70>
+      1c:	d29091c8 	mov	x8, #0x848e                	// #33934
+      20:	f2a8e5e8 	movk	x8, #0x472f, lsl #16
+      24:	f2d9ce08 	movk	x8, #0xce70, lsl #32
+      28:	f2f95508 	movk	x8, #0xcaa8, lsl #48
+      2c:	eb08001f 	cmp	x0, x8
+      30:	540004ac 	b.gt	c4 <__cfi_check+0xc4>
+      34:	d288e548 	mov	x8, #0x472a                	// #18218
+      38:	f2ad8b68 	movk	x8, #0x6c5b, lsl #16
+      3c:	f2c14f48 	movk	x8, #0xa7a, lsl #32
+      40:	f2f3d668 	movk	x8, #0x9eb3, lsl #48
+      44:	eb08001f 	cmp	x0, x8
+      48:	540007a0 	b.eq	13c <__cfi_check+0x13c>  // b.none
+      4c:	d2873d88 	mov	x8, #0x39ec                	// #14828
+      50:	f2b94ca8 	movk	x8, #0xca65, lsl #16
+      54:	f2cc35a8 	movk	x8, #0x61ad, lsl #32
+      58:	f2f55e88 	movk	x8, #0xaaf4, lsl #48
+      5c:	eb08001f 	cmp	x0, x8
+      60:	54000861 	b.ne	16c <__cfi_check+0x16c>  // b.any
+      64:	90000008 	adrp	x8, 0 <__cfi_check>
+      68:	91000108 	add	x8, x8, #0x0
+      6c:	1400004a 	b	194 <__cfi_check+0x194>
+      70:	d28b77c8 	mov	x8, #0x5bbe                	// #23486
+      74:	f2a6fc68 	movk	x8, #0x37e3, lsl #16
+      78:	f2d9b8e8 	movk	x8, #0xcdc7, lsl #32
+      7c:	f2ef9da8 	movk	x8, #0x7ced, lsl #48
+      80:	eb08001f 	cmp	x0, x8
+      84:	540003ec 	b.gt	100 <__cfi_check+0x100>
+      88:	d28488a8 	mov	x8, #0x2445                	// #9285
+      8c:	f2a52488 	movk	x8, #0x2924, lsl #16
+      90:	f2d487c8 	movk	x8, #0xa43e, lsl #32
+      94:	f2e05668 	movk	x8, #0x2b3, lsl #48
+      98:	eb08001f 	cmp	x0, x8
+      9c:	54000560 	b.eq	148 <__cfi_check+0x148>  // b.none
+      a0:	d28d28c8 	mov	x8, #0x6946                	// #26950
+      a4:	f2bc1348 	movk	x8, #0xe09a, lsl #16
+      a8:	f2c26908 	movk	x8, #0x1348, lsl #32
+      ac:	f2ec9d48 	movk	x8, #0x64ea, lsl #48
+      b0:	eb08001f 	cmp	x0, x8
+      b4:	540005c1 	b.ne	16c <__cfi_check+0x16c>  // b.any
+      b8:	90000008 	adrp	x8, 0 <__cfi_check>
+      bc:	91000108 	add	x8, x8, #0x0
+      c0:	14000027 	b	15c <__cfi_check+0x15c>
+      c4:	d29091e8 	mov	x8, #0x848f                	// #33935
+      c8:	f2a8e5e8 	movk	x8, #0x472f, lsl #16
+      cc:	f2d9ce08 	movk	x8, #0xce70, lsl #32
+      d0:	f2f95508 	movk	x8, #0xcaa8, lsl #48
+      d4:	eb08001f 	cmp	x0, x8
+      d8:	540003e0 	b.eq	154 <__cfi_check+0x154>  // b.none
+      dc:	d296d9e8 	mov	x8, #0xb6cf                	// #46799
+      e0:	f2b19748 	movk	x8, #0x8cba, lsl #16
+      e4:	f2c8d268 	movk	x8, #0x4693, lsl #32
+      e8:	f2ff4348 	movk	x8, #0xfa1a, lsl #48
+      ec:	eb08001f 	cmp	x0, x8
+      f0:	540003e1 	b.ne	16c <__cfi_check+0x16c>  // b.any
+      f4:	90000008 	adrp	x8, 0 <__cfi_check>
+      f8:	91000108 	add	x8, x8, #0x0
+      fc:	14000026 	b	194 <__cfi_check+0x194>
+     100:	d28b77e8 	mov	x8, #0x5bbf                	// #23487
+     104:	f2a6fc68 	movk	x8, #0x37e3, lsl #16
+     108:	f2d9b8e8 	movk	x8, #0xcdc7, lsl #32
+     10c:	f2ef9da8 	movk	x8, #0x7ced, lsl #48
+     110:	eb08001f 	cmp	x0, x8
+     114:	540003c0 	b.eq	18c <__cfi_check+0x18c>  // b.none
+     118:	d2979aa8 	mov	x8, #0xbcd5                	// #48341
+     11c:	f2af5b08 	movk	x8, #0x7ad8, lsl #16
+     120:	f2d41f68 	movk	x8, #0xa0fb, lsl #32
+     124:	f2efc088 	movk	x8, #0x7e04, lsl #48
+     128:	eb08001f 	cmp	x0, x8
+     12c:	54000201 	b.ne	16c <__cfi_check+0x16c>  // b.any
+     130:	90000008 	adrp	x8, 0 <__cfi_check>
+     134:	91000108 	add	x8, x8, #0x0
+     138:	14000017 	b	194 <__cfi_check+0x194>
+     13c:	90000008 	adrp	x8, 0 <__cfi_check>
+     140:	91000108 	add	x8, x8, #0x0
+     144:	14000014 	b	194 <__cfi_check+0x194>
+     148:	90000008 	adrp	x8, 0 <__cfi_check>
+     14c:	91000108 	add	x8, x8, #0x0
+     150:	14000011 	b	194 <__cfi_check+0x194>
+     154:	90000008 	adrp	x8, 0 <__cfi_check>
+     158:	91000108 	add	x8, x8, #0x0
+     15c:	cb080028 	sub	x8, x1, x8
+     160:	93c80d08 	ror	x8, x8, #3
+     164:	f100091f 	cmp	x8, #0x2
+     168:	540001a3 	b.cc	19c <__cfi_check+0x19c>  // b.lo, b.ul, b.last
+     16c:	d503233f 	paciasp
+     170:	a9bf7bfd 	stp	x29, x30, [sp, #-16]!
+     174:	910003fd 	mov	x29, sp
+     178:	aa0203e0 	mov	x0, x2
+     17c:	94000000 	bl	1a0 <__cfi_check_fail>
+     180:	a8c17bfd 	ldp	x29, x30, [sp], #16
+     184:	d50323bf 	autiasp
+     188:	d65f03c0 	ret
+     18c:	90000008 	adrp	x8, 0 <__cfi_check>
+     190:	91000108 	add	x8, x8, #0x0
+     194:	eb08003f 	cmp	x1, x8
+     198:	54fffea1 	b.ne	16c <__cfi_check+0x16c>  // b.any
+     19c:	d65f03c0 	ret
+
+00000000000001a0 <__cfi_check_fail>:
+     1a0:	d503233f 	paciasp
+     1a4:	b4000200 	cbz	x0, 1e4 <__cfi_check_fail+0x44>
+     1a8:	39400008 	ldrb	w8, [x0]
+     1ac:	7100051f 	cmp	w8, #0x1
+     1b0:	5400010d 	b.le	1d0 <__cfi_check_fail+0x30>
+     1b4:	7100091f 	cmp	w8, #0x2
+     1b8:	54000180 	b.eq	1e8 <__cfi_check_fail+0x48>  // b.none
+     1bc:	71000d1f 	cmp	w8, #0x3
+     1c0:	54000180 	b.eq	1f0 <__cfi_check_fail+0x50>  // b.none
+     1c4:	7100111f 	cmp	w8, #0x4
+     1c8:	540000a1 	b.ne	1dc <__cfi_check_fail+0x3c>  // b.any
+     1cc:	d42aa040 	brk	#0x5502
+     1d0:	340000e8 	cbz	w8, 1ec <__cfi_check_fail+0x4c>
+     1d4:	7100051f 	cmp	w8, #0x1
+     1d8:	540000e0 	b.eq	1f4 <__cfi_check_fail+0x54>  // b.none
+     1dc:	d50323bf 	autiasp
+     1e0:	d65f03c0 	ret
+     1e4:	d42aa040 	brk	#0x5502
+     1e8:	d42aa040 	brk	#0x5502
+     1ec:	d42aa040 	brk	#0x5502
+     1f0:	d42aa040 	brk	#0x5502
+     1f4:	d42aa040 	brk	#0x5502
+
+00000000000001f8 <msm_eusb2_phy_probe>:
+     1f8:	d503245f 	bti	c
+     1fc:	f800865e 	str	x30, [x18], #8
+     200:	d503233f 	paciasp
+     204:	a9bc7bfd 	stp	x29, x30, [sp, #-64]!
+     208:	f9000bf7 	str	x23, [sp, #16]
+     20c:	a90257f6 	stp	x22, x21, [sp, #32]
+     210:	a9034ff4 	stp	x20, x19, [sp, #48]
+     214:	910003fd 	mov	x29, sp
+     218:	91004014 	add	x20, x0, #0x10
+     21c:	aa0003f5 	mov	x21, x0
+     220:	52804701 	mov	w1, #0x238                 	// #568
+     224:	aa1403e0 	mov	x0, x20
+     228:	5281b802 	mov	w2, #0xdc0                 	// #3520
+     22c:	94000000 	bl	0 <devm_kmalloc>
+     230:	b40013a0 	cbz	x0, 4a4 <msm_eusb2_phy_probe+0x2ac>
+     234:	aa0003f3 	mov	x19, x0
+     238:	90000001 	adrp	x1, 0 <__cfi_check>
+     23c:	91000021 	add	x1, x1, #0x0
+     240:	aa1403e0 	mov	x0, x20
+     244:	2a1f03e2 	mov	w2, wzr
+     248:	94000000 	bl	0 <devm_usb_get_repeater_by_phandle>
+     24c:	b13ffc1f 	cmn	x0, #0xfff
+     250:	540012c2 	b.cs	4a8 <msm_eusb2_phy_probe+0x2b0>  // b.hs, b.nlast
+     254:	aa0003f7 	mov	x23, x0
+     258:	90000002 	adrp	x2, 0 <__cfi_check>
+     25c:	91000042 	add	x2, x2, #0x0
+     260:	aa1503e0 	mov	x0, x21
+     264:	52804001 	mov	w1, #0x200                 	// #512
+     268:	94000000 	bl	0 <platform_get_resource_byname>
+     26c:	b40012c0 	cbz	x0, 4c4 <msm_eusb2_phy_probe+0x2cc>
+     270:	aa0003e1 	mov	x1, x0
+     274:	aa1403e0 	mov	x0, x20
+     278:	94000000 	bl	0 <devm_ioremap_resource>
+     27c:	b13ffc1f 	cmn	x0, #0xfff
+     280:	f900b660 	str	x0, [x19, #360]
+     284:	54001262 	b.cs	4d0 <msm_eusb2_phy_probe+0x2d8>  // b.hs, b.nlast
+     288:	90000002 	adrp	x2, 0 <__cfi_check>
+     28c:	91000042 	add	x2, x2, #0x0
+     290:	aa1503e0 	mov	x0, x21
+     294:	52804001 	mov	w1, #0x200                 	// #512
+     298:	94000000 	bl	0 <platform_get_resource_byname>
+     29c:	b4000140 	cbz	x0, 2c4 <msm_eusb2_phy_probe+0xcc>
+     2a0:	aa0003f6 	mov	x22, x0
+     2a4:	aa1403e0 	mov	x0, x20
+     2a8:	aa1603e1 	mov	x1, x22
+     2ac:	94000000 	bl	0 <devm_ioremap_resource>
+     2b0:	b13ffc1f 	cmn	x0, #0xfff
+     2b4:	f900be60 	str	x0, [x19, #376]
+     2b8:	54001182 	b.cs	4e8 <msm_eusb2_phy_probe+0x2f0>  // b.hs, b.nlast
+     2bc:	f94002c8 	ldr	x8, [x22]
+     2c0:	f900ba68 	str	x8, [x19, #368]
+     2c4:	90000002 	adrp	x2, 0 <__cfi_check>
+     2c8:	91000042 	add	x2, x2, #0x0
+     2cc:	aa1503e0 	mov	x0, x21
+     2d0:	52804001 	mov	w1, #0x200                 	// #512
+     2d4:	94000000 	bl	0 <platform_get_resource_byname>
+     2d8:	b40000e0 	cbz	x0, 2f4 <msm_eusb2_phy_probe+0xfc>
+     2dc:	aa0003e1 	mov	x1, x0
+     2e0:	aa1403e0 	mov	x0, x20
+     2e4:	94000000 	bl	0 <devm_ioremap_resource>
+     2e8:	b13ffc1f 	cmn	x0, #0xfff
+     2ec:	f900c260 	str	x0, [x19, #384]
+     2f0:	54001022 	b.cs	4f4 <msm_eusb2_phy_probe+0x2fc>  // b.hs, b.nlast
+     2f4:	90000001 	adrp	x1, 0 <__cfi_check>
+     2f8:	91000021 	add	x1, x1, #0x0
+     2fc:	aa1403e0 	mov	x0, x20
+     300:	94000000 	bl	0 <devm_clk_get>
+     304:	b13ffc1f 	cmn	x0, #0xfff
+     308:	f900ca60 	str	x0, [x19, #400]
+     30c:	54000262 	b.cs	358 <msm_eusb2_phy_probe+0x160>  // b.hs, b.nlast
+     310:	90000001 	adrp	x1, 0 <__cfi_check>
+     314:	91000021 	add	x1, x1, #0x0
+     318:	aa1403e0 	mov	x0, x20
+     31c:	94000000 	bl	0 <devm_clk_get_optional>
+     320:	b13ffc1f 	cmn	x0, #0xfff
+     324:	f900ce60 	str	x0, [x19, #408]
+     328:	54000182 	b.cs	358 <msm_eusb2_phy_probe+0x160>  // b.hs, b.nlast
+     32c:	90000001 	adrp	x1, 0 <__cfi_check>
+     330:	91000021 	add	x1, x1, #0x0
+     334:	aa1403e0 	mov	x0, x20
+     338:	2a1f03e2 	mov	w2, wzr
+     33c:	2a1f03e3 	mov	w3, wzr
+     340:	2a1f03e4 	mov	w4, wzr
+     344:	52800025 	mov	w5, #0x1                   	// #1
+     348:	94000000 	bl	0 <__devm_reset_control_get>
+     34c:	b13ffc1f 	cmn	x0, #0xfff
+     350:	f900d260 	str	x0, [x19, #416]
+     354:	54000043 	b.cc	35c <msm_eusb2_phy_probe+0x164>  // b.lo, b.ul, b.last
+     358:	14000054 	b	4a8 <msm_eusb2_phy_probe+0x2b0>
+     35c:	f9417aa0 	ldr	x0, [x21, #752]
+     360:	90000001 	adrp	x1, 0 <__cfi_check>
+     364:	91000021 	add	x1, x1, #0x0
+     368:	9106e262 	add	x2, x19, #0x1b8
+     36c:	52800063 	mov	w3, #0x3                   	// #3
+     370:	aa1f03e4 	mov	x4, xzr
+     374:	94000000 	bl	0 <of_property_read_variable_u32_array>
+     378:	37f80ce0 	tbnz	w0, #31, 514 <msm_eusb2_phy_probe+0x31c>
+     37c:	90000001 	adrp	x1, 0 <__cfi_check>
+     380:	91000021 	add	x1, x1, #0x0
+     384:	aa1403e0 	mov	x0, x20
+     388:	94000000 	bl	0 <devm_regulator_get>
+     38c:	b13ffc1f 	cmn	x0, #0xfff
+     390:	f900d660 	str	x0, [x19, #424]
+     394:	54000ce2 	b.cs	530 <msm_eusb2_phy_probe+0x338>  // b.hs, b.nlast
+     398:	90000001 	adrp	x1, 0 <__cfi_check>
+     39c:	91000021 	add	x1, x1, #0x0
+     3a0:	aa1403e0 	mov	x0, x20
+     3a4:	94000000 	bl	0 <devm_regulator_get>
+     3a8:	b13ffc1f 	cmn	x0, #0xfff
+     3ac:	f900da60 	str	x0, [x19, #432]
+     3b0:	54000cc2 	b.cs	548 <msm_eusb2_phy_probe+0x350>  // b.hs, b.nlast
+     3b4:	f9417aa0 	ldr	x0, [x21, #752]
+     3b8:	90000001 	adrp	x1, 0 <__cfi_check>
+     3bc:	91000021 	add	x1, x1, #0x0
+     3c0:	52800082 	mov	w2, #0x4                   	// #4
+     3c4:	94000000 	bl	0 <of_property_count_elems_of_size>
+     3c8:	b9021a60 	str	w0, [x19, #536]
+     3cc:	37000ca0 	tbnz	w0, #0, 560 <msm_eusb2_phy_probe+0x368>
+     3d0:	7100041f 	cmp	w0, #0x1
+     3d4:	540001eb 	b.lt	410 <msm_eusb2_phy_probe+0x218>  // b.tstop
+     3d8:	d37e7c01 	ubfiz	x1, x0, #2, #32
+     3dc:	aa1403e0 	mov	x0, x20
+     3e0:	5281b802 	mov	w2, #0xdc0                 	// #3520
+     3e4:	94000000 	bl	0 <devm_kmalloc>
+     3e8:	f9010a60 	str	x0, [x19, #528]
+     3ec:	b40005c0 	cbz	x0, 4a4 <msm_eusb2_phy_probe+0x2ac>
+     3f0:	aa0003e2 	mov	x2, x0
+     3f4:	f9417aa0 	ldr	x0, [x21, #752]
+     3f8:	b9821a63 	ldrsw	x3, [x19, #536]
+     3fc:	90000001 	adrp	x1, 0 <__cfi_check>
+     400:	91000021 	add	x1, x1, #0x0
+     404:	aa1f03e4 	mov	x4, xzr
+     408:	94000000 	bl	0 <of_property_read_variable_u32_array>
+     40c:	37f80b60 	tbnz	w0, #31, 578 <msm_eusb2_phy_probe+0x380>
+     410:	90000008 	adrp	x8, 0 <__cfi_check>
+     414:	91000108 	add	x8, x8, #0x0
+     418:	aa1303e0 	mov	x0, x19
+     41c:	f9008e68 	str	x8, [x19, #280]
+     420:	90000008 	adrp	x8, 0 <__cfi_check>
+     424:	91000108 	add	x8, x8, #0x0
+     428:	91002109 	add	x9, x8, #0x8
+     42c:	f9011a77 	str	x23, [x19, #560]
+     430:	a914a668 	stp	x8, x9, [x19, #328]
+     434:	90000008 	adrp	x8, 0 <__cfi_check>
+     438:	91000108 	add	x8, x8, #0x0
+     43c:	90000009 	adrp	x9, 0 <__cfi_check>
+     440:	91000129 	add	x9, x9, #0x0
+     444:	f9000274 	str	x20, [x19]
+     448:	a9132269 	stp	x9, x8, [x19, #304]
+     44c:	52800028 	mov	w8, #0x1                   	// #1
+     450:	f90056b3 	str	x19, [x21, #168]
+     454:	b9001668 	str	w8, [x19, #20]
+     458:	94000000 	bl	0 <usb_add_phy_dev>
+     45c:	35000260 	cbnz	w0, 4a8 <msm_eusb2_phy_probe+0x2b0>
+     460:	b27b7be8 	mov	x8, #0xfffffffe0           	// #68719476704
+     464:	9107a269 	add	x9, x19, #0x1e8
+     468:	f900f268 	str	x8, [x19, #480]
+     46c:	90000008 	adrp	x8, 0 <__cfi_check>
+     470:	91000108 	add	x8, x8, #0x0
+     474:	f900f669 	str	x9, [x19, #488]
+     478:	f940be60 	ldr	x0, [x19, #376]
+     47c:	a91f2269 	stp	x9, x8, [x19, #496]
+     480:	92800248 	mov	x8, #0xffffffffffffffed    	// #-19
+     484:	f9011268 	str	x8, [x19, #544]
+     488:	94000000 	bl	0 <__cfi_check>
+     48c:	36000080 	tbz	w0, #0, 49c <msm_eusb2_phy_probe+0x2a4>
+     490:	aa1303e0 	mov	x0, x19
+     494:	52800021 	mov	w1, #0x1                   	// #1
+     498:	94000000 	bl	0 <__cfi_check>
+     49c:	2a1f03e0 	mov	w0, wzr
+     4a0:	14000002 	b	4a8 <msm_eusb2_phy_probe+0x2b0>
+     4a4:	12800160 	mov	w0, #0xfffffff4            	// #-12
+     4a8:	a9434ff4 	ldp	x20, x19, [sp, #48]
+     4ac:	f9400bf7 	ldr	x23, [sp, #16]
+     4b0:	a94257f6 	ldp	x22, x21, [sp, #32]
+     4b4:	a8c47bfd 	ldp	x29, x30, [sp], #64
+     4b8:	d50323bf 	autiasp
+     4bc:	f85f8e5e 	ldr	x30, [x18, #-8]!
+     4c0:	d65f03c0 	ret
+     4c4:	90000001 	adrp	x1, 0 <__cfi_check>
+     4c8:	91000021 	add	x1, x1, #0x0
+     4cc:	14000003 	b	4d8 <msm_eusb2_phy_probe+0x2e0>
+     4d0:	90000001 	adrp	x1, 0 <__cfi_check>
+     4d4:	91000021 	add	x1, x1, #0x0
+     4d8:	aa1403e0 	mov	x0, x20
+     4dc:	94000000 	bl	0 <_dev_err>
+     4e0:	12800240 	mov	w0, #0xffffffed            	// #-19
+     4e4:	17fffff1 	b	4a8 <msm_eusb2_phy_probe+0x2b0>
+     4e8:	90000001 	adrp	x1, 0 <__cfi_check>
+     4ec:	91000021 	add	x1, x1, #0x0
+     4f0:	14000003 	b	4fc <msm_eusb2_phy_probe+0x304>
+     4f4:	90000001 	adrp	x1, 0 <__cfi_check>
+     4f8:	91000021 	add	x1, x1, #0x0
+     4fc:	aa0003f3 	mov	x19, x0
+     500:	aa1403e0 	mov	x0, x20
+     504:	aa1303e2 	mov	x2, x19
+     508:	94000000 	bl	0 <_dev_err>
+     50c:	2a1303e0 	mov	w0, w19
+     510:	17ffffe6 	b	4a8 <msm_eusb2_phy_probe+0x2b0>
+     514:	90000001 	adrp	x1, 0 <__cfi_check>
+     518:	91000021 	add	x1, x1, #0x0
+     51c:	2a0003f3 	mov	w19, w0
+     520:	aa1403e0 	mov	x0, x20
+     524:	94000000 	bl	0 <_dev_err>
+     528:	2a1303e0 	mov	w0, w19
+     52c:	17ffffdf 	b	4a8 <msm_eusb2_phy_probe+0x2b0>
+     530:	90000001 	adrp	x1, 0 <__cfi_check>
+     534:	91000021 	add	x1, x1, #0x0
+     538:	aa1403e0 	mov	x0, x20
+     53c:	94000000 	bl	0 <_dev_err>
+     540:	b941aa60 	ldr	w0, [x19, #424]
+     544:	17ffffd9 	b	4a8 <msm_eusb2_phy_probe+0x2b0>
+     548:	90000001 	adrp	x1, 0 <__cfi_check>
+     54c:	91000021 	add	x1, x1, #0x0
+     550:	aa1403e0 	mov	x0, x20
+     554:	94000000 	bl	0 <_dev_err>
+     558:	b941b260 	ldr	w0, [x19, #432]
+     55c:	17ffffd3 	b	4a8 <msm_eusb2_phy_probe+0x2b0>
+     560:	90000001 	adrp	x1, 0 <__cfi_check>
+     564:	91000021 	add	x1, x1, #0x0
+     568:	aa1403e0 	mov	x0, x20
+     56c:	94000000 	bl	0 <_dev_err>
+     570:	128002a0 	mov	w0, #0xffffffea            	// #-22
+     574:	17ffffcd 	b	4a8 <msm_eusb2_phy_probe+0x2b0>
+     578:	2a0003f3 	mov	w19, w0
+     57c:	90000001 	adrp	x1, 0 <__cfi_check>
+     580:	91000021 	add	x1, x1, #0x0
+     584:	aa1403e0 	mov	x0, x20
+     588:	2a1303e2 	mov	w2, w19
+     58c:	94000000 	bl	0 <_dev_err>
+     590:	2a1303e0 	mov	w0, w19
+     594:	17ffffc5 	b	4a8 <msm_eusb2_phy_probe+0x2b0>
+
+0000000000000598 <msm_eusb2_phy_remove>:
+     598:	d503245f 	bti	c
+     59c:	f800865e 	str	x30, [x18], #8
+     5a0:	d503233f 	paciasp
+     5a4:	a9be7bfd 	stp	x29, x30, [sp, #-32]!
+     5a8:	a9014ff4 	stp	x20, x19, [sp, #16]
+     5ac:	910003fd 	mov	x29, sp
+     5b0:	f9405413 	ldr	x19, [x0, #168]
+     5b4:	b40003d3 	cbz	x19, 62c <msm_eusb2_phy_remove+0x94>
+     5b8:	91078260 	add	x0, x19, #0x1e0
+     5bc:	94000000 	bl	0 <flush_work>
+     5c0:	f940ea60 	ldr	x0, [x19, #464]
+     5c4:	b4000040 	cbz	x0, 5cc <msm_eusb2_phy_remove+0x34>
+     5c8:	94000000 	bl	0 <power_supply_put>
+     5cc:	aa1303e0 	mov	x0, x19
+     5d0:	94000000 	bl	0 <usb_remove_phy>
+     5d4:	f940ca74 	ldr	x20, [x19, #400]
+     5d8:	aa1403e0 	mov	x0, x20
+     5dc:	94000000 	bl	0 <clk_disable>
+     5e0:	aa1403e0 	mov	x0, x20
+     5e4:	94000000 	bl	0 <clk_unprepare>
+     5e8:	39471268 	ldrb	w8, [x19, #452]
+     5ec:	340001a8 	cbz	w8, 620 <msm_eusb2_phy_remove+0x88>
+     5f0:	f940ce74 	ldr	x20, [x19, #408]
+     5f4:	b40000b4 	cbz	x20, 608 <msm_eusb2_phy_remove+0x70>
+     5f8:	aa1403e0 	mov	x0, x20
+     5fc:	94000000 	bl	0 <clk_disable>
+     600:	aa1403e0 	mov	x0, x20
+     604:	94000000 	bl	0 <clk_unprepare>
+     608:	f940ca74 	ldr	x20, [x19, #400]
+     60c:	aa1403e0 	mov	x0, x20
+     610:	94000000 	bl	0 <clk_disable>
+     614:	aa1403e0 	mov	x0, x20
+     618:	94000000 	bl	0 <clk_unprepare>
+     61c:	3907127f 	strb	wzr, [x19, #452]
+     620:	aa1303e0 	mov	x0, x19
+     624:	2a1f03e1 	mov	w1, wzr
+     628:	94000000 	bl	0 <__cfi_check>
+     62c:	a9414ff4 	ldp	x20, x19, [sp, #16]
+     630:	2a1f03e0 	mov	w0, wzr
+     634:	a8c27bfd 	ldp	x29, x30, [sp], #32
+     638:	d50323bf 	autiasp
+     63c:	f85f8e5e 	ldr	x30, [x18, #-8]!
+     640:	d65f03c0 	ret
+
+0000000000000644 <msm_eusb2_phy_power>:
+     644:	d503245f 	bti	c
+     648:	f800865e 	str	x30, [x18], #8
+     64c:	d503233f 	paciasp
+     650:	d100c3ff 	sub	sp, sp, #0x30
+     654:	a9017bfd 	stp	x29, x30, [sp, #16]
+     658:	a9024ff4 	stp	x20, x19, [sp, #32]
+     65c:	910043fd 	add	x29, sp, #0x10
+     660:	39471408 	ldrb	w8, [x0, #453]
+     664:	12000029 	and	w9, w1, #0x1
+     668:	6b09011f 	cmp	w8, w9
+     66c:	54000061 	b.ne	678 <msm_eusb2_phy_power+0x34>  // b.any
+     670:	2a1f03e0 	mov	w0, wzr
+     674:	14000053 	b	7c0 <msm_eusb2_phy_power+0x17c>
+     678:	aa0003f3 	mov	x19, x0
+     67c:	36000481 	tbz	w1, #0, 70c <msm_eusb2_phy_power+0xc8>
+     680:	f940d660 	ldr	x0, [x19, #424]
+     684:	5283c9a1 	mov	w1, #0x1e4d                	// #7757
+     688:	94000000 	bl	0 <regulator_set_load>
+     68c:	37f80dc0 	tbnz	w0, #31, 844 <msm_eusb2_phy_power+0x200>
+     690:	f940d660 	ldr	x0, [x19, #424]
+     694:	b941be61 	ldr	w1, [x19, #444]
+     698:	b941c262 	ldr	w2, [x19, #448]
+     69c:	94000000 	bl	0 <regulator_set_voltage>
+     6a0:	35000ee0 	cbnz	w0, 87c <msm_eusb2_phy_power+0x238>
+     6a4:	f940d660 	ldr	x0, [x19, #424]
+     6a8:	94000000 	bl	0 <regulator_enable>
+     6ac:	35000f20 	cbnz	w0, 890 <msm_eusb2_phy_power+0x24c>
+     6b0:	f940da60 	ldr	x0, [x19, #432]
+     6b4:	5282e221 	mov	w1, #0x1711                	// #5905
+     6b8:	94000000 	bl	0 <regulator_set_load>
+     6bc:	37f80f40 	tbnz	w0, #31, 8a4 <msm_eusb2_phy_power+0x260>
+     6c0:	f940da60 	ldr	x0, [x19, #432]
+     6c4:	5289f001 	mov	w1, #0x4f80                	// #20352
+     6c8:	5289f002 	mov	w2, #0x4f80                	// #20352
+     6cc:	72a00241 	movk	w1, #0x12, lsl #16
+     6d0:	72a00242 	movk	w2, #0x12, lsl #16
+     6d4:	94000000 	bl	0 <regulator_set_voltage>
+     6d8:	35000f20 	cbnz	w0, 8bc <msm_eusb2_phy_power+0x278>
+     6dc:	f940da60 	ldr	x0, [x19, #432]
+     6e0:	94000000 	bl	0 <regulator_enable>
+     6e4:	35000f80 	cbnz	w0, 8d4 <msm_eusb2_phy_power+0x290>
+     6e8:	f940c268 	ldr	x8, [x19, #384]
+     6ec:	b4000648 	cbz	x8, 7b4 <msm_eusb2_phy_power+0x170>
+     6f0:	d5033f9f 	dsb	sy
+     6f4:	f940c274 	ldr	x20, [x19, #384]
+     6f8:	d503201f 	nop
+     6fc:	52800028 	mov	w8, #0x1                   	// #1
+     700:	2a1f03e0 	mov	w0, wzr
+     704:	b9000288 	str	w8, [x20]
+     708:	1400002d 	b	7bc <msm_eusb2_phy_power+0x178>
+     70c:	f940c262 	ldr	x2, [x19, #384]
+     710:	b4000122 	cbz	x2, 734 <msm_eusb2_phy_power+0xf0>
+     714:	d503201f 	nop
+     718:	b9400054 	ldr	w20, [x2]
+     71c:	d503201f 	nop
+     720:	f940c268 	ldr	x8, [x19, #384]
+     724:	121f7a89 	and	w9, w20, #0xfffffffe
+     728:	d503201f 	nop
+     72c:	b9000109 	str	w9, [x8]
+     730:	d5033f9f 	dsb	sy
+     734:	f940da60 	ldr	x0, [x19, #432]
+     738:	94000000 	bl	0 <regulator_disable>
+     73c:	35000960 	cbnz	w0, 868 <msm_eusb2_phy_power+0x224>
+     740:	f940da60 	ldr	x0, [x19, #432]
+     744:	5289f002 	mov	w2, #0x4f80                	// #20352
+     748:	2a1f03e1 	mov	w1, wzr
+     74c:	72a00242 	movk	w2, #0x12, lsl #16
+     750:	94000000 	bl	0 <regulator_set_voltage>
+     754:	350006e0 	cbnz	w0, 830 <msm_eusb2_phy_power+0x1ec>
+     758:	f940da60 	ldr	x0, [x19, #432]
+     75c:	2a1f03e1 	mov	w1, wzr
+     760:	94000000 	bl	0 <regulator_set_load>
+     764:	37f805c0 	tbnz	w0, #31, 81c <msm_eusb2_phy_power+0x1d8>
+     768:	f940d660 	ldr	x0, [x19, #424]
+     76c:	94000000 	bl	0 <regulator_disable>
+     770:	350004a0 	cbnz	w0, 804 <msm_eusb2_phy_power+0x1c0>
+     774:	f940d660 	ldr	x0, [x19, #424]
+     778:	b941ba61 	ldr	w1, [x19, #440]
+     77c:	b941c262 	ldr	w2, [x19, #448]
+     780:	94000000 	bl	0 <regulator_set_voltage>
+     784:	350003a0 	cbnz	w0, 7f8 <msm_eusb2_phy_power+0x1b4>
+     788:	f940d660 	ldr	x0, [x19, #424]
+     78c:	2a1f03e1 	mov	w1, wzr
+     790:	94000000 	bl	0 <regulator_set_load>
+     794:	37f80220 	tbnz	w0, #31, 7d8 <msm_eusb2_phy_power+0x194>
+     798:	39471668 	ldrb	w8, [x19, #453]
+     79c:	7100051f 	cmp	w8, #0x1
+     7a0:	54000061 	b.ne	7ac <msm_eusb2_phy_power+0x168>  // b.any
+     7a4:	3907167f 	strb	wzr, [x19, #453]
+     7a8:	14000006 	b	7c0 <msm_eusb2_phy_power+0x17c>
+     7ac:	128002a0 	mov	w0, #0xffffffea            	// #-22
+     7b0:	14000004 	b	7c0 <msm_eusb2_phy_power+0x17c>
+     7b4:	52800028 	mov	w8, #0x1                   	// #1
+     7b8:	2a1f03e0 	mov	w0, wzr
+     7bc:	39071668 	strb	w8, [x19, #453]
+     7c0:	a9424ff4 	ldp	x20, x19, [sp, #32]
+     7c4:	a9417bfd 	ldp	x29, x30, [sp, #16]
+     7c8:	9100c3ff 	add	sp, sp, #0x30
+     7cc:	d50323bf 	autiasp
+     7d0:	f85f8e5e 	ldr	x30, [x18, #-8]!
+     7d4:	d65f03c0 	ret
+     7d8:	f9400268 	ldr	x8, [x19]
+     7dc:	90000001 	adrp	x1, 0 <__cfi_check>
+     7e0:	91000021 	add	x1, x1, #0x0
+     7e4:	2a0003f4 	mov	w20, w0
+     7e8:	aa0803e0 	mov	x0, x8
+     7ec:	94000000 	bl	0 <_dev_err>
+     7f0:	2a1403e0 	mov	w0, w20
+     7f4:	17ffffe9 	b	798 <msm_eusb2_phy_power+0x154>
+     7f8:	90000001 	adrp	x1, 0 <__cfi_check>
+     7fc:	91000021 	add	x1, x1, #0x0
+     800:	14000021 	b	884 <msm_eusb2_phy_power+0x240>
+     804:	2a0003e2 	mov	w2, w0
+     808:	f9400260 	ldr	x0, [x19]
+     80c:	90000001 	adrp	x1, 0 <__cfi_check>
+     810:	91000021 	add	x1, x1, #0x0
+     814:	94000000 	bl	0 <_dev_err>
+     818:	17ffffd7 	b	774 <msm_eusb2_phy_power+0x130>
+     81c:	f9400260 	ldr	x0, [x19]
+     820:	90000001 	adrp	x1, 0 <__cfi_check>
+     824:	91000021 	add	x1, x1, #0x0
+     828:	94000000 	bl	0 <_dev_err>
+     82c:	17ffffcf 	b	768 <msm_eusb2_phy_power+0x124>
+     830:	2a0003e2 	mov	w2, w0
+     834:	f9400260 	ldr	x0, [x19]
+     838:	90000001 	adrp	x1, 0 <__cfi_check>
+     83c:	91000021 	add	x1, x1, #0x0
+     840:	14000023 	b	8cc <msm_eusb2_phy_power+0x288>
+     844:	f9400268 	ldr	x8, [x19]
+     848:	2a0003f4 	mov	w20, w0
+     84c:	90000001 	adrp	x1, 0 <__cfi_check>
+     850:	91000021 	add	x1, x1, #0x0
+     854:	2a1403e2 	mov	w2, w20
+     858:	aa0803e0 	mov	x0, x8
+     85c:	94000000 	bl	0 <_dev_err>
+     860:	2a1403e0 	mov	w0, w20
+     864:	17ffffd0 	b	7a4 <msm_eusb2_phy_power+0x160>
+     868:	2a0003e2 	mov	w2, w0
+     86c:	f9400260 	ldr	x0, [x19]
+     870:	90000001 	adrp	x1, 0 <__cfi_check>
+     874:	91000021 	add	x1, x1, #0x0
+     878:	1400001b 	b	8e4 <msm_eusb2_phy_power+0x2a0>
+     87c:	90000001 	adrp	x1, 0 <__cfi_check>
+     880:	91000021 	add	x1, x1, #0x0
+     884:	f9400260 	ldr	x0, [x19]
+     888:	94000000 	bl	0 <_dev_err>
+     88c:	17ffffbf 	b	788 <msm_eusb2_phy_power+0x144>
+     890:	f9400260 	ldr	x0, [x19]
+     894:	90000001 	adrp	x1, 0 <__cfi_check>
+     898:	91000021 	add	x1, x1, #0x0
+     89c:	94000000 	bl	0 <_dev_err>
+     8a0:	17ffffb5 	b	774 <msm_eusb2_phy_power+0x130>
+     8a4:	2a0003e2 	mov	w2, w0
+     8a8:	f9400260 	ldr	x0, [x19]
+     8ac:	90000001 	adrp	x1, 0 <__cfi_check>
+     8b0:	91000021 	add	x1, x1, #0x0
+     8b4:	94000000 	bl	0 <_dev_err>
+     8b8:	17ffffac 	b	768 <msm_eusb2_phy_power+0x124>
+     8bc:	2a0003e2 	mov	w2, w0
+     8c0:	f9400260 	ldr	x0, [x19]
+     8c4:	90000001 	adrp	x1, 0 <__cfi_check>
+     8c8:	91000021 	add	x1, x1, #0x0
+     8cc:	94000000 	bl	0 <_dev_err>
+     8d0:	17ffffa2 	b	758 <msm_eusb2_phy_power+0x114>
+     8d4:	2a0003e2 	mov	w2, w0
+     8d8:	f9400260 	ldr	x0, [x19]
+     8dc:	90000001 	adrp	x1, 0 <__cfi_check>
+     8e0:	91000021 	add	x1, x1, #0x0
+     8e4:	94000000 	bl	0 <_dev_err>
+     8e8:	17ffff96 	b	740 <msm_eusb2_phy_power+0xfc>
+     8ec:	d503249f 	bti	j
+     8f0:	52800400 	mov	w0, #0x20                  	// #32
+     8f4:	aa0203e1 	mov	x1, x2
+     8f8:	aa0203f4 	mov	x20, x2
+     8fc:	94000000 	bl	0 <__log_read_mmio>
+     900:	aa1403e2 	mov	x2, x20
+     904:	17ffff85 	b	718 <msm_eusb2_phy_power+0xd4>
+     908:	d503249f 	bti	j
+     90c:	2a1403e0 	mov	w0, w20
+     910:	52800401 	mov	w1, #0x20                  	// #32
+     914:	94000000 	bl	0 <__log_post_read_mmio>
+     918:	17ffff82 	b	720 <msm_eusb2_phy_power+0xdc>
+     91c:	d503249f 	bti	j
+     920:	aa0903e0 	mov	x0, x9
+     924:	52800401 	mov	w1, #0x20                  	// #32
+     928:	aa0803e2 	mov	x2, x8
+     92c:	f90007e9 	str	x9, [sp, #8]
+     930:	aa0803f4 	mov	x20, x8
+     934:	94000000 	bl	0 <__log_write_mmio>
+     938:	f94007e9 	ldr	x9, [sp, #8]
+     93c:	aa1403e8 	mov	x8, x20
+     940:	17ffff7b 	b	72c <msm_eusb2_phy_power+0xe8>
+     944:	d503249f 	bti	j
+     948:	52800020 	mov	w0, #0x1                   	// #1
+     94c:	52800401 	mov	w1, #0x20                  	// #32
+     950:	aa1403e2 	mov	x2, x20
+     954:	94000000 	bl	0 <__log_write_mmio>
+     958:	17ffff69 	b	6fc <msm_eusb2_phy_power+0xb8>
+     95c:	88dffc54 	ldar	w20, [x2]
+
+0000000000000960 <msm_eusb2_phy_init>:
+     960:	d503245f 	bti	c
+     964:	f800865e 	str	x30, [x18], #8
+     968:	d503233f 	paciasp
+     96c:	d10103ff 	sub	sp, sp, #0x40
+     970:	a9027bfd 	stp	x29, x30, [sp, #32]
+     974:	f9001bf3 	str	x19, [sp, #48]
+     978:	910083fd 	add	x29, sp, #0x20
+     97c:	aa0003f3 	mov	x19, x0
+     980:	f9400000 	ldr	x0, [x0]
+     984:	90000001 	adrp	x1, 0 <__cfi_check>
+     988:	91000021 	add	x1, x1, #0x0
+     98c:	b9401262 	ldr	w2, [x19, #16]
+     990:	94000000 	bl	0 <_dev_err>
+     994:	f940be62 	ldr	x2, [x19, #376]
+     998:	b40002a2 	cbz	x2, 9ec <msm_eusb2_phy_init+0x8c>
+     99c:	d503201f 	nop
+     9a0:	b9400048 	ldr	w8, [x2]
+     9a4:	d503201f 	nop
+     9a8:	36000228 	tbz	w8, #0, 9ec <msm_eusb2_phy_init+0x8c>
+     9ac:	39404268 	ldrb	w8, [x19, #16]
+     9b0:	37000148 	tbnz	w8, #0, 9d8 <msm_eusb2_phy_init+0x78>
+     9b4:	aa1303e0 	mov	x0, x19
+     9b8:	52800021 	mov	w1, #0x1                   	// #1
+     9bc:	94000000 	bl	0 <__cfi_check>
+     9c0:	aa1303e0 	mov	x0, x19
+     9c4:	52800021 	mov	w1, #0x1                   	// #1
+     9c8:	94000000 	bl	0 <__cfi_check>
+     9cc:	aa1303e0 	mov	x0, x19
+     9d0:	94000000 	bl	0 <__cfi_check>
+     9d4:	1400010c 	b	e04 <msm_eusb2_phy_init+0x4a4>
+     9d8:	f940ba60 	ldr	x0, [x19, #368]
+     9dc:	2a1f03e1 	mov	w1, wzr
+     9e0:	94000000 	bl	0 <qcom_scm_io_writel>
+     9e4:	52800028 	mov	w8, #0x1                   	// #1
+     9e8:	39062268 	strb	w8, [x19, #392]
+     9ec:	aa1303e0 	mov	x0, x19
+     9f0:	52800021 	mov	w1, #0x1                   	// #1
+     9f4:	94000000 	bl	0 <__cfi_check>
+     9f8:	35002060 	cbnz	w0, e04 <msm_eusb2_phy_init+0x4a4>
+     9fc:	aa1303e0 	mov	x0, x19
+     a00:	94000000 	bl	0 <__cfi_check>
+     a04:	350020c0 	cbnz	w0, e1c <msm_eusb2_phy_init+0x4bc>
+     a08:	aa1303e0 	mov	x0, x19
+     a0c:	52800021 	mov	w1, #0x1                   	// #1
+     a10:	94000000 	bl	0 <__cfi_check>
+     a14:	f940d260 	ldr	x0, [x19, #416]
+     a18:	94000000 	bl	0 <reset_control_assert>
+     a1c:	35002100 	cbnz	w0, e3c <msm_eusb2_phy_init+0x4dc>
+     a20:	52800c80 	mov	w0, #0x64                  	// #100
+     a24:	528012c1 	mov	w1, #0x96                  	// #150
+     a28:	94000000 	bl	0 <usleep_range>
+     a2c:	f940d260 	ldr	x0, [x19, #416]
+     a30:	94000000 	bl	0 <reset_control_deassert>
+     a34:	350020e0 	cbnz	w0, e50 <msm_eusb2_phy_init+0x4f0>
+     a38:	f940b660 	ldr	x0, [x19, #360]
+     a3c:	52801281 	mov	w1, #0x94                  	// #148
+     a40:	52800042 	mov	w2, #0x2                   	// #2
+     a44:	52800043 	mov	w3, #0x2                   	// #2
+     a48:	94000000 	bl	0 <__cfi_check>
+     a4c:	f940b660 	ldr	x0, [x19, #360]
+     a50:	52800a01 	mov	w1, #0x50                  	// #80
+     a54:	52800042 	mov	w2, #0x2                   	// #2
+     a58:	52800043 	mov	w3, #0x2                   	// #2
+     a5c:	94000000 	bl	0 <__cfi_check>
+     a60:	5294f8c0 	mov	w0, #0xa7c6                	// #42950
+     a64:	94000000 	bl	0 <__const_udelay>
+     a68:	f940b660 	ldr	x0, [x19, #360]
+     a6c:	52800a81 	mov	w1, #0x54                  	// #84
+     a70:	52800122 	mov	w2, #0x9                   	// #9
+     a74:	52800123 	mov	w3, #0x9                   	// #9
+     a78:	94000000 	bl	0 <__cfi_check>
+     a7c:	f940b660 	ldr	x0, [x19, #360]
+     a80:	52802601 	mov	w1, #0x130                 	// #304
+     a84:	52800082 	mov	w2, #0x4                   	// #4
+     a88:	52800083 	mov	w3, #0x4                   	// #4
+     a8c:	94000000 	bl	0 <__cfi_check>
+     a90:	f940b660 	ldr	x0, [x19, #360]
+     a94:	52801301 	mov	w1, #0x98                  	// #152
+     a98:	52800802 	mov	w2, #0x40                  	// #64
+     a9c:	2a1f03e3 	mov	w3, wzr
+     aa0:	94000000 	bl	0 <__cfi_check>
+     aa4:	f940b660 	ldr	x0, [x19, #360]
+     aa8:	52801701 	mov	w1, #0xb8                  	// #184
+     aac:	52800022 	mov	w2, #0x1                   	// #1
+     ab0:	52800023 	mov	w3, #0x1                   	// #1
+     ab4:	94000000 	bl	0 <__cfi_check>
+     ab8:	f940ca60 	ldr	x0, [x19, #400]
+     abc:	94000000 	bl	0 <clk_get_rate>
+     ac0:	529e0008 	mov	w8, #0xf000                	// #61440
+     ac4:	72a04928 	movk	w8, #0x249, lsl #16
+     ac8:	eb08001f 	cmp	x0, x8
+     acc:	540002a0 	b.eq	b20 <msm_eusb2_phy_init+0x1c0>  // b.none
+     ad0:	529f0008 	mov	w8, #0xf800                	// #63488
+     ad4:	aa0003e2 	mov	x2, x0
+     ad8:	72a02488 	movk	w8, #0x124, lsl #16
+     adc:	eb08001f 	cmp	x0, x8
+     ae0:	54001c21 	b.ne	e64 <msm_eusb2_phy_init+0x504>  // b.any
+     ae4:	f940b660 	ldr	x0, [x19, #360]
+     ae8:	52800a81 	mov	w1, #0x54                  	// #84
+     aec:	52800e02 	mov	w2, #0x70                  	// #112
+     af0:	2a1f03e3 	mov	w3, wzr
+     af4:	94000000 	bl	0 <__cfi_check>
+     af8:	f940b660 	ldr	x0, [x19, #360]
+     afc:	52800b81 	mov	w1, #0x5c                  	// #92
+     b00:	52801fe2 	mov	w2, #0xff                  	// #255
+     b04:	52801203 	mov	w3, #0x90                  	// #144
+     b08:	94000000 	bl	0 <__cfi_check>
+     b0c:	f940b660 	ldr	x0, [x19, #360]
+     b10:	52800c01 	mov	w1, #0x60                  	// #96
+     b14:	528001e2 	mov	w2, #0xf                   	// #15
+     b18:	52800023 	mov	w3, #0x1                   	// #1
+     b1c:	1400000f 	b	b58 <msm_eusb2_phy_init+0x1f8>
+     b20:	f940b660 	ldr	x0, [x19, #360]
+     b24:	52800a81 	mov	w1, #0x54                  	// #84
+     b28:	52800e02 	mov	w2, #0x70                  	// #112
+     b2c:	52800803 	mov	w3, #0x40                  	// #64
+     b30:	94000000 	bl	0 <__cfi_check>
+     b34:	f940b660 	ldr	x0, [x19, #360]
+     b38:	52800b81 	mov	w1, #0x5c                  	// #92
+     b3c:	52801fe2 	mov	w2, #0xff                  	// #255
+     b40:	52801903 	mov	w3, #0xc8                  	// #200
+     b44:	94000000 	bl	0 <__cfi_check>
+     b48:	f940b660 	ldr	x0, [x19, #360]
+     b4c:	52800c01 	mov	w1, #0x60                  	// #96
+     b50:	528001e2 	mov	w2, #0xf                   	// #15
+     b54:	2a1f03e3 	mov	w3, wzr
+     b58:	94000000 	bl	0 <__cfi_check>
+     b5c:	f940b660 	ldr	x0, [x19, #360]
+     b60:	52800c01 	mov	w1, #0x60                  	// #96
+     b64:	52801e02 	mov	w2, #0xf0                  	// #240
+     b68:	2a1f03e3 	mov	w3, wzr
+     b6c:	94000000 	bl	0 <__cfi_check>
+     b70:	f940b660 	ldr	x0, [x19, #360]
+     b74:	52800b01 	mov	w1, #0x58                  	// #88
+     b78:	52801fc2 	mov	w2, #0xfe                  	// #254
+     b7c:	52800043 	mov	w3, #0x2                   	// #2
+     b80:	94000000 	bl	0 <__cfi_check>
+     b84:	f940b660 	ldr	x0, [x19, #360]
+     b88:	52800d01 	mov	w1, #0x68                  	// #104
+     b8c:	52801f82 	mov	w2, #0xfc                  	// #252
+     b90:	52800403 	mov	w3, #0x20                  	// #32
+     b94:	94000000 	bl	0 <__cfi_check>
+     b98:	f940b660 	ldr	x0, [x19, #360]
+     b9c:	52800d01 	mov	w1, #0x68                  	// #104
+     ba0:	52800062 	mov	w2, #0x3                   	// #3
+     ba4:	52800023 	mov	w3, #0x1                   	// #1
+     ba8:	94000000 	bl	0 <__cfi_check>
+     bac:	f940b660 	ldr	x0, [x19, #360]
+     bb0:	52800d81 	mov	w1, #0x6c                  	// #108
+     bb4:	528003e2 	mov	w2, #0x1f                  	// #31
+     bb8:	52800203 	mov	w3, #0x10                  	// #16
+     bbc:	94000000 	bl	0 <__cfi_check>
+     bc0:	f940b660 	ldr	x0, [x19, #360]
+     bc4:	52800e01 	mov	w1, #0x70                  	// #112
+     bc8:	528000e2 	mov	w2, #0x7                   	// #7
+     bcc:	2a1f03e3 	mov	w3, wzr
+     bd0:	94000000 	bl	0 <__cfi_check>
+     bd4:	f940b660 	ldr	x0, [x19, #360]
+     bd8:	52800d81 	mov	w1, #0x6c                  	// #108
+     bdc:	52801802 	mov	w2, #0xc0                  	// #192
+     be0:	52800803 	mov	w3, #0x40                  	// #64
+     be4:	94000000 	bl	0 <__cfi_check>
+     be8:	f940b660 	ldr	x0, [x19, #360]
+     bec:	52800c81 	mov	w1, #0x64                  	// #100
+     bf0:	52800202 	mov	w2, #0x10                  	// #16
+     bf4:	52800203 	mov	w3, #0x10                  	// #16
+     bf8:	94000000 	bl	0 <__cfi_check>
+     bfc:	f940b660 	ldr	x0, [x19, #360]
+     c00:	52800f81 	mov	w1, #0x7c                  	// #124
+     c04:	528000e2 	mov	w2, #0x7                   	// #7
+     c08:	2a1f03e3 	mov	w3, wzr
+     c0c:	94000000 	bl	0 <__cfi_check>
+     c10:	f940b660 	ldr	x0, [x19, #360]
+     c14:	52800f81 	mov	w1, #0x7c                  	// #124
+     c18:	52800c02 	mov	w2, #0x60                  	// #96
+     c1c:	52800803 	mov	w3, #0x40                  	// #64
+     c20:	94000000 	bl	0 <__cfi_check>
+     c24:	f940b660 	ldr	x0, [x19, #360]
+     c28:	52800f81 	mov	w1, #0x7c                  	// #124
+     c2c:	52800302 	mov	w2, #0x18                  	// #24
+     c30:	52800103 	mov	w3, #0x8                   	// #8
+     c34:	94000000 	bl	0 <__cfi_check>
+     c38:	f940b660 	ldr	x0, [x19, #360]
+     c3c:	52800f01 	mov	w1, #0x78                  	// #120
+     c40:	52800702 	mov	w2, #0x38                  	// #56
+     c44:	52800303 	mov	w3, #0x18                  	// #24
+     c48:	94000000 	bl	0 <__cfi_check>
+     c4c:	f940b660 	ldr	x0, [x19, #360]
+     c50:	52800f01 	mov	w1, #0x78                  	// #120
+     c54:	52801802 	mov	w2, #0xc0                  	// #192
+     c58:	2a1f03e3 	mov	w3, wzr
+     c5c:	94000000 	bl	0 <__cfi_check>
+     c60:	b9421a69 	ldr	w9, [x19, #536]
+     c64:	f940b660 	ldr	x0, [x19, #360]
+     c68:	7100053f 	cmp	w9, #0x1
+     c6c:	5400038b 	b.lt	cdc <msm_eusb2_phy_init+0x37c>  // b.tstop
+     c70:	f9410a6a 	ldr	x10, [x19, #528]
+     c74:	2a1f03eb 	mov	w11, wzr
+     c78:	11000568 	add	w8, w11, #0x1
+     c7c:	b868d94c 	ldr	w12, [x10, w8, sxtw #2]
+     c80:	b86bd948 	ldr	w8, [x10, w11, sxtw #2]
+     c84:	8b0c000c 	add	x12, x0, x12
+     c88:	d503201f 	nop
+     c8c:	1100096b 	add	w11, w11, #0x2
+     c90:	b9000188 	str	w8, [x12]
+     c94:	6b09017f 	cmp	w11, w9
+     c98:	54ffff0b 	b.lt	c78 <msm_eusb2_phy_init+0x318>  // b.tstop
+     c9c:	1400000f 	b	cd8 <msm_eusb2_phy_init+0x378>
+     ca0:	d503249f 	bti	j
+     ca4:	f81f83a0 	stur	x0, [x29, #-8]
+     ca8:	aa0803e0 	mov	x0, x8
+     cac:	52800401 	mov	w1, #0x20                  	// #32
+     cb0:	aa0c03e2 	mov	x2, x12
+     cb4:	f9000fac 	str	x12, [x29, #24]
+     cb8:	a900abe8 	stp	x8, x10, [sp, #8]
+     cbc:	290027eb 	stp	w11, w9, [sp]
+     cc0:	94000000 	bl	0 <__log_write_mmio>
+     cc4:	294027eb 	ldp	w11, w9, [sp]
+     cc8:	a940abe8 	ldp	x8, x10, [sp, #8]
+     ccc:	f9400fac 	ldr	x12, [x29, #24]
+     cd0:	f85f83a0 	ldur	x0, [x29, #-8]
+     cd4:	17ffffee 	b	c8c <msm_eusb2_phy_init+0x32c>
+     cd8:	f940b660 	ldr	x0, [x19, #360]
+     cdc:	3948a263 	ldrb	w3, [x19, #552]
+     ce0:	51000468 	sub	w8, w3, #0x1
+     ce4:	7100191f 	cmp	w8, #0x6
+     ce8:	540000a8 	b.hi	cfc <msm_eusb2_phy_init+0x39c>  // b.pmore
+     cec:	52800f81 	mov	w1, #0x7c                  	// #124
+     cf0:	528000e2 	mov	w2, #0x7                   	// #7
+     cf4:	94000000 	bl	0 <__cfi_check>
+     cf8:	f940b660 	ldr	x0, [x19, #360]
+     cfc:	3948a668 	ldrb	w8, [x19, #553]
+     d00:	51000509 	sub	w9, w8, #0x1
+     d04:	71000d3f 	cmp	w9, #0x3
+     d08:	540000c8 	b.hi	d20 <msm_eusb2_phy_init+0x3c0>  // b.pmore
+     d0c:	531b6903 	lsl	w3, w8, #5
+     d10:	52800f81 	mov	w1, #0x7c                  	// #124
+     d14:	52800c02 	mov	w2, #0x60                  	// #96
+     d18:	94000000 	bl	0 <__cfi_check>
+     d1c:	f940b660 	ldr	x0, [x19, #360]
+     d20:	3948aa68 	ldrb	w8, [x19, #554]
+     d24:	51000509 	sub	w9, w8, #0x1
+     d28:	71000d3f 	cmp	w9, #0x3
+     d2c:	540000c8 	b.hi	d44 <msm_eusb2_phy_init+0x3e4>  // b.pmore
+     d30:	531d7103 	lsl	w3, w8, #3
+     d34:	52800f81 	mov	w1, #0x7c                  	// #124
+     d38:	52800302 	mov	w2, #0x18                  	// #24
+     d3c:	94000000 	bl	0 <__cfi_check>
+     d40:	f940b660 	ldr	x0, [x19, #360]
+     d44:	3948ae68 	ldrb	w8, [x19, #555]
+     d48:	51000509 	sub	w9, w8, #0x1
+     d4c:	7100193f 	cmp	w9, #0x6
+     d50:	540000c8 	b.hi	d68 <msm_eusb2_phy_init+0x408>  // b.pmore
+     d54:	531d7103 	lsl	w3, w8, #3
+     d58:	52800f01 	mov	w1, #0x78                  	// #120
+     d5c:	52800702 	mov	w2, #0x38                  	// #56
+     d60:	94000000 	bl	0 <__cfi_check>
+     d64:	f940b660 	ldr	x0, [x19, #360]
+     d68:	3948b268 	ldrb	w8, [x19, #556]
+     d6c:	51000509 	sub	w9, w8, #0x1
+     d70:	71000d3f 	cmp	w9, #0x3
+     d74:	540000c8 	b.hi	d8c <msm_eusb2_phy_init+0x42c>  // b.pmore
+     d78:	531a6503 	lsl	w3, w8, #6
+     d7c:	52800f01 	mov	w1, #0x78                  	// #120
+     d80:	52801802 	mov	w2, #0xc0                  	// #192
+     d84:	94000000 	bl	0 <__cfi_check>
+     d88:	f940b660 	ldr	x0, [x19, #360]
+     d8c:	52800c81 	mov	w1, #0x64                  	// #100
+     d90:	52800182 	mov	w2, #0xc                   	// #12
+     d94:	52800183 	mov	w3, #0xc                   	// #12
+     d98:	94000000 	bl	0 <__cfi_check>
+     d9c:	f940b660 	ldr	x0, [x19, #360]
+     da0:	52800781 	mov	w1, #0x3c                  	// #60
+     da4:	52800022 	mov	w2, #0x1                   	// #1
+     da8:	52800023 	mov	w3, #0x1                   	// #1
+     dac:	94000000 	bl	0 <__cfi_check>
+     db0:	f940b660 	ldr	x0, [x19, #360]
+     db4:	52800a81 	mov	w1, #0x54                  	// #84
+     db8:	52800042 	mov	w2, #0x2                   	// #2
+     dbc:	52800043 	mov	w3, #0x2                   	// #2
+     dc0:	94000000 	bl	0 <__cfi_check>
+     dc4:	f940b660 	ldr	x0, [x19, #360]
+     dc8:	52800a81 	mov	w1, #0x54                  	// #84
+     dcc:	52800082 	mov	w2, #0x4                   	// #4
+     dd0:	2a1f03e3 	mov	w3, wzr
+     dd4:	94000000 	bl	0 <__cfi_check>
+     dd8:	f940b660 	ldr	x0, [x19, #360]
+     ddc:	52800a01 	mov	w1, #0x50                  	// #80
+     de0:	52800042 	mov	w2, #0x2                   	// #2
+     de4:	2a1f03e3 	mov	w3, wzr
+     de8:	94000000 	bl	0 <__cfi_check>
+     dec:	f940b660 	ldr	x0, [x19, #360]
+     df0:	52800c81 	mov	w1, #0x64                  	// #100
+     df4:	52800102 	mov	w2, #0x8                   	// #8
+     df8:	2a1f03e3 	mov	w3, wzr
+     dfc:	94000000 	bl	0 <__cfi_check>
+     e00:	2a1f03e0 	mov	w0, wzr
+     e04:	a9427bfd 	ldp	x29, x30, [sp, #32]
+     e08:	f9401bf3 	ldr	x19, [sp, #48]
+     e0c:	910103ff 	add	sp, sp, #0x40
+     e10:	d50323bf 	autiasp
+     e14:	f85f8e5e 	ldr	x30, [x18, #-8]!
+     e18:	d65f03c0 	ret
+     e1c:	f9400268 	ldr	x8, [x19]
+     e20:	90000001 	adrp	x1, 0 <__cfi_check>
+     e24:	91000021 	add	x1, x1, #0x0
+     e28:	2a0003f3 	mov	w19, w0
+     e2c:	aa0803e0 	mov	x0, x8
+     e30:	94000000 	bl	0 <_dev_err>
+     e34:	2a1303e0 	mov	w0, w19
+     e38:	17fffff3 	b	e04 <msm_eusb2_phy_init+0x4a4>
+     e3c:	f9400260 	ldr	x0, [x19]
+     e40:	90000001 	adrp	x1, 0 <__cfi_check>
+     e44:	91000021 	add	x1, x1, #0x0
+     e48:	94000000 	bl	0 <_dev_err>
+     e4c:	17fffef5 	b	a20 <msm_eusb2_phy_init+0xc0>
+     e50:	f9400260 	ldr	x0, [x19]
+     e54:	90000001 	adrp	x1, 0 <__cfi_check>
+     e58:	91000021 	add	x1, x1, #0x0
+     e5c:	94000000 	bl	0 <_dev_err>
+     e60:	17fffef6 	b	a38 <msm_eusb2_phy_init+0xd8>
+     e64:	f9400260 	ldr	x0, [x19]
+     e68:	90000001 	adrp	x1, 0 <__cfi_check>
+     e6c:	91000021 	add	x1, x1, #0x0
+     e70:	94000000 	bl	0 <_dev_err>
+     e74:	17ffff3a 	b	b5c <msm_eusb2_phy_init+0x1fc>
+     e78:	d503249f 	bti	j
+     e7c:	52800400 	mov	w0, #0x20                  	// #32
+     e80:	aa0203e1 	mov	x1, x2
+     e84:	f9000fa2 	str	x2, [x29, #24]
+     e88:	94000000 	bl	0 <__log_read_mmio>
+     e8c:	f9400fa2 	ldr	x2, [x29, #24]
+     e90:	17fffec4 	b	9a0 <msm_eusb2_phy_init+0x40>
+     e94:	d503249f 	bti	j
+     e98:	2a0803e0 	mov	w0, w8
+     e9c:	52800401 	mov	w1, #0x20                  	// #32
+     ea0:	b9001ba8 	str	w8, [x29, #24]
+     ea4:	94000000 	bl	0 <__log_post_read_mmio>
+     ea8:	b9401ba8 	ldr	w8, [x29, #24]
+     eac:	3707d808 	tbnz	w8, #0, 9ac <msm_eusb2_phy_init+0x4c>
+     eb0:	17fffecf 	b	9ec <msm_eusb2_phy_init+0x8c>
+     eb4:	88dffc48 	ldar	w8, [x2]
+
+0000000000000eb8 <msm_eusb2_phy_set_suspend>:
+     eb8:	d503245f 	bti	c
+     ebc:	f800865e 	str	x30, [x18], #8
+     ec0:	d503233f 	paciasp
+     ec4:	a9bd7bfd 	stp	x29, x30, [sp, #-48]!
+     ec8:	a90157f6 	stp	x22, x21, [sp, #16]
+     ecc:	a9024ff4 	stp	x20, x19, [sp, #32]
+     ed0:	910003fd 	mov	x29, sp
+     ed4:	2a0103f4 	mov	w20, w1
+     ed8:	aa0003f3 	mov	x19, x0
+     edc:	34000061 	cbz	w1, ee8 <msm_eusb2_phy_set_suspend+0x30>
+     ee0:	39471a68 	ldrb	w8, [x19, #454]
+     ee4:	37000e68 	tbnz	w8, #0, 10b0 <msm_eusb2_phy_set_suspend+0x1f8>
+     ee8:	34000d94 	cbz	w20, 1098 <msm_eusb2_phy_set_suspend+0x1e0>
+     eec:	39471e68 	ldrb	w8, [x19, #455]
+     ef0:	37000948 	tbnz	w8, #0, 1018 <msm_eusb2_phy_set_suspend+0x160>
+     ef4:	b9401268 	ldr	w8, [x19, #16]
+     ef8:	37000908 	tbnz	w8, #0, 1018 <msm_eusb2_phy_set_suspend+0x160>
+     efc:	39462269 	ldrb	w9, [x19, #392]
+     f00:	7100053f 	cmp	w9, #0x1
+     f04:	540000c1 	b.ne	f1c <msm_eusb2_phy_set_suspend+0x64>  // b.any
+     f08:	f940ba60 	ldr	x0, [x19, #368]
+     f0c:	52800021 	mov	w1, #0x1                   	// #1
+     f10:	94000000 	bl	0 <qcom_scm_io_writel>
+     f14:	b9401268 	ldr	w8, [x19, #16]
+     f18:	3906227f 	strb	wzr, [x19, #392]
+     f1c:	37300c48 	tbnz	w8, #6, 10a4 <msm_eusb2_phy_set_suspend+0x1ec>
+     f20:	f940be75 	ldr	x21, [x19, #376]
+     f24:	b40000b5 	cbz	x21, f38 <msm_eusb2_phy_set_suspend+0x80>
+     f28:	d503201f 	nop
+     f2c:	b94002b6 	ldr	w22, [x21]
+     f30:	d503201f 	nop
+     f34:	37000b96 	tbnz	w22, #0, 10a4 <msm_eusb2_phy_set_suspend+0x1ec>
+     f38:	f940ce75 	ldr	x21, [x19, #408]
+     f3c:	b4000195 	cbz	x21, f6c <msm_eusb2_phy_set_suspend+0xb4>
+     f40:	39472268 	ldrb	w8, [x19, #456]
+     f44:	7100051f 	cmp	w8, #0x1
+     f48:	54000121 	b.ne	f6c <msm_eusb2_phy_set_suspend+0xb4>  // b.any
+     f4c:	f9411a68 	ldr	x8, [x19, #560]
+     f50:	39404108 	ldrb	w8, [x8, #16]
+     f54:	370000c8 	tbnz	w8, #0, f6c <msm_eusb2_phy_set_suspend+0xb4>
+     f58:	aa1503e0 	mov	x0, x21
+     f5c:	94000000 	bl	0 <clk_disable>
+     f60:	aa1503e0 	mov	x0, x21
+     f64:	94000000 	bl	0 <clk_unprepare>
+     f68:	3907227f 	strb	wzr, [x19, #456]
+     f6c:	39471268 	ldrb	w8, [x19, #452]
+     f70:	340001a8 	cbz	w8, fa4 <msm_eusb2_phy_set_suspend+0xec>
+     f74:	f940ce75 	ldr	x21, [x19, #408]
+     f78:	b40000b5 	cbz	x21, f8c <msm_eusb2_phy_set_suspend+0xd4>
+     f7c:	aa1503e0 	mov	x0, x21
+     f80:	94000000 	bl	0 <clk_disable>
+     f84:	aa1503e0 	mov	x0, x21
+     f88:	94000000 	bl	0 <clk_unprepare>
+     f8c:	f940ca75 	ldr	x21, [x19, #400]
+     f90:	aa1503e0 	mov	x0, x21
+     f94:	94000000 	bl	0 <clk_disable>
+     f98:	aa1503e0 	mov	x0, x21
+     f9c:	94000000 	bl	0 <clk_unprepare>
+     fa0:	3907127f 	strb	wzr, [x19, #452]
+     fa4:	aa1303e0 	mov	x0, x19
+     fa8:	2a1f03e1 	mov	w1, wzr
+     fac:	94000000 	bl	0 <__cfi_check>
+     fb0:	f9411a75 	ldr	x21, [x19, #560]
+     fb4:	b4000795 	cbz	x21, 10a4 <msm_eusb2_phy_set_suspend+0x1ec>
+     fb8:	f94016b6 	ldr	x22, [x21, #40]
+     fbc:	b4000196 	cbz	x22, fec <msm_eusb2_phy_set_suspend+0x134>
+     fc0:	d2948fa0 	mov	x0, #0xa47d                	// #42109
+     fc4:	aa1603e1 	mov	x1, x22
+     fc8:	f2bb1b40 	movk	x0, #0xd8da, lsl #16
+     fcc:	f2df0e00 	movk	x0, #0xf870, lsl #32
+     fd0:	f2e4f2a0 	movk	x0, #0x2795, lsl #48
+     fd4:	94000000 	bl	0 <__cfi_slowpath>
+     fd8:	aa1503e0 	mov	x0, x21
+     fdc:	2a1f03e1 	mov	w1, wzr
+     fe0:	d63f02c0 	blr	x22
+     fe4:	f9411a75 	ldr	x21, [x19, #560]
+     fe8:	b40005f5 	cbz	x21, 10a4 <msm_eusb2_phy_set_suspend+0x1ec>
+     fec:	f94026b6 	ldr	x22, [x21, #72]
+     ff0:	b40005b6 	cbz	x22, 10a4 <msm_eusb2_phy_set_suspend+0x1ec>
+     ff4:	d2819ec0 	mov	x0, #0xcf6                 	// #3318
+     ff8:	aa1603e1 	mov	x1, x22
+     ffc:	f2af1b40 	movk	x0, #0x78da, lsl #16
+    1000:	f2c736a0 	movk	x0, #0x39b5, lsl #32
+    1004:	f2fd3f60 	movk	x0, #0xe9fb, lsl #48
+    1008:	94000000 	bl	0 <__cfi_slowpath>
+    100c:	aa1503e0 	mov	x0, x21
+    1010:	d63f02c0 	blr	x22
+    1014:	14000024 	b	10a4 <msm_eusb2_phy_set_suspend+0x1ec>
+    1018:	39471268 	ldrb	w8, [x19, #452]
+    101c:	340001a8 	cbz	w8, 1050 <msm_eusb2_phy_set_suspend+0x198>
+    1020:	f940ce75 	ldr	x21, [x19, #408]
+    1024:	b40000b5 	cbz	x21, 1038 <msm_eusb2_phy_set_suspend+0x180>
+    1028:	aa1503e0 	mov	x0, x21
+    102c:	94000000 	bl	0 <clk_disable>
+    1030:	aa1503e0 	mov	x0, x21
+    1034:	94000000 	bl	0 <clk_unprepare>
+    1038:	f940ca75 	ldr	x21, [x19, #400]
+    103c:	aa1503e0 	mov	x0, x21
+    1040:	94000000 	bl	0 <clk_disable>
+    1044:	aa1503e0 	mov	x0, x21
+    1048:	94000000 	bl	0 <clk_unprepare>
+    104c:	3907127f 	strb	wzr, [x19, #452]
+    1050:	f940ce75 	ldr	x21, [x19, #408]
+    1054:	b4000295 	cbz	x21, 10a4 <msm_eusb2_phy_set_suspend+0x1ec>
+    1058:	39472268 	ldrb	w8, [x19, #456]
+    105c:	37000248 	tbnz	w8, #0, 10a4 <msm_eusb2_phy_set_suspend+0x1ec>
+    1060:	f9411a68 	ldr	x8, [x19, #560]
+    1064:	39404108 	ldrb	w8, [x8, #16]
+    1068:	370001e8 	tbnz	w8, #0, 10a4 <msm_eusb2_phy_set_suspend+0x1ec>
+    106c:	52800028 	mov	w8, #0x1                   	// #1
+    1070:	aa1503e0 	mov	x0, x21
+    1074:	39072268 	strb	w8, [x19, #456]
+    1078:	94000000 	bl	0 <clk_prepare>
+    107c:	35000140 	cbnz	w0, 10a4 <msm_eusb2_phy_set_suspend+0x1ec>
+    1080:	aa1503e0 	mov	x0, x21
+    1084:	94000000 	bl	0 <clk_enable>
+    1088:	340000e0 	cbz	w0, 10a4 <msm_eusb2_phy_set_suspend+0x1ec>
+    108c:	aa1503e0 	mov	x0, x21
+    1090:	94000000 	bl	0 <clk_unprepare>
+    1094:	14000004 	b	10a4 <msm_eusb2_phy_set_suspend+0x1ec>
+    1098:	aa1303e0 	mov	x0, x19
+    109c:	52800021 	mov	w1, #0x1                   	// #1
+    10a0:	94000000 	bl	0 <__cfi_check>
+    10a4:	7100029f 	cmp	w20, #0x0
+    10a8:	1a9f07e8 	cset	w8, ne  // ne = any
+    10ac:	39071a68 	strb	w8, [x19, #454]
+    10b0:	a9424ff4 	ldp	x20, x19, [sp, #32]
+    10b4:	2a1f03e0 	mov	w0, wzr
+    10b8:	a94157f6 	ldp	x22, x21, [sp, #16]
+    10bc:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    10c0:	d50323bf 	autiasp
+    10c4:	f85f8e5e 	ldr	x30, [x18, #-8]!
+    10c8:	d65f03c0 	ret
+    10cc:	d503249f 	bti	j
+    10d0:	52800400 	mov	w0, #0x20                  	// #32
+    10d4:	aa1503e1 	mov	x1, x21
+    10d8:	94000000 	bl	0 <__log_read_mmio>
+    10dc:	17ffff94 	b	f2c <msm_eusb2_phy_set_suspend+0x74>
+    10e0:	d503249f 	bti	j
+    10e4:	2a1603e0 	mov	w0, w22
+    10e8:	52800401 	mov	w1, #0x20                  	// #32
+    10ec:	aa1503e2 	mov	x2, x21
+    10f0:	94000000 	bl	0 <__log_post_read_mmio>
+    10f4:	3607f236 	tbz	w22, #0, f38 <msm_eusb2_phy_set_suspend+0x80>
+    10f8:	17ffffeb 	b	10a4 <msm_eusb2_phy_set_suspend+0x1ec>
+    10fc:	88dffeb6 	ldar	w22, [x21]
+
+0000000000001100 <msm_eusb2_phy_notify_connect>:
+    1100:	d503245f 	bti	c
+    1104:	52800028 	mov	w8, #0x1                   	// #1
+    1108:	7100143f 	cmp	w1, #0x5
+    110c:	39071c08 	strb	w8, [x0, #455]
+    1110:	540007e3 	b.cc	120c <msm_eusb2_phy_notify_connect+0x10c>  // b.lo, b.ul, b.last
+    1114:	b9401008 	ldr	w8, [x0, #16]
+    1118:	370007a8 	tbnz	w8, #0, 120c <msm_eusb2_phy_notify_connect+0x10c>
+    111c:	f800865e 	str	x30, [x18], #8
+    1120:	d503233f 	paciasp
+    1124:	a9be7bfd 	stp	x29, x30, [sp, #-32]!
+    1128:	f9000bf3 	str	x19, [sp, #16]
+    112c:	910003fd 	mov	x29, sp
+    1130:	f940b408 	ldr	x8, [x0, #360]
+    1134:	aa0003f3 	mov	x19, x0
+    1138:	52802601 	mov	w1, #0x130                 	// #304
+    113c:	52801fe2 	mov	w2, #0xff                  	// #255
+    1140:	2a1f03e3 	mov	w3, wzr
+    1144:	aa0803e0 	mov	x0, x8
+    1148:	94000000 	bl	0 <__cfi_check>
+    114c:	f940b660 	ldr	x0, [x19, #360]
+    1150:	52802701 	mov	w1, #0x138                 	// #312
+    1154:	52801fe2 	mov	w2, #0xff                  	// #255
+    1158:	528000a3 	mov	w3, #0x5                   	// #5
+    115c:	94000000 	bl	0 <__cfi_check>
+    1160:	f940b660 	ldr	x0, [x19, #360]
+    1164:	52802781 	mov	w1, #0x13c                 	// #316
+    1168:	52801fe2 	mov	w2, #0xff                  	// #255
+    116c:	52801003 	mov	w3, #0x80                  	// #128
+    1170:	94000000 	bl	0 <__cfi_check>
+    1174:	f940b660 	ldr	x0, [x19, #360]
+    1178:	52802781 	mov	w1, #0x13c                 	// #316
+    117c:	52801fe2 	mov	w2, #0xff                  	// #255
+    1180:	52801803 	mov	w3, #0xc0                  	// #192
+    1184:	94000000 	bl	0 <__cfi_check>
+    1188:	f940b660 	ldr	x0, [x19, #360]
+    118c:	52802601 	mov	w1, #0x130                 	// #304
+    1190:	52801fe2 	mov	w2, #0xff                  	// #255
+    1194:	52800063 	mov	w3, #0x3                   	// #3
+    1198:	94000000 	bl	0 <__cfi_check>
+    119c:	528431c0 	mov	w0, #0x218e                	// #8590
+    11a0:	94000000 	bl	0 <__const_udelay>
+    11a4:	f940b660 	ldr	x0, [x19, #360]
+    11a8:	52802601 	mov	w1, #0x130                 	// #304
+    11ac:	52801fe2 	mov	w2, #0xff                  	// #255
+    11b0:	2a1f03e3 	mov	w3, wzr
+    11b4:	94000000 	bl	0 <__cfi_check>
+    11b8:	f940b660 	ldr	x0, [x19, #360]
+    11bc:	52802781 	mov	w1, #0x13c                 	// #316
+    11c0:	52801fe2 	mov	w2, #0xff                  	// #255
+    11c4:	2a1f03e3 	mov	w3, wzr
+    11c8:	94000000 	bl	0 <__cfi_check>
+    11cc:	f940b660 	ldr	x0, [x19, #360]
+    11d0:	52802601 	mov	w1, #0x130                 	// #304
+    11d4:	52801fe2 	mov	w2, #0xff                  	// #255
+    11d8:	52800063 	mov	w3, #0x3                   	// #3
+    11dc:	94000000 	bl	0 <__cfi_check>
+    11e0:	528431c0 	mov	w0, #0x218e                	// #8590
+    11e4:	94000000 	bl	0 <__const_udelay>
+    11e8:	f940b660 	ldr	x0, [x19, #360]
+    11ec:	52802601 	mov	w1, #0x130                 	// #304
+    11f0:	52801fe2 	mov	w2, #0xff                  	// #255
+    11f4:	2a1f03e3 	mov	w3, wzr
+    11f8:	94000000 	bl	0 <__cfi_check>
+    11fc:	f9400bf3 	ldr	x19, [sp, #16]
+    1200:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    1204:	d50323bf 	autiasp
+    1208:	f85f8e5e 	ldr	x30, [x18, #-8]!
+    120c:	2a1f03e0 	mov	w0, wzr
+    1210:	d65f03c0 	ret
+
+0000000000001214 <msm_eusb2_phy_notify_disconnect>:
+    1214:	d503233f 	paciasp
+    1218:	aa0003e8 	mov	x8, x0
+    121c:	2a1f03e0 	mov	w0, wzr
+    1220:	39071d1f 	strb	wzr, [x8, #455]
+    1224:	d50323bf 	autiasp
+    1228:	d65f03c0 	ret
+
+000000000000122c <msm_eusb2_phy_set_power>:
+    122c:	d503245f 	bti	c
+    1230:	f800865e 	str	x30, [x18], #8
+    1234:	d503233f 	paciasp
+    1238:	a9bf7bfd 	stp	x29, x30, [sp, #-16]!
+    123c:	910003fd 	mov	x29, sp
+    1240:	90000008 	adrp	x8, 0 <system_wq>
+    1244:	b901d801 	str	w1, [x0, #472]
+    1248:	91078002 	add	x2, x0, #0x1e0
+    124c:	f9400108 	ldr	x8, [x8]
+    1250:	52800400 	mov	w0, #0x20                  	// #32
+    1254:	aa0803e1 	mov	x1, x8
+    1258:	94000000 	bl	0 <queue_work_on>
+    125c:	2a1f03e0 	mov	w0, wzr
+    1260:	a8c17bfd 	ldp	x29, x30, [sp], #16
+    1264:	d50323bf 	autiasp
+    1268:	f85f8e5e 	ldr	x30, [x18, #-8]!
+    126c:	d65f03c0 	ret
+
+0000000000001270 <msm_eusb2_phy_vbus_draw_work>:
+    1270:	d503245f 	bti	c
+    1274:	f800865e 	str	x30, [x18], #8
+    1278:	d503233f 	paciasp
+    127c:	d100c3ff 	sub	sp, sp, #0x30
+    1280:	a9017bfd 	stp	x29, x30, [sp, #16]
+    1284:	a9024ff4 	stp	x20, x19, [sp, #32]
+    1288:	910043fd 	add	x29, sp, #0x10
+    128c:	d5384108 	mrs	x8, sp_el0
+    1290:	aa0003f3 	mov	x19, x0
+    1294:	d1078014 	sub	x20, x0, #0x1e0
+    1298:	f942e908 	ldr	x8, [x8, #1488]
+    129c:	f90007e8 	str	x8, [sp, #8]
+    12a0:	f85f0008 	ldur	x8, [x0, #-16]
+    12a4:	f90003ff 	str	xzr, [sp]
+    12a8:	b5000168 	cbnz	x8, 12d4 <msm_eusb2_phy_vbus_draw_work+0x64>
+    12ac:	90000000 	adrp	x0, 0 <__cfi_check>
+    12b0:	91000000 	add	x0, x0, #0x0
+    12b4:	94000000 	bl	0 <power_supply_get_by_name>
+    12b8:	f81f0260 	stur	x0, [x19, #-16]
+    12bc:	b50000c0 	cbnz	x0, 12d4 <msm_eusb2_phy_vbus_draw_work+0x64>
+    12c0:	f9400280 	ldr	x0, [x20]
+    12c4:	90000001 	adrp	x1, 0 <__cfi_check>
+    12c8:	91000021 	add	x1, x1, #0x0
+    12cc:	94000000 	bl	0 <_dev_err>
+    12d0:	1400000e 	b	1308 <msm_eusb2_phy_vbus_draw_work+0x98>
+    12d4:	f9400280 	ldr	x0, [x20]
+    12d8:	b85f8262 	ldur	w2, [x19, #-8]
+    12dc:	90000001 	adrp	x1, 0 <__cfi_check>
+    12e0:	91000021 	add	x1, x1, #0x0
+    12e4:	94000000 	bl	0 <_dev_info>
+    12e8:	b85f8268 	ldur	w8, [x19, #-8]
+    12ec:	52807d09 	mov	w9, #0x3e8                 	// #1000
+    12f0:	f85f0260 	ldur	x0, [x19, #-16]
+    12f4:	910003e2 	mov	x2, sp
+    12f8:	528004a1 	mov	w1, #0x25                  	// #37
+    12fc:	1b097d08 	mul	w8, w8, w9
+    1300:	b90003e8 	str	w8, [sp]
+    1304:	94000000 	bl	0 <power_supply_set_property>
+    1308:	d5384108 	mrs	x8, sp_el0
+    130c:	f942e908 	ldr	x8, [x8, #1488]
+    1310:	f94007e9 	ldr	x9, [sp, #8]
+    1314:	eb09011f 	cmp	x8, x9
+    1318:	540000e1 	b.ne	1334 <msm_eusb2_phy_vbus_draw_work+0xc4>  // b.any
+    131c:	a9424ff4 	ldp	x20, x19, [sp, #32]
+    1320:	a9417bfd 	ldp	x29, x30, [sp, #16]
+    1324:	9100c3ff 	add	sp, sp, #0x30
+    1328:	d50323bf 	autiasp
+    132c:	f85f8e5e 	ldr	x30, [x18, #-8]!
+    1330:	d65f03c0 	ret
+    1334:	94000000 	bl	0 <__stack_chk_fail>
+
+0000000000001338 <is_eud_debug_mode_active>:
+    1338:	d503245f 	bti	c
+    133c:	b40001c0 	cbz	x0, 1374 <is_eud_debug_mode_active+0x3c>
+    1340:	f800865e 	str	x30, [x18], #8
+    1344:	d503233f 	paciasp
+    1348:	d10083ff 	sub	sp, sp, #0x20
+    134c:	a9017bfd 	stp	x29, x30, [sp, #16]
+    1350:	910043fd 	add	x29, sp, #0x10
+    1354:	d503201f 	nop
+    1358:	b9400008 	ldr	w8, [x0]
+    135c:	d503201f 	nop
+    1360:	a9417bfd 	ldp	x29, x30, [sp, #16]
+    1364:	910083ff 	add	sp, sp, #0x20
+    1368:	d50323bf 	autiasp
+    136c:	f85f8e5e 	ldr	x30, [x18, #-8]!
+    1370:	37000068 	tbnz	w8, #0, 137c <is_eud_debug_mode_active+0x44>
+    1374:	2a1f03e0 	mov	w0, wzr
+    1378:	d65f03c0 	ret
+    137c:	52800020 	mov	w0, #0x1                   	// #1
+    1380:	d65f03c0 	ret
+    1384:	d503249f 	bti	j
+    1388:	f90007e0 	str	x0, [sp, #8]
+    138c:	52800400 	mov	w0, #0x20                  	// #32
+    1390:	f94007e1 	ldr	x1, [sp, #8]
+    1394:	94000000 	bl	0 <__log_read_mmio>
+    1398:	f94007e0 	ldr	x0, [sp, #8]
+    139c:	17ffffef 	b	1358 <is_eud_debug_mode_active+0x20>
+    13a0:	d503249f 	bti	j
+    13a4:	b9000be8 	str	w8, [sp, #8]
+    13a8:	2a0803e8 	mov	w8, w8
+    13ac:	aa0003e2 	mov	x2, x0
+    13b0:	2a0803e8 	mov	w8, w8
+    13b4:	52800401 	mov	w1, #0x20                  	// #32
+    13b8:	aa0803e0 	mov	x0, x8
+    13bc:	94000000 	bl	0 <__log_post_read_mmio>
+    13c0:	b9400be8 	ldr	w8, [sp, #8]
+    13c4:	17ffffe7 	b	1360 <is_eud_debug_mode_active+0x28>
+    13c8:	88dffc08 	ldar	w8, [x0]
+
+00000000000013cc <msm_eusb2_write_readback>:
+    13cc:	d503245f 	bti	c
+    13d0:	f800865e 	str	x30, [x18], #8
+    13d4:	d503233f 	paciasp
+    13d8:	d100c3ff 	sub	sp, sp, #0x30
+    13dc:	a9027bfd 	stp	x29, x30, [sp, #32]
+    13e0:	910083fd 	add	x29, sp, #0x20
+    13e4:	8b214008 	add	x8, x0, w1, uxtw
+    13e8:	d503201f 	nop
+    13ec:	b9400109 	ldr	w9, [x8]
+    13f0:	d503201f 	nop
+    13f4:	0a220129 	bic	w9, w9, w2
+    13f8:	2a030129 	orr	w9, w9, w3
+    13fc:	d503201f 	nop
+    1400:	b9000109 	str	w9, [x8]
+    1404:	d503201f 	nop
+    1408:	b9400109 	ldr	w9, [x8]
+    140c:	d503201f 	nop
+    1410:	0a020128 	and	w8, w9, w2
+    1414:	6b03011f 	cmp	w8, w3
+    1418:	540000c1 	b.ne	1430 <msm_eusb2_write_readback+0x64>  // b.any
+    141c:	a9427bfd 	ldp	x29, x30, [sp, #32]
+    1420:	9100c3ff 	add	sp, sp, #0x30
+    1424:	d50323bf 	autiasp
+    1428:	f85f8e5e 	ldr	x30, [x18, #-8]!
+    142c:	d65f03c0 	ret
+    1430:	90000008 	adrp	x8, 0 <__cfi_check>
+    1434:	91000108 	add	x8, x8, #0x0
+    1438:	2a0103e9 	mov	w9, w1
+    143c:	90000000 	adrp	x0, 0 <__cfi_check>
+    1440:	91000000 	add	x0, x0, #0x0
+    1444:	aa0803e1 	mov	x1, x8
+    1448:	2a0303e2 	mov	w2, w3
+    144c:	2a0903e3 	mov	w3, w9
+    1450:	94000000 	bl	0 <printk>
+    1454:	17fffff2 	b	141c <msm_eusb2_write_readback+0x50>
+    1458:	d503249f 	bti	j
+    145c:	52800400 	mov	w0, #0x20                  	// #32
+    1460:	293f07a2 	stp	w2, w1, [x29, #-8]
+    1464:	aa0803e1 	mov	x1, x8
+    1468:	b81f43a3 	stur	w3, [x29, #-12]
+    146c:	f90007e8 	str	x8, [sp, #8]
+    1470:	94000000 	bl	0 <__log_read_mmio>
+    1474:	297f07a2 	ldp	w2, w1, [x29, #-8]
+    1478:	f94007e8 	ldr	x8, [sp, #8]
+    147c:	b85f43a3 	ldur	w3, [x29, #-12]
+    1480:	17ffffdb 	b	13ec <msm_eusb2_write_readback+0x20>
+    1484:	d503249f 	bti	j
+    1488:	2a0903e0 	mov	w0, w9
+    148c:	293f07a2 	stp	w2, w1, [x29, #-8]
+    1490:	52800401 	mov	w1, #0x20                  	// #32
+    1494:	aa0803e2 	mov	x2, x8
+    1498:	b81f43a3 	stur	w3, [x29, #-12]
+    149c:	f90007e8 	str	x8, [sp, #8]
+    14a0:	b90003e9 	str	w9, [sp]
+    14a4:	94000000 	bl	0 <__log_post_read_mmio>
+    14a8:	297f07a2 	ldp	w2, w1, [x29, #-8]
+    14ac:	b94003e9 	ldr	w9, [sp]
+    14b0:	f94007e8 	ldr	x8, [sp, #8]
+    14b4:	b85f43a3 	ldur	w3, [x29, #-12]
+    14b8:	17ffffcf 	b	13f4 <msm_eusb2_write_readback+0x28>
+    14bc:	d503249f 	bti	j
+    14c0:	aa0903e0 	mov	x0, x9
+    14c4:	293f07a2 	stp	w2, w1, [x29, #-8]
+    14c8:	52800401 	mov	w1, #0x20                  	// #32
+    14cc:	aa0803e2 	mov	x2, x8
+    14d0:	f90003e9 	str	x9, [sp]
+    14d4:	b81f43a3 	stur	w3, [x29, #-12]
+    14d8:	f90007e8 	str	x8, [sp, #8]
+    14dc:	94000000 	bl	0 <__log_write_mmio>
+    14e0:	a94023e9 	ldp	x9, x8, [sp]
+    14e4:	b85f43a3 	ldur	w3, [x29, #-12]
+    14e8:	297f07a2 	ldp	w2, w1, [x29, #-8]
+    14ec:	17ffffc5 	b	1400 <msm_eusb2_write_readback+0x34>
+    14f0:	d503249f 	bti	j
+    14f4:	52800400 	mov	w0, #0x20                  	// #32
+    14f8:	293f07a2 	stp	w2, w1, [x29, #-8]
+    14fc:	aa0803e1 	mov	x1, x8
+    1500:	b81f43a3 	stur	w3, [x29, #-12]
+    1504:	f90007e8 	str	x8, [sp, #8]
+    1508:	94000000 	bl	0 <__log_read_mmio>
+    150c:	297f07a2 	ldp	w2, w1, [x29, #-8]
+    1510:	f94007e8 	ldr	x8, [sp, #8]
+    1514:	b85f43a3 	ldur	w3, [x29, #-12]
+    1518:	17ffffbc 	b	1408 <msm_eusb2_write_readback+0x3c>
+    151c:	d503249f 	bti	j
+    1520:	2a0903e0 	mov	w0, w9
+    1524:	293f07a2 	stp	w2, w1, [x29, #-8]
+    1528:	52800401 	mov	w1, #0x20                  	// #32
+    152c:	aa0803e2 	mov	x2, x8
+    1530:	b81f43a3 	stur	w3, [x29, #-12]
+    1534:	b9000be9 	str	w9, [sp, #8]
+    1538:	94000000 	bl	0 <__log_post_read_mmio>
+    153c:	297f07a2 	ldp	w2, w1, [x29, #-8]
+    1540:	b9400be9 	ldr	w9, [sp, #8]
+    1544:	b85f43a3 	ldur	w3, [x29, #-12]
+    1548:	17ffffb2 	b	1410 <msm_eusb2_write_readback+0x44>
+    154c:	88dffd09 	ldar	w9, [x8]
+    1550:	88dffd09 	ldar	w9, [x8]
+
+0000000000001554 <msm_eusb2_phy_clocks>:
+    1554:	d503245f 	bti	c
+    1558:	f800865e 	str	x30, [x18], #8
+    155c:	d503233f 	paciasp
+    1560:	a9bd7bfd 	stp	x29, x30, [sp, #-48]!
+    1564:	f9000bf5 	str	x21, [sp, #16]
+    1568:	a9024ff4 	stp	x20, x19, [sp, #32]
+    156c:	910003fd 	mov	x29, sp
+    1570:	39471008 	ldrb	w8, [x0, #452]
+    1574:	12000035 	and	w21, w1, #0x1
+    1578:	6b15011f 	cmp	w8, w21
+    157c:	54000420 	b.eq	1600 <msm_eusb2_phy_clocks+0xac>  // b.none
+    1580:	aa0003f3 	mov	x19, x0
+    1584:	36000261 	tbz	w1, #0, 15d0 <msm_eusb2_phy_clocks+0x7c>
+    1588:	f940ca74 	ldr	x20, [x19, #400]
+    158c:	aa1403e0 	mov	x0, x20
+    1590:	94000000 	bl	0 <clk_prepare>
+    1594:	350000c0 	cbnz	w0, 15ac <msm_eusb2_phy_clocks+0x58>
+    1598:	aa1403e0 	mov	x0, x20
+    159c:	94000000 	bl	0 <clk_enable>
+    15a0:	34000060 	cbz	w0, 15ac <msm_eusb2_phy_clocks+0x58>
+    15a4:	aa1403e0 	mov	x0, x20
+    15a8:	94000000 	bl	0 <clk_unprepare>
+    15ac:	f940ce74 	ldr	x20, [x19, #408]
+    15b0:	b4000274 	cbz	x20, 15fc <msm_eusb2_phy_clocks+0xa8>
+    15b4:	aa1403e0 	mov	x0, x20
+    15b8:	94000000 	bl	0 <clk_prepare>
+    15bc:	35000200 	cbnz	w0, 15fc <msm_eusb2_phy_clocks+0xa8>
+    15c0:	aa1403e0 	mov	x0, x20
+    15c4:	94000000 	bl	0 <clk_enable>
+    15c8:	35000160 	cbnz	w0, 15f4 <msm_eusb2_phy_clocks+0xa0>
+    15cc:	1400000c 	b	15fc <msm_eusb2_phy_clocks+0xa8>
+    15d0:	f940ce74 	ldr	x20, [x19, #408]
+    15d4:	b40000b4 	cbz	x20, 15e8 <msm_eusb2_phy_clocks+0x94>
+    15d8:	aa1403e0 	mov	x0, x20
+    15dc:	94000000 	bl	0 <clk_disable>
+    15e0:	aa1403e0 	mov	x0, x20
+    15e4:	94000000 	bl	0 <clk_unprepare>
+    15e8:	f940ca74 	ldr	x20, [x19, #400]
+    15ec:	aa1403e0 	mov	x0, x20
+    15f0:	94000000 	bl	0 <clk_disable>
+    15f4:	aa1403e0 	mov	x0, x20
+    15f8:	94000000 	bl	0 <clk_unprepare>
+    15fc:	39071275 	strb	w21, [x19, #452]
+    1600:	a9424ff4 	ldp	x20, x19, [sp, #32]
+    1604:	f9400bf5 	ldr	x21, [sp, #16]
+    1608:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    160c:	d50323bf 	autiasp
+    1610:	f85f8e5e 	ldr	x30, [x18, #-8]!
+    1614:	d65f03c0 	ret
+
+0000000000001618 <msm_eusb2_repeater_reset_and_init>:
+    1618:	d503245f 	bti	c
+    161c:	f800865e 	str	x30, [x18], #8
+    1620:	d503233f 	paciasp
+    1624:	a9bd7bfd 	stp	x29, x30, [sp, #-48]!
+    1628:	a90157f6 	stp	x22, x21, [sp, #16]
+    162c:	a9024ff4 	stp	x20, x19, [sp, #32]
+    1630:	910003fd 	mov	x29, sp
+    1634:	f9411814 	ldr	x20, [x0, #560]
+    1638:	b40007f4 	cbz	x20, 1734 <msm_eusb2_repeater_reset_and_init+0x11c>
+    163c:	f9402295 	ldr	x21, [x20, #64]
+    1640:	aa0003f3 	mov	x19, x0
+    1644:	b4000155 	cbz	x21, 166c <msm_eusb2_repeater_reset_and_init+0x54>
+    1648:	d2819ec0 	mov	x0, #0xcf6                 	// #3318
+    164c:	aa1503e1 	mov	x1, x21
+    1650:	f2af1b40 	movk	x0, #0x78da, lsl #16
+    1654:	f2c736a0 	movk	x0, #0x39b5, lsl #32
+    1658:	f2fd3f60 	movk	x0, #0xe9fb, lsl #48
+    165c:	94000000 	bl	0 <__cfi_slowpath>
+    1660:	aa1403e0 	mov	x0, x20
+    1664:	d63f02a0 	blr	x21
+    1668:	350004c0 	cbnz	w0, 1700 <msm_eusb2_repeater_reset_and_init+0xe8>
+    166c:	f9411a74 	ldr	x20, [x19, #560]
+    1670:	b4000634 	cbz	x20, 1734 <msm_eusb2_repeater_reset_and_init+0x11c>
+    1674:	f9401695 	ldr	x21, [x20, #40]
+    1678:	b4000175 	cbz	x21, 16a4 <msm_eusb2_repeater_reset_and_init+0x8c>
+    167c:	d2948fa0 	mov	x0, #0xa47d                	// #42109
+    1680:	aa1503e1 	mov	x1, x21
+    1684:	f2bb1b40 	movk	x0, #0xd8da, lsl #16
+    1688:	f2df0e00 	movk	x0, #0xf870, lsl #32
+    168c:	f2e4f2a0 	movk	x0, #0x2795, lsl #48
+    1690:	94000000 	bl	0 <__cfi_slowpath>
+    1694:	aa1403e0 	mov	x0, x20
+    1698:	52800021 	mov	w1, #0x1                   	// #1
+    169c:	d63f02a0 	blr	x21
+    16a0:	350003e0 	cbnz	w0, 171c <msm_eusb2_repeater_reset_and_init+0x104>
+    16a4:	f9411a74 	ldr	x20, [x19, #560]
+    16a8:	b4000474 	cbz	x20, 1734 <msm_eusb2_repeater_reset_and_init+0x11c>
+    16ac:	f9401a95 	ldr	x21, [x20, #48]
+    16b0:	b4000435 	cbz	x21, 1734 <msm_eusb2_repeater_reset_and_init+0x11c>
+    16b4:	d2941b40 	mov	x0, #0xa0da                	// #41178
+    16b8:	b9401276 	ldr	w22, [x19, #16]
+    16bc:	aa1503e1 	mov	x1, x21
+    16c0:	f2b2a6a0 	movk	x0, #0x9535, lsl #16
+    16c4:	f2d593a0 	movk	x0, #0xac9d, lsl #32
+    16c8:	f2e02ec0 	movk	x0, #0x176, lsl #48
+    16cc:	94000000 	bl	0 <__cfi_slowpath>
+    16d0:	aa1403e0 	mov	x0, x20
+    16d4:	2a1603e1 	mov	w1, w22
+    16d8:	d63f02a0 	blr	x21
+    16dc:	340002e0 	cbz	w0, 1738 <msm_eusb2_repeater_reset_and_init+0x120>
+    16e0:	f9400268 	ldr	x8, [x19]
+    16e4:	90000001 	adrp	x1, 0 <__cfi_check>
+    16e8:	91000021 	add	x1, x1, #0x0
+    16ec:	2a0003f3 	mov	w19, w0
+    16f0:	aa0803e0 	mov	x0, x8
+    16f4:	94000000 	bl	0 <_dev_err>
+    16f8:	2a1303e0 	mov	w0, w19
+    16fc:	1400000f 	b	1738 <msm_eusb2_repeater_reset_and_init+0x120>
+    1700:	f9400260 	ldr	x0, [x19]
+    1704:	90000001 	adrp	x1, 0 <__cfi_check>
+    1708:	91000021 	add	x1, x1, #0x0
+    170c:	94000000 	bl	0 <_dev_err>
+    1710:	f9411a74 	ldr	x20, [x19, #560]
+    1714:	b5fffb14 	cbnz	x20, 1674 <msm_eusb2_repeater_reset_and_init+0x5c>
+    1718:	14000007 	b	1734 <msm_eusb2_repeater_reset_and_init+0x11c>
+    171c:	f9400260 	ldr	x0, [x19]
+    1720:	90000001 	adrp	x1, 0 <__cfi_check>
+    1724:	91000021 	add	x1, x1, #0x0
+    1728:	94000000 	bl	0 <_dev_err>
+    172c:	f9411a74 	ldr	x20, [x19, #560]
+    1730:	b5fffbf4 	cbnz	x20, 16ac <msm_eusb2_repeater_reset_and_init+0x94>
+    1734:	2a1f03e0 	mov	w0, wzr
+    1738:	a9424ff4 	ldp	x20, x19, [sp, #32]
+    173c:	a94157f6 	ldp	x22, x21, [sp, #16]
+    1740:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    1744:	d50323bf 	autiasp
+    1748:	f85f8e5e 	ldr	x30, [x18, #-8]!
+    174c:	d65f03c0 	ret
+
+0000000000001750 <init_module.cfi_jt>:
+    1750:	d503245f 	bti	c
+    1754:	14000000 	b	0 <__cfi_check>
+
+0000000000001758 <msm_eusb2_phy_probe.cfi_jt>:
+    1758:	d503245f 	bti	c
+    175c:	14000000 	b	0 <__cfi_check>
+
+0000000000001760 <msm_eusb2_phy_remove.cfi_jt>:
+    1760:	d503245f 	bti	c
+    1764:	14000000 	b	0 <__cfi_check>
+
+0000000000001768 <msm_eusb2_phy_init.cfi_jt>:
+    1768:	d503245f 	bti	c
+    176c:	14000000 	b	0 <__cfi_check>
+
+0000000000001770 <msm_eusb2_phy_set_suspend.cfi_jt>:
+    1770:	d503245f 	bti	c
+    1774:	14000000 	b	0 <__cfi_check>
+
+0000000000001778 <msm_eusb2_phy_notify_connect.cfi_jt>:
+    1778:	d503245f 	bti	c
+    177c:	14000000 	b	0 <__cfi_check>
+
+0000000000001780 <msm_eusb2_phy_notify_disconnect.cfi_jt>:
+    1780:	d503245f 	bti	c
+    1784:	14000000 	b	0 <__cfi_check>
+
+0000000000001788 <msm_eusb2_phy_set_power.cfi_jt>:
+    1788:	d503245f 	bti	c
+    178c:	14000000 	b	0 <__cfi_check>
+
+0000000000001790 <msm_eusb2_phy_vbus_draw_work.cfi_jt>:
+    1790:	d503245f 	bti	c
+    1794:	14000000 	b	0 <__cfi_check>
+
+0000000000001798 <cleanup_module.cfi_jt>:
+    1798:	d503245f 	bti	c
+    179c:	14000000 	b	0 <__cfi_check>
+
+Disassembly of section .plt:
+
+0000000000000000 <.plt>:
+	...
+
+Disassembly of section .init.text:
+
+0000000000000000 <init_module>:
+   0:	d503245f 	bti	c
+   4:	f800865e 	str	x30, [x18], #8
+   8:	d503233f 	paciasp
+   c:	a9bf7bfd 	stp	x29, x30, [sp, #-16]!
+  10:	910003fd 	mov	x29, sp
+  14:	90000000 	adrp	x0, 0 <init_module>
+  18:	91000000 	add	x0, x0, #0x0
+  1c:	90000001 	adrp	x1, 0 <init_module>
+  20:	91000021 	add	x1, x1, #0x0
+  24:	94000000 	bl	0 <__platform_driver_register>
+  28:	a8c17bfd 	ldp	x29, x30, [sp], #16
+  2c:	d50323bf 	autiasp
+  30:	f85f8e5e 	ldr	x30, [x18, #-8]!
+  34:	d65f03c0 	ret
+
+Disassembly of section .exit.text:
+
+0000000000000000 <cleanup_module>:
+   0:	d503245f 	bti	c
+   4:	f800865e 	str	x30, [x18], #8
+   8:	d503233f 	paciasp
+   c:	a9bf7bfd 	stp	x29, x30, [sp, #-16]!
+  10:	910003fd 	mov	x29, sp
+  14:	90000000 	adrp	x0, 0 <cleanup_module>
+  18:	91000000 	add	x0, x0, #0x0
+  1c:	94000000 	bl	0 <platform_driver_unregister>
+  20:	a8c17bfd 	ldp	x29, x30, [sp], #16
+  24:	d50323bf 	autiasp
+  28:	f85f8e5e 	ldr	x30, [x18, #-8]!
+  2c:	d65f03c0 	ret

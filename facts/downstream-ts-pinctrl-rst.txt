@@ -1,0 +1,17 @@
+			pmx_ts_reset_suspend {
+
+				ts_reset_suspend {
+					phandle = <0x2f1>;
+
+					mux {
+						pins = "gpio20";
+						function = "gpio";
+					};
+
+					config {
+						pins = "gpio20";
+						drive-strength = <0x02>;
+						bias-pull-down;
+					};
+				};
+			};

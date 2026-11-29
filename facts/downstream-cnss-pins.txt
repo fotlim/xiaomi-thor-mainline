@@ -1,0 +1,35 @@
+			cnss_pins {
+				phandle = <0x2f4>;
+
+				cnss_wlan_en_active {
+					phandle = <0xbd>;
+
+					mux {
+						pins = "gpio80";
+						function = "gpio";
+					};
+
+					config {
+						pins = "gpio80";
+						drive-strength = <0x10>;
+						output-high;
+						bias-pull-up;
+					};
+				};
+
+				cnss_wlan_en_sleep {
+					phandle = <0xbe>;
+
+					mux {
+						pins = "gpio80";
+						function = "gpio";
+					};
+
+					config {
+						pins = "gpio80";
+						drive-strength = <0x02>;
+						output-low;
+						bias-pull-down;
+					};
+				};
+			};

@@ -1,0 +1,62 @@
+			pcie0 {
+
+				pcie0_perst_default {
+					phandle = <0x239>;
+
+					mux {
+						pins = "gpio94";
+						function = "gpio";
+					};
+
+					config {
+						pins = "gpio94";
+						drive-strength = <0x02>;
+						bias-pull-down;
+					};
+				};
+
+				pcie0_clkreq_default {
+					phandle = <0x23a>;
+
+					mux {
+						pins = "gpio95";
+						function = "pcie0_clkreqn";
+					};
+
+					config {
+						pins = "gpio95";
+						drive-strength = <0x02>;
+						bias-pull-up;
+					};
+				};
+
+				pcie0_wake_default {
+					phandle = <0x23b>;
+
+					mux {
+						pins = "gpio96";
+						function = "gpio";
+					};
+
+					config {
+						pins = "gpio96";
+						drive-strength = <0x02>;
+						bias-pull-up;
+					};
+				};
+
+				pcie0_clkreq_sleep {
+					phandle = <0x23c>;
+
+					mux {
+						pins = "gpio95";
+						function = "gpio";
+					};
+
+					config {
+						pins = "gpio95";
+						drive-strength = <0x02>;
+						bias-pull-up;
+					};
+				};
+			};

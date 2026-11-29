@@ -1,0 +1,16 @@
+--- a/Documentation/devicetree/bindings/arm/qcom.yaml
++++ b/Documentation/devicetree/bindings/arm/qcom.yaml
+@@ -1078,6 +1078,13 @@
+ 
+       - items:
+           - enum:
++              - nothing,pong
++              - xiaomi,diting
++              - xiaomi,thor
++          - const: qcom,sm8475
++
++      - items:
++          - enum:
+               - qcom,sm8550-hdk
+               - qcom,sm8550-mtp
+               - qcom,sm8550-qrd

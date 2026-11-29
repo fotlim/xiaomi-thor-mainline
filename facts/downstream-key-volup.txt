@@ -1,0 +1,11 @@
+					key_vol_up {
+
+						key_vol_up_default {
+							phandle = <0x57a>;
+							power-source = <0x01>;
+							bias-pull-up;
+							input-enable;
+							function = "normal";
+							pins = "gpio6";
+						};
+					};

@@ -1,0 +1,10 @@
+		display_panel_vci {
+			compatible = "regulator-fixed";
+			regulator-name = "display_panel_vci";
+			regulator-min-microvolt = <0x2dc6c0>;
+			regulator-max-microvolt = <0x2dc6c0>;
+			gpio = <0x3c 0x4b 0x00>;
+			enable-active-high;
+			regulator-boot-on;
+			phandle = <0x6ef>;
+		};

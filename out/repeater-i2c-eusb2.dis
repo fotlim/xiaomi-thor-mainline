@@ -1,0 +1,706 @@
+
+repeater-i2c-eusb2.ko:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+0000000000000000 <__cfi_check>:
+   0:	d503245f 	bti	c
+   4:	d2948f88 	mov	x8, #0xa47c                	// #42108
+   8:	f2bb1b48 	movk	x8, #0xd8da, lsl #16
+   c:	f2df0e08 	movk	x8, #0xf870, lsl #32
+  10:	f2e4f2a8 	movk	x8, #0x2795, lsl #48
+  14:	eb08001f 	cmp	x0, x8
+  18:	540002cc 	b.gt	70 <__cfi_check+0x70>
+  1c:	d2819ec8 	mov	x8, #0xcf6                 	// #3318
+  20:	f2af1b48 	movk	x8, #0x78da, lsl #16
+  24:	f2c736a8 	movk	x8, #0x39b5, lsl #32
+  28:	f2fd3f68 	movk	x8, #0xe9fb, lsl #48
+  2c:	eb08001f 	cmp	x0, x8
+  30:	540004a0 	b.eq	c4 <__cfi_check+0xc4>  // b.none
+  34:	d2941b48 	mov	x8, #0xa0da                	// #41178
+  38:	f2b2a6a8 	movk	x8, #0x9535, lsl #16
+  3c:	f2d593a8 	movk	x8, #0xac9d, lsl #32
+  40:	f2e02ec8 	movk	x8, #0x176, lsl #48
+  44:	eb08001f 	cmp	x0, x8
+  48:	54000600 	b.eq	108 <__cfi_check+0x108>  // b.none
+  4c:	d28488a8 	mov	x8, #0x2445                	// #9285
+  50:	f2a52488 	movk	x8, #0x2924, lsl #16
+  54:	f2d487c8 	movk	x8, #0xa43e, lsl #32
+  58:	f2e05668 	movk	x8, #0x2b3, lsl #48
+  5c:	eb08001f 	cmp	x0, x8
+  60:	540003e1 	b.ne	dc <__cfi_check+0xdc>  // b.any
+  64:	90000008 	adrp	x8, 0 <__cfi_check>
+  68:	91000108 	add	x8, x8, #0x0
+  6c:	1400002c 	b	11c <__cfi_check+0x11c>
+  70:	d2948fa8 	mov	x8, #0xa47d                	// #42109
+  74:	f2bb1b48 	movk	x8, #0xd8da, lsl #16
+  78:	f2df0e08 	movk	x8, #0xf870, lsl #32
+  7c:	f2e4f2a8 	movk	x8, #0x2795, lsl #48
+  80:	eb08001f 	cmp	x0, x8
+  84:	540003c0 	b.eq	fc <__cfi_check+0xfc>  // b.none
+  88:	d2979aa8 	mov	x8, #0xbcd5                	// #48341
+  8c:	f2af5b08 	movk	x8, #0x7ad8, lsl #16
+  90:	f2d41f68 	movk	x8, #0xa0fb, lsl #32
+  94:	f2efc088 	movk	x8, #0x7e04, lsl #48
+  98:	eb08001f 	cmp	x0, x8
+  9c:	540003c0 	b.eq	114 <__cfi_check+0x114>  // b.none
+  a0:	d296b708 	mov	x8, #0xb5b8                	// #46520
+  a4:	f2a8c6c8 	movk	x8, #0x4636, lsl #16
+  a8:	f2d140e8 	movk	x8, #0x8a07, lsl #32
+  ac:	f2efd4c8 	movk	x8, #0x7ea6, lsl #48
+  b0:	eb08001f 	cmp	x0, x8
+  b4:	54000141 	b.ne	dc <__cfi_check+0xdc>  // b.any
+  b8:	90000008 	adrp	x8, 0 <__cfi_check>
+  bc:	91000108 	add	x8, x8, #0x0
+  c0:	14000003 	b	cc <__cfi_check+0xcc>
+  c4:	90000008 	adrp	x8, 0 <__cfi_check>
+  c8:	91000108 	add	x8, x8, #0x0
+  cc:	cb080028 	sub	x8, x1, x8
+  d0:	93c80d08 	ror	x8, x8, #3
+  d4:	f100091f 	cmp	x8, #0x2
+  d8:	54000263 	b.cc	124 <__cfi_check+0x124>  // b.lo, b.ul, b.last
+  dc:	d503233f 	paciasp
+  e0:	a9bf7bfd 	stp	x29, x30, [sp, #-16]!
+  e4:	910003fd 	mov	x29, sp
+  e8:	aa0203e0 	mov	x0, x2
+  ec:	94000000 	bl	128 <__cfi_check_fail>
+  f0:	a8c17bfd 	ldp	x29, x30, [sp], #16
+  f4:	d50323bf 	autiasp
+  f8:	d65f03c0 	ret
+  fc:	90000008 	adrp	x8, 0 <__cfi_check>
+ 100:	91000108 	add	x8, x8, #0x0
+ 104:	14000006 	b	11c <__cfi_check+0x11c>
+ 108:	90000008 	adrp	x8, 0 <__cfi_check>
+ 10c:	91000108 	add	x8, x8, #0x0
+ 110:	14000003 	b	11c <__cfi_check+0x11c>
+ 114:	90000008 	adrp	x8, 0 <__cfi_check>
+ 118:	91000108 	add	x8, x8, #0x0
+ 11c:	eb08003f 	cmp	x1, x8
+ 120:	54fffde1 	b.ne	dc <__cfi_check+0xdc>  // b.any
+ 124:	d65f03c0 	ret
+
+0000000000000128 <__cfi_check_fail>:
+ 128:	d503233f 	paciasp
+ 12c:	b4000200 	cbz	x0, 16c <__cfi_check_fail+0x44>
+ 130:	39400008 	ldrb	w8, [x0]
+ 134:	7100051f 	cmp	w8, #0x1
+ 138:	5400010d 	b.le	158 <__cfi_check_fail+0x30>
+ 13c:	7100091f 	cmp	w8, #0x2
+ 140:	54000180 	b.eq	170 <__cfi_check_fail+0x48>  // b.none
+ 144:	71000d1f 	cmp	w8, #0x3
+ 148:	54000180 	b.eq	178 <__cfi_check_fail+0x50>  // b.none
+ 14c:	7100111f 	cmp	w8, #0x4
+ 150:	540000a1 	b.ne	164 <__cfi_check_fail+0x3c>  // b.any
+ 154:	d42aa040 	brk	#0x5502
+ 158:	340000e8 	cbz	w8, 174 <__cfi_check_fail+0x4c>
+ 15c:	7100051f 	cmp	w8, #0x1
+ 160:	540000e0 	b.eq	17c <__cfi_check_fail+0x54>  // b.none
+ 164:	d50323bf 	autiasp
+ 168:	d65f03c0 	ret
+ 16c:	d42aa040 	brk	#0x5502
+ 170:	d42aa040 	brk	#0x5502
+ 174:	d42aa040 	brk	#0x5502
+ 178:	d42aa040 	brk	#0x5502
+ 17c:	d42aa040 	brk	#0x5502
+
+0000000000000180 <eusb2_repeater_i2c_remove>:
+ 180:	d503245f 	bti	c
+ 184:	f800865e 	str	x30, [x18], #8
+ 188:	d503233f 	paciasp
+ 18c:	a9be7bfd 	stp	x29, x30, [sp, #-32]!
+ 190:	f9000bf3 	str	x19, [sp, #16]
+ 194:	910003fd 	mov	x29, sp
+ 198:	f9405c13 	ldr	x19, [x0, #184]
+ 19c:	b40000d3 	cbz	x19, 1b4 <eusb2_repeater_i2c_remove+0x34>
+ 1a0:	91002260 	add	x0, x19, #0x8
+ 1a4:	94000000 	bl	0 <usb_remove_repeater_dev>
+ 1a8:	aa1303e0 	mov	x0, x19
+ 1ac:	2a1f03e1 	mov	w1, wzr
+ 1b0:	94000000 	bl	0 <__cfi_check>
+ 1b4:	f9400bf3 	ldr	x19, [sp, #16]
+ 1b8:	2a1f03e0 	mov	w0, wzr
+ 1bc:	a8c27bfd 	ldp	x29, x30, [sp], #32
+ 1c0:	d50323bf 	autiasp
+ 1c4:	f85f8e5e 	ldr	x30, [x18, #-8]!
+ 1c8:	d65f03c0 	ret
+
+00000000000001cc <eusb2_repeater_i2c_probe>:
+ 1cc:	d503245f 	bti	c
+ 1d0:	f800865e 	str	x30, [x18], #8
+ 1d4:	d503233f 	paciasp
+ 1d8:	a9bd7bfd 	stp	x29, x30, [sp, #-48]!
+ 1dc:	f9000bf5 	str	x21, [sp, #16]
+ 1e0:	a9024ff4 	stp	x20, x19, [sp, #32]
+ 1e4:	910003fd 	mov	x29, sp
+ 1e8:	91008013 	add	x19, x0, #0x20
+ 1ec:	aa0003f5 	mov	x21, x0
+ 1f0:	52801601 	mov	w1, #0xb0                  	// #176
+ 1f4:	aa1303e0 	mov	x0, x19
+ 1f8:	5281b802 	mov	w2, #0xdc0                 	// #3520
+ 1fc:	94000000 	bl	0 <devm_kmalloc>
+ 200:	b4000da0 	cbz	x0, 3b4 <eusb2_repeater_i2c_probe+0x1e8>
+ 204:	f94182a1 	ldr	x1, [x21, #768]
+ 208:	aa0003f4 	mov	x20, x0
+ 20c:	f9000013 	str	x19, [x0]
+ 210:	90000000 	adrp	x0, 0 <__cfi_check>
+ 214:	91000000 	add	x0, x0, #0x0
+ 218:	94000000 	bl	0 <of_match_node>
+ 21c:	f9406008 	ldr	x8, [x0, #192]
+ 220:	90000001 	adrp	x1, 0 <__cfi_check>
+ 224:	91000021 	add	x1, x1, #0x0
+ 228:	aa1503e0 	mov	x0, x21
+ 22c:	aa1f03e2 	mov	x2, xzr
+ 230:	aa1f03e3 	mov	x3, xzr
+ 234:	f9003288 	str	x8, [x20, #96]
+ 238:	94000000 	bl	0 <__devm_regmap_init_i2c>
+ 23c:	f9002e80 	str	x0, [x20, #88]
+ 240:	b4000c80 	cbz	x0, 3d0 <eusb2_repeater_i2c_probe+0x204>
+ 244:	f94182a0 	ldr	x0, [x21, #768]
+ 248:	90000001 	adrp	x1, 0 <__cfi_check>
+ 24c:	91000021 	add	x1, x1, #0x0
+ 250:	9101a282 	add	x2, x20, #0x68
+ 254:	52800023 	mov	w3, #0x1                   	// #1
+ 258:	aa1f03e4 	mov	x4, xzr
+ 25c:	f9005eb4 	str	x20, [x21, #184]
+ 260:	94000000 	bl	0 <of_property_read_variable_u16_array>
+ 264:	37f80bc0 	tbnz	w0, #31, 3dc <eusb2_repeater_i2c_probe+0x210>
+ 268:	90000001 	adrp	x1, 0 <__cfi_check>
+ 26c:	91000021 	add	x1, x1, #0x0
+ 270:	aa1303e0 	mov	x0, x19
+ 274:	94000000 	bl	0 <devm_regulator_get>
+ 278:	b13ffc1f 	cmn	x0, #0xfff
+ 27c:	f9003e80 	str	x0, [x20, #120]
+ 280:	54000be2 	b.cs	3fc <eusb2_repeater_i2c_probe+0x230>  // b.hs, b.nlast
+ 284:	90000001 	adrp	x1, 0 <__cfi_check>
+ 288:	91000021 	add	x1, x1, #0x0
+ 28c:	aa1303e0 	mov	x0, x19
+ 290:	94000000 	bl	0 <devm_regulator_get>
+ 294:	b13ffc1f 	cmn	x0, #0xfff
+ 298:	f9003a80 	str	x0, [x20, #112]
+ 29c:	54000bc2 	b.cs	414 <eusb2_repeater_i2c_probe+0x248>  // b.hs, b.nlast
+ 2a0:	90000001 	adrp	x1, 0 <__cfi_check>
+ 2a4:	91000021 	add	x1, x1, #0x0
+ 2a8:	aa1303e0 	mov	x0, x19
+ 2ac:	528000e2 	mov	w2, #0x7                   	// #7
+ 2b0:	94000000 	bl	0 <devm_gpiod_get_optional>
+ 2b4:	b13ffc1f 	cmn	x0, #0xfff
+ 2b8:	f9004680 	str	x0, [x20, #136]
+ 2bc:	540007e2 	b.cs	3b8 <eusb2_repeater_i2c_probe+0x1ec>  // b.hs, b.nlast
+ 2c0:	f94182a0 	ldr	x0, [x21, #768]
+ 2c4:	90000001 	adrp	x1, 0 <__cfi_check>
+ 2c8:	91000021 	add	x1, x1, #0x0
+ 2cc:	52800082 	mov	w2, #0x4                   	// #4
+ 2d0:	94000000 	bl	0 <of_property_count_elems_of_size>
+ 2d4:	7100041f 	cmp	w0, #0x1
+ 2d8:	5400024b 	b.lt	320 <eusb2_repeater_i2c_probe+0x154>  // b.tstop
+ 2dc:	37000a80 	tbnz	w0, #0, 42c <eusb2_repeater_i2c_probe+0x260>
+ 2e0:	531e7408 	lsl	w8, w0, #2
+ 2e4:	39026280 	strb	w0, [x20, #152]
+ 2e8:	aa1303e0 	mov	x0, x19
+ 2ec:	5281b802 	mov	w2, #0xdc0                 	// #3520
+ 2f0:	121d1901 	and	w1, w8, #0x3f8
+ 2f4:	94000000 	bl	0 <devm_kmalloc>
+ 2f8:	f9004a80 	str	x0, [x20, #144]
+ 2fc:	b40005c0 	cbz	x0, 3b4 <eusb2_repeater_i2c_probe+0x1e8>
+ 300:	aa0003e2 	mov	x2, x0
+ 304:	f94182a0 	ldr	x0, [x21, #768]
+ 308:	39426283 	ldrb	w3, [x20, #152]
+ 30c:	90000001 	adrp	x1, 0 <__cfi_check>
+ 310:	91000021 	add	x1, x1, #0x0
+ 314:	aa1f03e4 	mov	x4, xzr
+ 318:	94000000 	bl	0 <of_property_read_variable_u32_array>
+ 31c:	37f80940 	tbnz	w0, #31, 444 <eusb2_repeater_i2c_probe+0x278>
+ 320:	f94182a0 	ldr	x0, [x21, #768]
+ 324:	90000001 	adrp	x1, 0 <__cfi_check>
+ 328:	91000021 	add	x1, x1, #0x0
+ 32c:	52800082 	mov	w2, #0x4                   	// #4
+ 330:	94000000 	bl	0 <of_property_count_elems_of_size>
+ 334:	7100041f 	cmp	w0, #0x1
+ 338:	5400024b 	b.lt	380 <eusb2_repeater_i2c_probe+0x1b4>  // b.tstop
+ 33c:	37000780 	tbnz	w0, #0, 42c <eusb2_repeater_i2c_probe+0x260>
+ 340:	531e7408 	lsl	w8, w0, #2
+ 344:	3902a280 	strb	w0, [x20, #168]
+ 348:	aa1303e0 	mov	x0, x19
+ 34c:	5281b802 	mov	w2, #0xdc0                 	// #3520
+ 350:	121d1901 	and	w1, w8, #0x3f8
+ 354:	94000000 	bl	0 <devm_kmalloc>
+ 358:	f9005280 	str	x0, [x20, #160]
+ 35c:	b40002c0 	cbz	x0, 3b4 <eusb2_repeater_i2c_probe+0x1e8>
+ 360:	aa0003e2 	mov	x2, x0
+ 364:	f94182a0 	ldr	x0, [x21, #768]
+ 368:	3942a283 	ldrb	w3, [x20, #168]
+ 36c:	90000001 	adrp	x1, 0 <__cfi_check>
+ 370:	91000021 	add	x1, x1, #0x0
+ 374:	aa1f03e4 	mov	x4, xzr
+ 378:	94000000 	bl	0 <of_property_read_variable_u32_array>
+ 37c:	37f806a0 	tbnz	w0, #31, 450 <eusb2_repeater_i2c_probe+0x284>
+ 380:	90000008 	adrp	x8, 0 <__cfi_check>
+ 384:	91000108 	add	x8, x8, #0x0
+ 388:	90000009 	adrp	x9, 0 <__cfi_check>
+ 38c:	91000129 	add	x9, x9, #0x0
+ 390:	f8008e93 	str	x19, [x20, #8]!
+ 394:	a902a289 	stp	x9, x8, [x20, #40]
+ 398:	90000008 	adrp	x8, 0 <__cfi_check>
+ 39c:	91000108 	add	x8, x8, #0x0
+ 3a0:	91002109 	add	x9, x8, #0x8
+ 3a4:	aa1403e0 	mov	x0, x20
+ 3a8:	a9042688 	stp	x8, x9, [x20, #64]
+ 3ac:	94000000 	bl	0 <usb_add_repeater_dev>
+ 3b0:	14000002 	b	3b8 <eusb2_repeater_i2c_probe+0x1ec>
+ 3b4:	12800160 	mov	w0, #0xfffffff4            	// #-12
+ 3b8:	a9424ff4 	ldp	x20, x19, [sp, #32]
+ 3bc:	f9400bf5 	ldr	x21, [sp, #16]
+ 3c0:	a8c37bfd 	ldp	x29, x30, [sp], #48
+ 3c4:	d50323bf 	autiasp
+ 3c8:	f85f8e5e 	ldr	x30, [x18, #-8]!
+ 3cc:	d65f03c0 	ret
+ 3d0:	90000001 	adrp	x1, 0 <__cfi_check>
+ 3d4:	91000021 	add	x1, x1, #0x0
+ 3d8:	14000017 	b	434 <eusb2_repeater_i2c_probe+0x268>
+ 3dc:	90000001 	adrp	x1, 0 <__cfi_check>
+ 3e0:	91000021 	add	x1, x1, #0x0
+ 3e4:	aa0003f4 	mov	x20, x0
+ 3e8:	aa1303e0 	mov	x0, x19
+ 3ec:	2a1403e2 	mov	w2, w20
+ 3f0:	94000000 	bl	0 <_dev_err>
+ 3f4:	aa1403e0 	mov	x0, x20
+ 3f8:	17fffff0 	b	3b8 <eusb2_repeater_i2c_probe+0x1ec>
+ 3fc:	90000001 	adrp	x1, 0 <__cfi_check>
+ 400:	91000021 	add	x1, x1, #0x0
+ 404:	aa1303e0 	mov	x0, x19
+ 408:	94000000 	bl	0 <_dev_err>
+ 40c:	b9407a80 	ldr	w0, [x20, #120]
+ 410:	17ffffea 	b	3b8 <eusb2_repeater_i2c_probe+0x1ec>
+ 414:	90000001 	adrp	x1, 0 <__cfi_check>
+ 418:	91000021 	add	x1, x1, #0x0
+ 41c:	aa1303e0 	mov	x0, x19
+ 420:	94000000 	bl	0 <_dev_err>
+ 424:	b9407280 	ldr	w0, [x20, #112]
+ 428:	17ffffe4 	b	3b8 <eusb2_repeater_i2c_probe+0x1ec>
+ 42c:	90000001 	adrp	x1, 0 <__cfi_check>
+ 430:	91000021 	add	x1, x1, #0x0
+ 434:	aa1303e0 	mov	x0, x19
+ 438:	94000000 	bl	0 <_dev_err>
+ 43c:	128002a0 	mov	w0, #0xffffffea            	// #-22
+ 440:	17ffffde 	b	3b8 <eusb2_repeater_i2c_probe+0x1ec>
+ 444:	90000001 	adrp	x1, 0 <__cfi_check>
+ 448:	91000021 	add	x1, x1, #0x0
+ 44c:	17ffffe6 	b	3e4 <eusb2_repeater_i2c_probe+0x218>
+ 450:	90000001 	adrp	x1, 0 <__cfi_check>
+ 454:	91000021 	add	x1, x1, #0x0
+ 458:	17ffffe3 	b	3e4 <eusb2_repeater_i2c_probe+0x218>
+
+000000000000045c <eusb2_repeater_init>:
+ 45c:	d503245f 	bti	c
+ 460:	f800865e 	str	x30, [x18], #8
+ 464:	d503233f 	paciasp
+ 468:	d10183ff 	sub	sp, sp, #0x60
+ 46c:	a9017bfd 	stp	x29, x30, [sp, #16]
+ 470:	a90267fa 	stp	x26, x25, [sp, #32]
+ 474:	a9035ff8 	stp	x24, x23, [sp, #48]
+ 478:	a90457f6 	stp	x22, x21, [sp, #64]
+ 47c:	a9054ff4 	stp	x20, x19, [sp, #80]
+ 480:	910043fd 	add	x29, sp, #0x10
+ 484:	d5384108 	mrs	x8, sp_el0
+ 488:	aa0003f3 	mov	x19, x0
+ 48c:	2a0103f4 	mov	w20, w1
+ 490:	f942e908 	ldr	x8, [x8, #1488]
+ 494:	f90007e8 	str	x8, [sp, #8]
+ 498:	f9402c08 	ldr	x8, [x0, #88]
+ 49c:	b9400108 	ldr	w8, [x8]
+ 4a0:	7100051f 	cmp	w8, #0x1
+ 4a4:	540001e0 	b.eq	4e0 <eusb2_repeater_init+0x84>  // b.none
+ 4a8:	35000368 	cbnz	w8, 514 <eusb2_repeater_init+0xb8>
+ 4ac:	f9402a60 	ldr	x0, [x19, #80]
+ 4b0:	910013e2 	add	x2, sp, #0x4
+ 4b4:	52801601 	mov	w1, #0xb0                  	// #176
+ 4b8:	b90007ff 	str	wzr, [sp, #4]
+ 4bc:	94000000 	bl	0 <regmap_read>
+ 4c0:	36f80600 	tbz	w0, #31, 580 <eusb2_repeater_init+0x124>
+ 4c4:	2a0003e3 	mov	w3, w0
+ 4c8:	f85f8260 	ldur	x0, [x19, #-8]
+ 4cc:	90000001 	adrp	x1, 0 <__cfi_check>
+ 4d0:	91000021 	add	x1, x1, #0x0
+ 4d4:	52801602 	mov	w2, #0xb0                  	// #176
+ 4d8:	94000000 	bl	0 <_dev_err>
+ 4dc:	14000012 	b	524 <eusb2_repeater_init+0xc8>
+ 4e0:	f9402a60 	ldr	x0, [x19, #80]
+ 4e4:	910013e2 	add	x2, sp, #0x4
+ 4e8:	52800261 	mov	w1, #0x13                  	// #19
+ 4ec:	b90007ff 	str	wzr, [sp, #4]
+ 4f0:	94000000 	bl	0 <regmap_read>
+ 4f4:	36f80540 	tbz	w0, #31, 59c <eusb2_repeater_init+0x140>
+ 4f8:	2a0003e3 	mov	w3, w0
+ 4fc:	f85f8260 	ldur	x0, [x19, #-8]
+ 500:	90000001 	adrp	x1, 0 <__cfi_check>
+ 504:	91000021 	add	x1, x1, #0x0
+ 508:	52800262 	mov	w2, #0x13                  	// #19
+ 50c:	94000000 	bl	0 <_dev_err>
+ 510:	14000005 	b	524 <eusb2_repeater_init+0xc8>
+ 514:	f9400260 	ldr	x0, [x19]
+ 518:	90000001 	adrp	x1, 0 <__cfi_check>
+ 51c:	91000021 	add	x1, x1, #0x0
+ 520:	94000000 	bl	0 <_dev_err>
+ 524:	2a1f03e2 	mov	w2, wzr
+ 528:	f9400260 	ldr	x0, [x19]
+ 52c:	b9401263 	ldr	w3, [x19, #16]
+ 530:	90000001 	adrp	x1, 0 <__cfi_check>
+ 534:	91000021 	add	x1, x1, #0x0
+ 538:	94000000 	bl	0 <_dev_info>
+ 53c:	39424278 	ldrb	w24, [x19, #144]
+ 540:	b5000338 	cbnz	x24, 5a4 <eusb2_repeater_init+0x148>
+ 544:	d5384108 	mrs	x8, sp_el0
+ 548:	f942e908 	ldr	x8, [x8, #1488]
+ 54c:	f94007e9 	ldr	x9, [sp, #8]
+ 550:	eb09011f 	cmp	x8, x9
+ 554:	540009e1 	b.ne	690 <eusb2_repeater_init+0x234>  // b.any
+ 558:	a9454ff4 	ldp	x20, x19, [sp, #80]
+ 55c:	2a1f03e0 	mov	w0, wzr
+ 560:	a94457f6 	ldp	x22, x21, [sp, #64]
+ 564:	a9435ff8 	ldp	x24, x23, [sp, #48]
+ 568:	a94267fa 	ldp	x26, x25, [sp, #32]
+ 56c:	a9417bfd 	ldp	x29, x30, [sp, #16]
+ 570:	910183ff 	add	sp, sp, #0x60
+ 574:	d50323bf 	autiasp
+ 578:	f85f8e5e 	ldr	x30, [x18, #-8]!
+ 57c:	d65f03c0 	ret
+ 580:	394013e2 	ldrb	w2, [sp, #4]
+ 584:	71000c5f 	cmp	w2, #0x3
+ 588:	54fffd01 	b.ne	528 <eusb2_repeater_init+0xcc>  // b.any
+ 58c:	b9401268 	ldr	w8, [x19, #16]
+ 590:	32000108 	orr	w8, w8, #0x1
+ 594:	b9001268 	str	w8, [x19, #16]
+ 598:	17ffffe4 	b	528 <eusb2_repeater_init+0xcc>
+ 59c:	394013e2 	ldrb	w2, [sp, #4]
+ 5a0:	17ffffe2 	b	528 <eusb2_repeater_init+0xcc>
+ 5a4:	37000354 	tbnz	w20, #0, 60c <eusb2_repeater_init+0x1b0>
+ 5a8:	f940467a 	ldr	x26, [x19, #136]
+ 5ac:	aa1f03f9 	mov	x25, xzr
+ 5b0:	90000015 	adrp	x21, 0 <__cfi_check>
+ 5b4:	910002b5 	add	x21, x21, #0x0
+ 5b8:	90000014 	adrp	x20, 0 <__cfi_check>
+ 5bc:	91000294 	add	x20, x20, #0x0
+ 5c0:	14000004 	b	5d0 <eusb2_repeater_init+0x174>
+ 5c4:	91000b39 	add	x25, x25, #0x2
+ 5c8:	eb18033f 	cmp	x25, x24
+ 5cc:	54000282 	b.cs	61c <eusb2_repeater_init+0x1c0>  // b.hs, b.nlast
+ 5d0:	8b190b48 	add	x8, x26, x25, lsl #2
+ 5d4:	f9402a60 	ldr	x0, [x19, #80]
+ 5d8:	39401116 	ldrb	w22, [x8, #4]
+ 5dc:	b9400117 	ldr	w23, [x8]
+ 5e0:	2a1603e1 	mov	w1, w22
+ 5e4:	2a1703e2 	mov	w2, w23
+ 5e8:	94000000 	bl	0 <regmap_write>
+ 5ec:	36fffec0 	tbz	w0, #31, 5c4 <eusb2_repeater_init+0x168>
+ 5f0:	2a0003e4 	mov	w4, w0
+ 5f4:	f85f8260 	ldur	x0, [x19, #-8]
+ 5f8:	aa1503e1 	mov	x1, x21
+ 5fc:	2a1703e2 	mov	w2, w23
+ 600:	2a1603e3 	mov	w3, w22
+ 604:	94000000 	bl	0 <_dev_err>
+ 608:	17ffffef 	b	5c4 <eusb2_repeater_init+0x168>
+ 60c:	39428278 	ldrb	w24, [x19, #160]
+ 610:	b50000f8 	cbnz	x24, 62c <eusb2_repeater_init+0x1d0>
+ 614:	90000014 	adrp	x20, 0 <__cfi_check>
+ 618:	91000294 	add	x20, x20, #0x0
+ 61c:	f9400260 	ldr	x0, [x19]
+ 620:	aa1403e1 	mov	x1, x20
+ 624:	94000000 	bl	0 <_dev_info>
+ 628:	17ffffc7 	b	544 <eusb2_repeater_init+0xe8>
+ 62c:	f9404e7a 	ldr	x26, [x19, #152]
+ 630:	aa1f03f9 	mov	x25, xzr
+ 634:	90000015 	adrp	x21, 0 <__cfi_check>
+ 638:	910002b5 	add	x21, x21, #0x0
+ 63c:	90000014 	adrp	x20, 0 <__cfi_check>
+ 640:	91000294 	add	x20, x20, #0x0
+ 644:	14000004 	b	654 <eusb2_repeater_init+0x1f8>
+ 648:	91000b39 	add	x25, x25, #0x2
+ 64c:	eb18033f 	cmp	x25, x24
+ 650:	54fffe62 	b.cs	61c <eusb2_repeater_init+0x1c0>  // b.hs, b.nlast
+ 654:	8b190b48 	add	x8, x26, x25, lsl #2
+ 658:	f9402a60 	ldr	x0, [x19, #80]
+ 65c:	39401116 	ldrb	w22, [x8, #4]
+ 660:	b9400117 	ldr	w23, [x8]
+ 664:	2a1603e1 	mov	w1, w22
+ 668:	2a1703e2 	mov	w2, w23
+ 66c:	94000000 	bl	0 <regmap_write>
+ 670:	36fffec0 	tbz	w0, #31, 648 <eusb2_repeater_init+0x1ec>
+ 674:	2a0003e4 	mov	w4, w0
+ 678:	f85f8260 	ldur	x0, [x19, #-8]
+ 67c:	aa1503e1 	mov	x1, x21
+ 680:	2a1703e2 	mov	w2, w23
+ 684:	2a1603e3 	mov	w3, w22
+ 688:	94000000 	bl	0 <_dev_err>
+ 68c:	17ffffef 	b	648 <eusb2_repeater_init+0x1ec>
+ 690:	94000000 	bl	0 <__stack_chk_fail>
+
+0000000000000694 <eusb2_repeater_reset>:
+ 694:	d503245f 	bti	c
+ 698:	f800865e 	str	x30, [x18], #8
+ 69c:	d503233f 	paciasp
+ 6a0:	a9bf7bfd 	stp	x29, x30, [sp, #-16]!
+ 6a4:	910003fd 	mov	x29, sp
+ 6a8:	f9404000 	ldr	x0, [x0, #128]
+ 6ac:	12000021 	and	w1, w1, #0x1
+ 6b0:	94000000 	bl	0 <gpiod_set_value_cansleep>
+ 6b4:	2a1f03e0 	mov	w0, wzr
+ 6b8:	a8c17bfd 	ldp	x29, x30, [sp], #16
+ 6bc:	d50323bf 	autiasp
+ 6c0:	f85f8e5e 	ldr	x30, [x18, #-8]!
+ 6c4:	d65f03c0 	ret
+
+00000000000006c8 <eusb2_repeater_powerup>:
+ 6c8:	d503245f 	bti	c
+ 6cc:	f800865e 	str	x30, [x18], #8
+ 6d0:	d503233f 	paciasp
+ 6d4:	a9bf7bfd 	stp	x29, x30, [sp, #-16]!
+ 6d8:	910003fd 	mov	x29, sp
+ 6dc:	d1002000 	sub	x0, x0, #0x8
+ 6e0:	52800021 	mov	w1, #0x1                   	// #1
+ 6e4:	94000000 	bl	0 <__cfi_check>
+ 6e8:	a8c17bfd 	ldp	x29, x30, [sp], #16
+ 6ec:	d50323bf 	autiasp
+ 6f0:	f85f8e5e 	ldr	x30, [x18, #-8]!
+ 6f4:	d65f03c0 	ret
+
+00000000000006f8 <eusb2_repeater_powerdown>:
+ 6f8:	d503245f 	bti	c
+ 6fc:	f800865e 	str	x30, [x18], #8
+ 700:	d503233f 	paciasp
+ 704:	a9bf7bfd 	stp	x29, x30, [sp, #-16]!
+ 708:	910003fd 	mov	x29, sp
+ 70c:	d1002000 	sub	x0, x0, #0x8
+ 710:	2a1f03e1 	mov	w1, wzr
+ 714:	94000000 	bl	0 <__cfi_check>
+ 718:	a8c17bfd 	ldp	x29, x30, [sp], #16
+ 71c:	d50323bf 	autiasp
+ 720:	f85f8e5e 	ldr	x30, [x18, #-8]!
+ 724:	d65f03c0 	ret
+
+0000000000000728 <eusb2_repeater_power>:
+ 728:	d503245f 	bti	c
+ 72c:	39420008 	ldrb	w8, [x0, #128]
+ 730:	12000029 	and	w9, w1, #0x1
+ 734:	6b09011f 	cmp	w8, w9
+ 738:	54000061 	b.ne	744 <eusb2_repeater_power+0x1c>  // b.any
+ 73c:	2a1f03e0 	mov	w0, wzr
+ 740:	d65f03c0 	ret
+ 744:	f800865e 	str	x30, [x18], #8
+ 748:	d503233f 	paciasp
+ 74c:	a9be7bfd 	stp	x29, x30, [sp, #-32]!
+ 750:	a9014ff4 	stp	x20, x19, [sp, #16]
+ 754:	910003fd 	mov	x29, sp
+ 758:	aa0003f3 	mov	x19, x0
+ 75c:	36000401 	tbz	w1, #0, 7dc <eusb2_repeater_power+0xb4>
+ 760:	f9403a60 	ldr	x0, [x19, #112]
+ 764:	528fa001 	mov	w1, #0x7d00                	// #32000
+ 768:	94000000 	bl	0 <regulator_set_load>
+ 76c:	37f80ba0 	tbnz	w0, #31, 8e0 <eusb2_repeater_power+0x1b8>
+ 770:	f9403a60 	ldr	x0, [x19, #112]
+ 774:	528ee801 	mov	w1, #0x7740                	// #30528
+ 778:	528ee802 	mov	w2, #0x7740                	// #30528
+ 77c:	72a00361 	movk	w1, #0x1b, lsl #16
+ 780:	72a00362 	movk	w2, #0x1b, lsl #16
+ 784:	94000000 	bl	0 <regulator_set_voltage>
+ 788:	35000c80 	cbnz	w0, 918 <eusb2_repeater_power+0x1f0>
+ 78c:	f9403a60 	ldr	x0, [x19, #112]
+ 790:	94000000 	bl	0 <regulator_enable>
+ 794:	35000ce0 	cbnz	w0, 930 <eusb2_repeater_power+0x208>
+ 798:	f9403e60 	ldr	x0, [x19, #120]
+ 79c:	5281b581 	mov	w1, #0xdac                 	// #3500
+ 7a0:	94000000 	bl	0 <regulator_set_load>
+ 7a4:	37f80d20 	tbnz	w0, #31, 948 <eusb2_repeater_power+0x220>
+ 7a8:	f9403e60 	ldr	x0, [x19, #120]
+ 7ac:	529d7701 	mov	w1, #0xebb8                	// #60344
+ 7b0:	528b5402 	mov	w2, #0x5aa0                	// #23200
+ 7b4:	72a005c1 	movk	w1, #0x2e, lsl #16
+ 7b8:	72a00642 	movk	w2, #0x32, lsl #16
+ 7bc:	94000000 	bl	0 <regulator_set_voltage>
+ 7c0:	35000d00 	cbnz	w0, 960 <eusb2_repeater_power+0x238>
+ 7c4:	f9403e60 	ldr	x0, [x19, #120]
+ 7c8:	94000000 	bl	0 <regulator_enable>
+ 7cc:	35000d60 	cbnz	w0, 978 <eusb2_repeater_power+0x250>
+ 7d0:	52800028 	mov	w8, #0x1                   	// #1
+ 7d4:	39020268 	strb	w8, [x19, #128]
+ 7d8:	14000021 	b	85c <eusb2_repeater_power+0x134>
+ 7dc:	f9403e60 	ldr	x0, [x19, #120]
+ 7e0:	94000000 	bl	0 <regulator_disable>
+ 7e4:	35000900 	cbnz	w0, 904 <eusb2_repeater_power+0x1dc>
+ 7e8:	f9403e60 	ldr	x0, [x19, #120]
+ 7ec:	528b5402 	mov	w2, #0x5aa0                	// #23200
+ 7f0:	2a1f03e1 	mov	w1, wzr
+ 7f4:	72a00642 	movk	w2, #0x32, lsl #16
+ 7f8:	94000000 	bl	0 <regulator_set_voltage>
+ 7fc:	35000680 	cbnz	w0, 8cc <eusb2_repeater_power+0x1a4>
+ 800:	f9403e60 	ldr	x0, [x19, #120]
+ 804:	2a1f03e1 	mov	w1, wzr
+ 808:	94000000 	bl	0 <regulator_set_load>
+ 80c:	37f80560 	tbnz	w0, #31, 8b8 <eusb2_repeater_power+0x190>
+ 810:	f9403a60 	ldr	x0, [x19, #112]
+ 814:	94000000 	bl	0 <regulator_disable>
+ 818:	35000460 	cbnz	w0, 8a4 <eusb2_repeater_power+0x17c>
+ 81c:	f9403a60 	ldr	x0, [x19, #112]
+ 820:	528ee802 	mov	w2, #0x7740                	// #30528
+ 824:	2a1f03e1 	mov	w1, wzr
+ 828:	72a00362 	movk	w2, #0x1b, lsl #16
+ 82c:	94000000 	bl	0 <regulator_set_voltage>
+ 830:	35000300 	cbnz	w0, 890 <eusb2_repeater_power+0x168>
+ 834:	f9403a60 	ldr	x0, [x19, #112]
+ 838:	2a1f03e1 	mov	w1, wzr
+ 83c:	94000000 	bl	0 <regulator_set_load>
+ 840:	37f80180 	tbnz	w0, #31, 870 <eusb2_repeater_power+0x148>
+ 844:	39420268 	ldrb	w8, [x19, #128]
+ 848:	7100051f 	cmp	w8, #0x1
+ 84c:	54000061 	b.ne	858 <eusb2_repeater_power+0x130>  // b.any
+ 850:	3902027f 	strb	wzr, [x19, #128]
+ 854:	14000002 	b	85c <eusb2_repeater_power+0x134>
+ 858:	128002a0 	mov	w0, #0xffffffea            	// #-22
+ 85c:	a9414ff4 	ldp	x20, x19, [sp, #16]
+ 860:	a8c27bfd 	ldp	x29, x30, [sp], #32
+ 864:	d50323bf 	autiasp
+ 868:	f85f8e5e 	ldr	x30, [x18, #-8]!
+ 86c:	d65f03c0 	ret
+ 870:	f9400668 	ldr	x8, [x19, #8]
+ 874:	90000001 	adrp	x1, 0 <__cfi_check>
+ 878:	91000021 	add	x1, x1, #0x0
+ 87c:	2a0003f4 	mov	w20, w0
+ 880:	aa0803e0 	mov	x0, x8
+ 884:	94000000 	bl	0 <_dev_err>
+ 888:	2a1403e0 	mov	w0, w20
+ 88c:	17ffffee 	b	844 <eusb2_repeater_power+0x11c>
+ 890:	2a0003e2 	mov	w2, w0
+ 894:	f9400660 	ldr	x0, [x19, #8]
+ 898:	90000001 	adrp	x1, 0 <__cfi_check>
+ 89c:	91000021 	add	x1, x1, #0x0
+ 8a0:	14000022 	b	928 <eusb2_repeater_power+0x200>
+ 8a4:	2a0003e2 	mov	w2, w0
+ 8a8:	f9400660 	ldr	x0, [x19, #8]
+ 8ac:	90000001 	adrp	x1, 0 <__cfi_check>
+ 8b0:	91000021 	add	x1, x1, #0x0
+ 8b4:	14000023 	b	940 <eusb2_repeater_power+0x218>
+ 8b8:	f9400660 	ldr	x0, [x19, #8]
+ 8bc:	90000001 	adrp	x1, 0 <__cfi_check>
+ 8c0:	91000021 	add	x1, x1, #0x0
+ 8c4:	94000000 	bl	0 <_dev_err>
+ 8c8:	17ffffd2 	b	810 <eusb2_repeater_power+0xe8>
+ 8cc:	2a0003e2 	mov	w2, w0
+ 8d0:	f9400660 	ldr	x0, [x19, #8]
+ 8d4:	90000001 	adrp	x1, 0 <__cfi_check>
+ 8d8:	91000021 	add	x1, x1, #0x0
+ 8dc:	14000025 	b	970 <eusb2_repeater_power+0x248>
+ 8e0:	f9400668 	ldr	x8, [x19, #8]
+ 8e4:	2a0003f4 	mov	w20, w0
+ 8e8:	90000001 	adrp	x1, 0 <__cfi_check>
+ 8ec:	91000021 	add	x1, x1, #0x0
+ 8f0:	2a1403e2 	mov	w2, w20
+ 8f4:	aa0803e0 	mov	x0, x8
+ 8f8:	94000000 	bl	0 <_dev_err>
+ 8fc:	2a1403e0 	mov	w0, w20
+ 900:	17ffffd4 	b	850 <eusb2_repeater_power+0x128>
+ 904:	2a0003e2 	mov	w2, w0
+ 908:	f9400660 	ldr	x0, [x19, #8]
+ 90c:	90000001 	adrp	x1, 0 <__cfi_check>
+ 910:	91000021 	add	x1, x1, #0x0
+ 914:	1400001d 	b	988 <eusb2_repeater_power+0x260>
+ 918:	2a0003e2 	mov	w2, w0
+ 91c:	f9400660 	ldr	x0, [x19, #8]
+ 920:	90000001 	adrp	x1, 0 <__cfi_check>
+ 924:	91000021 	add	x1, x1, #0x0
+ 928:	94000000 	bl	0 <_dev_err>
+ 92c:	17ffffc2 	b	834 <eusb2_repeater_power+0x10c>
+ 930:	2a0003e2 	mov	w2, w0
+ 934:	f9400660 	ldr	x0, [x19, #8]
+ 938:	90000001 	adrp	x1, 0 <__cfi_check>
+ 93c:	91000021 	add	x1, x1, #0x0
+ 940:	94000000 	bl	0 <_dev_err>
+ 944:	17ffffb6 	b	81c <eusb2_repeater_power+0xf4>
+ 948:	2a0003e2 	mov	w2, w0
+ 94c:	f9400660 	ldr	x0, [x19, #8]
+ 950:	90000001 	adrp	x1, 0 <__cfi_check>
+ 954:	91000021 	add	x1, x1, #0x0
+ 958:	94000000 	bl	0 <_dev_err>
+ 95c:	17ffffad 	b	810 <eusb2_repeater_power+0xe8>
+ 960:	2a0003e2 	mov	w2, w0
+ 964:	f9400660 	ldr	x0, [x19, #8]
+ 968:	90000001 	adrp	x1, 0 <__cfi_check>
+ 96c:	91000021 	add	x1, x1, #0x0
+ 970:	94000000 	bl	0 <_dev_err>
+ 974:	17ffffa3 	b	800 <eusb2_repeater_power+0xd8>
+ 978:	2a0003e2 	mov	w2, w0
+ 97c:	f9400660 	ldr	x0, [x19, #8]
+ 980:	90000001 	adrp	x1, 0 <__cfi_check>
+ 984:	91000021 	add	x1, x1, #0x0
+ 988:	94000000 	bl	0 <_dev_err>
+ 98c:	17ffff97 	b	7e8 <eusb2_repeater_power+0xc0>
+
+0000000000000990 <init_module.cfi_jt>:
+ 990:	d503245f 	bti	c
+ 994:	14000000 	b	0 <__cfi_check>
+
+0000000000000998 <eusb2_repeater_i2c_remove.cfi_jt>:
+ 998:	d503245f 	bti	c
+ 99c:	14000000 	b	0 <__cfi_check>
+
+00000000000009a0 <eusb2_repeater_i2c_probe.cfi_jt>:
+ 9a0:	d503245f 	bti	c
+ 9a4:	14000000 	b	0 <__cfi_check>
+
+00000000000009a8 <eusb2_repeater_init.cfi_jt>:
+ 9a8:	d503245f 	bti	c
+ 9ac:	14000000 	b	0 <__cfi_check>
+
+00000000000009b0 <eusb2_repeater_reset.cfi_jt>:
+ 9b0:	d503245f 	bti	c
+ 9b4:	14000000 	b	0 <__cfi_check>
+
+00000000000009b8 <eusb2_repeater_powerup.cfi_jt>:
+ 9b8:	d503245f 	bti	c
+ 9bc:	14000000 	b	0 <__cfi_check>
+
+00000000000009c0 <eusb2_repeater_powerdown.cfi_jt>:
+ 9c0:	d503245f 	bti	c
+ 9c4:	14000000 	b	0 <__cfi_check>
+
+00000000000009c8 <cleanup_module.cfi_jt>:
+ 9c8:	d503245f 	bti	c
+ 9cc:	14000000 	b	0 <__cfi_check>
+
+Disassembly of section .plt:
+
+0000000000000000 <.plt>:
+	...
+
+Disassembly of section .init.text:
+
+0000000000000000 <init_module>:
+   0:	d503245f 	bti	c
+   4:	f800865e 	str	x30, [x18], #8
+   8:	d503233f 	paciasp
+   c:	a9bf7bfd 	stp	x29, x30, [sp, #-16]!
+  10:	910003fd 	mov	x29, sp
+  14:	90000000 	adrp	x0, 0 <init_module>
+  18:	91000000 	add	x0, x0, #0x0
+  1c:	90000001 	adrp	x1, 0 <init_module>
+  20:	91000021 	add	x1, x1, #0x0
+  24:	94000000 	bl	0 <i2c_register_driver>
+  28:	a8c17bfd 	ldp	x29, x30, [sp], #16
+  2c:	d50323bf 	autiasp
+  30:	f85f8e5e 	ldr	x30, [x18, #-8]!
+  34:	d65f03c0 	ret
+
+Disassembly of section .exit.text:
+
+0000000000000000 <cleanup_module>:
+   0:	d503245f 	bti	c
+   4:	f800865e 	str	x30, [x18], #8
+   8:	d503233f 	paciasp
+   c:	a9bf7bfd 	stp	x29, x30, [sp, #-16]!
+  10:	910003fd 	mov	x29, sp
+  14:	90000000 	adrp	x0, 0 <cleanup_module>
+  18:	91000000 	add	x0, x0, #0x0
+  1c:	94000000 	bl	0 <i2c_del_driver>
+  20:	a8c17bfd 	ldp	x29, x30, [sp], #16
+  24:	d50323bf 	autiasp
+  28:	f85f8e5e 	ldr	x30, [x18, #-8]!
+  2c:	d65f03c0 	ret

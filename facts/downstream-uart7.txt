@@ -1,0 +1,14 @@
+		qcom,qup_uart@99c000 {
+			compatible = "qcom,msm-geni-console";
+			reg = <0x99c000 0x4000>;
+			reg-names = "se_phys";
+			interrupts = <0x00 0x260 0x04>;
+			clock-names = "se-clk\0m-ahb\0s-ahb";
+			clocks = <0x24 0x64 0x24 0x86 0x24 0x87>;
+			pinctrl-names = "default\0sleep";
+			pinctrl-0 = <0xc3>;
+			pinctrl-1 = <0xc4>;
+			qcom,wrapper-core = <0xc5>;
+			status = "ok";
+			phandle = <0x351>;
+		};

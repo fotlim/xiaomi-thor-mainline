@@ -1,0 +1,18 @@
+# ===== 构建产物 / 镜像（体积太大，不进仓库）=====
+out/boot/
+backup/
+backup2/
+*.img
+
+# ===== 探针抓下来的二进制 dump（能重新生成）=====
+out/*.bin
+out/*.raw
+out/*.dump
+out/local/
+*.o
+*.elf
+
+# ===== 临时文件 =====
+*.tmp
+__pycache__/
+*.pyc

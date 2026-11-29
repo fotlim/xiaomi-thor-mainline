@@ -1,0 +1,17 @@
+			pmx_ts_int_suspend {
+
+				ts_int_suspend {
+					phandle = <0x2f2>;
+
+					mux {
+						pins = "gpio21";
+						function = "gpio";
+					};
+
+					config {
+						pins = "gpio21";
+						drive-strength = <0x02>;
+						bias-pull-down;
+					};
+				};
+			};

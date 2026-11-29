@@ -1,0 +1,760 @@
+/*
+ * probe168: 行式 console（重写 p143/p164 的字符式命令循环）
+ *
+ * 为什么要重写：字符式循环有个致命缺陷 —— 主机把 "f\n" 和路径分两批发过来时，
+ * 如果两批恰好被同一次 read() 吃掉，路径里的字符就会被当成命令执行
+ * （路径里有 'b' 就直接 sysrq-b 重启整机）。今天两次"读某个 sysfs 就整机重启"
+ * 的假象就是这么来的。
+ *
+ * 现在改成：攒一整行，收到 '\n' 之后再解析（第一个空格前的词是命令，后面是参数）。
+ *
+ * 命令：
+ *   h / help                     帮助
+ *   v                            内核版本 + uptime + cmdline
+ *   s                            读 /sys/class/udc 下那个设备的状态
+ *   d                            列 /dev
+ *   l                            /dev/kmsg 里能读多少条
+ *   k                            把 /dev/kmsg 内容全吐出来
+ *   p                            /proc/sys/kernel/printk
+ *   c                            /proc/consoles
+ *   cat <path>                   打文件内容；如果 path 是目录就列目录
+ *   catf <path>                  同上，但 fork 子进程去读（读危险属性时用）
+ *   ramoops                      扫 0xa7000000 里 Oops/BUG 关键字
+ *   ramhead                      dump 0xa7000000 开头 200 字节 + 非零统计
+ *   b                            sysrq-b 重启
+ */
+typedef unsigned long u64;
+typedef unsigned int u32;
+typedef long s64;
+
+static inline s64 sc1(s64 n, s64 a)
+{
+	register s64 x8 asm("x8") = n;
+	register s64 x0 asm("x0") = a;
+	asm volatile("svc #0" : "+r"(x0) : "r"(x8) : "memory");
+	return x0;
+}
+static inline s64 sc2(s64 n, s64 a, s64 b)
+{
+	register s64 x8 asm("x8") = n;
+	register s64 x0 asm("x0") = a;
+	register s64 x1 asm("x1") = b;
+	asm volatile("svc #0" : "+r"(x0) : "r"(x8), "r"(x1) : "memory");
+	return x0;
+}
+static inline s64 sc3(s64 n, s64 a, s64 b, s64 c)
+{
+	register s64 x8 asm("x8") = n;
+	register s64 x0 asm("x0") = a;
+	register s64 x1 asm("x1") = b;
+	register s64 x2 asm("x2") = c;
+	asm volatile("svc #0" : "+r"(x0) : "r"(x8), "r"(x1), "r"(x2) : "memory");
+	return x0;
+}
+static inline s64 sc4(s64 n, s64 a, s64 b, s64 c, s64 d)
+{
+	register s64 x8 asm("x8") = n;
+	register s64 x0 asm("x0") = a;
+	register s64 x1 asm("x1") = b;
+	register s64 x2 asm("x2") = c;
+	register s64 x3 asm("x3") = d;
+	asm volatile("svc #0" : "+r"(x0) : "r"(x8), "r"(x1), "r"(x2), "r"(x3) : "memory");
+	return x0;
+}
+static inline s64 sc5(s64 n, s64 a, s64 b, s64 c, s64 d, s64 e)
+{
+	register s64 x8 asm("x8") = n;
+	register s64 x0 asm("x0") = a;
+	register s64 x1 asm("x1") = b;
+	register s64 x2 asm("x2") = c;
+	register s64 x3 asm("x3") = d;
+	register s64 x4 asm("x4") = e;
+	asm volatile("svc #0" : "+r"(x0) : "r"(x8), "r"(x1), "r"(x2), "r"(x3), "r"(x4) : "memory");
+	return x0;
+}
+static inline s64 sc6(s64 n, s64 a, s64 b, s64 c, s64 d, s64 e, s64 f)
+{
+	register s64 x8 asm("x8") = n;
+	register s64 x0 asm("x0") = a;
+	register s64 x1 asm("x1") = b;
+	register s64 x2 asm("x2") = c;
+	register s64 x3 asm("x3") = d;
+	register s64 x4 asm("x4") = e;
+	register s64 x5 asm("x5") = f;
+	asm volatile("svc #0" : "+r"(x0) : "r"(x8), "r"(x1), "r"(x2), "r"(x3), "r"(x4), "r"(x5) : "memory");
+	return x0;
+}
+
+#define SYS_clone      220
+#define SYS_mmap       222
+#define SYS_wait4      260
+#define SYS_exit       93
+#define SYS_mkdirat    34
+#define SYS_symlinkat  36
+#define SYS_mount      40
+#define SYS_openat     56
+#define SYS_close      57
+#define SYS_getdents64 61
+#define SYS_lseek      62
+#define SYS_read       63
+#define SYS_write      64
+#define SYS_fsync      82
+#define SYS_nanosleep  101
+
+#define AT_FDCWD (-100)
+#define O_RDONLY 0
+#define O_WRONLY 1
+#define O_RDWR   2
+#define O_NONBLOCK 0x800
+
+#define RAMOOPS_BASE 0xa7000000L
+#define RAMOOPS_LEN  0x400000L
+
+static s64 gfd = -1;
+
+static int seq(const char *a, const char *b)
+{
+	while (*a && *a == *b) {
+		a++;
+		b++;
+	}
+	return *a == *b;
+}
+
+static void slp_ms(long ms)
+{
+	long ts[2];
+
+	ts[0] = ms / 1000;
+	ts[1] = (ms % 1000) * 1000000L;
+	sc2(SYS_nanosleep, (s64)ts, 0);
+}
+
+static void put(const char *s)
+{
+	s64 l = 0;
+
+	if (gfd < 0)
+		return;
+	while (s[l])
+		l++;
+	sc3(SYS_write, gfd, (s64)s, l);
+}
+
+static void putn(s64 v)
+{
+	char b[24];
+	int i = 0, j;
+
+	if (gfd < 0)
+		return;
+	if (v < 0) {
+		sc3(SYS_write, gfd, (s64)"-", 1);
+		v = -v;
+	}
+	do {
+		b[i++] = '0' + (v % 10);
+		v /= 10;
+	} while (v && i < 20);
+	for (j = i - 1; j >= 0; j--)
+		sc3(SYS_write, gfd, (s64)&b[j], 1);
+}
+
+static s64 mkdirat(const char *p)
+{
+	return sc3(SYS_mkdirat, AT_FDCWD, (s64)p, 0755);
+}
+
+static s64 wf(const char *path, const char *val)
+{
+	s64 fd, n, l = 0;
+
+	while (val[l])
+		l++;
+	fd = sc4(SYS_openat, -100, (s64)path, O_WRONLY, 0);
+	if (fd < 0)
+		return fd;
+	n = sc3(SYS_write, fd, (s64)val, l);
+	sc1(SYS_close, fd);
+	return n;
+}
+
+/* 读一个文件（或列目录）到串口上；forkit!=0 时在子进程里做 */
+static void cat_path(const char *path, int forkit)
+{
+	static char buf[2048];
+	static char db[2048];
+	s64 pid, fd, n;
+
+	if (!forkit) {
+		fd = sc4(SYS_openat, -100, (s64)path, O_RDONLY, 0);
+		if (fd < 0) {
+			put("[open ");
+			putn(fd);
+			put("]\r\n");
+			return;
+		}
+		n = sc3(SYS_getdents64, fd, (s64)db, 2047);
+		if (n > 0) {
+			long off = 0;
+
+			put("[dir] ");
+			while (off < n) {
+				unsigned short rl = *(unsigned short *)(db + off + 16);
+				char *nm = db + off + 19;
+
+				if (rl == 0)
+					break;
+				if (nm[0] != '.') {
+					put(nm);
+					put(" ");
+				}
+				off += rl;
+			}
+			put("\r\n");
+			sc1(SYS_close, fd);
+			return;
+		}
+		for (;;) {
+			n = sc3(SYS_read, fd, (s64)buf, 2047);
+			if (n < 0) {
+				put("[read ");
+				putn(n);
+				put("]\r\n");
+				break;
+			}
+			if (n == 0)
+				break;
+			buf[n] = 0;
+			sc3(SYS_write, gfd, (s64)buf, n);
+		}
+		sc1(SYS_close, fd);
+		return;
+	}
+
+	pid = sc5(SYS_clone, 17, 0, 0, 0, 0);
+	if (pid == 0) {
+		s64 cf = sc4(SYS_openat, -100, (s64)path, O_RDONLY, 0);
+		long long tot = 0;
+
+		if (cf >= 0) {
+			for (;;) {
+				s64 r = sc3(SYS_read, cf, (s64)buf, 2047);
+
+				if (r <= 0)
+					break;
+				tot += r;
+			}
+			sc1(SYS_close, cf);
+			put("[child read ");
+			putn(tot);
+			put(" bytes]\r\n");
+		} else {
+			put("[child open ");
+			putn(cf);
+			put("]\r\n");
+		}
+		sc1(SYS_exit, 0);
+		for (;;)
+			slp_ms(1000);
+	} else {
+		long st = 0;
+
+		sc4(SYS_wait4, -1, (s64)&st, 0, 0);
+		put("[child done status=");
+		putn(st);
+		put("]\r\n");
+	}
+}
+
+static void do_version(void)
+{
+	static char b[512];
+	s64 fd, n;
+
+	fd = sc4(SYS_openat, -100, (s64)"/proc/version", O_RDONLY, 0);
+	if (fd >= 0) {
+		n = sc3(SYS_read, fd, (s64)b, 500);
+		sc1(SYS_close, fd);
+		if (n > 0) {
+			b[n] = 0;
+			put(b);
+			put("\r\n");
+		}
+	}
+	fd = sc4(SYS_openat, -100, (s64)"/proc/uptime", O_RDONLY, 0);
+	if (fd >= 0) {
+		n = sc3(SYS_read, fd, (s64)b, 500);
+		sc1(SYS_close, fd);
+		if (n > 0) {
+			b[n] = 0;
+			put("uptime: ");
+			put(b);
+			put("\r\n");
+		}
+	}
+	fd = sc4(SYS_openat, -100, (s64)"/proc/cmdline", O_RDONLY, 0);
+	if (fd >= 0) {
+		n = sc3(SYS_read, fd, (s64)b, 500);
+		sc1(SYS_close, fd);
+		if (n > 0) {
+			b[n] = 0;
+			put("cmdline: ");
+			put(b);
+			put("\r\n");
+		}
+	}
+}
+
+static void do_state(void)
+{
+	static char b[256];
+	char path[160];
+	s64 fd, n;
+	int i = 0, k = 0;
+	const char *base = "/sys/class/udc/";
+
+	/* 找一个 udc 名字，再拼 /state */
+	fd = sc4(SYS_openat, -100, (s64)"/sys/class/udc", O_RDONLY, 0);
+	if (fd < 0) {
+		put("[no /sys/class/udc]\r\n");
+		return;
+	} else {
+		static char db[1024];
+		s64 dn = sc3(SYS_getdents64, fd, (s64)db, 1023);
+
+		sc1(SYS_close, fd);
+		if (dn <= 0) {
+			put("[udc empty]\r\n");
+			return;
+		}
+		{
+			long off = 0;
+
+			while (off < dn) {
+				unsigned short rl = *(unsigned short *)(db + off + 16);
+				char *nm = db + off + 19;
+
+				if (rl == 0)
+					break;
+				if (nm[0] != '.') {
+					while (base[i]) {
+						path[i] = base[i];
+						i++;
+					}
+					k = 0;
+					while (nm[k] && i < 150) {
+						path[i] = nm[k];
+						i++;
+						k++;
+					}
+					path[i] = 0;
+					put("udc=");
+					put(nm);
+					put(" state=");
+					break;
+				}
+				off += rl;
+			}
+		}
+		if (!i) {
+			put("[no entry]\r\n");
+			return;
+		}
+	}
+	{
+		int j = 0;
+
+		while (path[j])
+			j++;
+		path[j] = '/';
+		path[j + 1] = 's';
+		path[j + 2] = 't';
+		path[j + 3] = 'a';
+		path[j + 4] = 't';
+		path[j + 5] = 'e';
+		path[j + 6] = 0;
+	}
+	fd = sc4(SYS_openat, -100, (s64)path, O_RDONLY, 0);
+	if (fd < 0) {
+		put("[state ");
+		putn(fd);
+		put("]\r\n");
+		return;
+	}
+	n = sc3(SYS_read, fd, (s64)b, 250);
+	sc1(SYS_close, fd);
+	if (n > 0) {
+		int q;
+
+		b[n] = 0;
+		for (q = 0; q < n; q++)
+			if (b[q] == '\n')
+				b[q] = ' ';
+		put(b);
+	}
+	put("\r\n");
+}
+
+static void do_kmsg(void)
+{
+	static char b[1024];
+	s64 fd, n, total = 0;
+
+	fd = sc4(SYS_openat, -100, (s64)"/dev/kmsg", O_RDONLY | O_NONBLOCK, 0);
+	if (fd < 0) {
+		put("[no /dev/kmsg]\r\n");
+		return;
+	}
+	for (;;) {
+		n = sc3(SYS_read, fd, (s64)b, 1023);
+		if (n <= 0)
+			break;
+		total += n;
+		sc3(SYS_write, gfd, (s64)b, n);
+		if (total > 200000)
+			break;
+	}
+	sc1(SYS_close, fd);
+	put("\r\n");
+}
+
+static void do_ring(void)
+{
+	static char b[1024];
+	s64 fd, n, total = 0;
+	long lines = 0;
+
+	fd = sc4(SYS_openat, -100, (s64)"/dev/kmsg", O_RDONLY | O_NONBLOCK, 0);
+	if (fd < 0) {
+		put("[no /dev/kmsg]\r\n");
+		return;
+	}
+	for (;;) {
+		long q;
+
+		n = sc3(SYS_read, fd, (s64)b, 1023);
+		if (n <= 0)
+			break;
+		total += n;
+		for (q = 0; q < n; q++)
+			if (b[q] == '\n')
+				lines++;
+	}
+	sc1(SYS_close, fd);
+	put("ring bytes=");
+	putn(total);
+	put(" lines=");
+	putn(lines);
+	put("\r\n");
+}
+
+static void do_ramoops(void)
+{
+	static const char *keys[5] = {
+		"Oops", "BUG:", "Unable to handle", "Internal error", "kernel BUG at"
+	};
+	s64 mf = sc4(SYS_openat, -100, (s64)"/dev/mem", O_RDWR, 0);
+	char *base;
+	s64 mp;
+
+	if (mf < 0) {
+		put("[no /dev/mem]\r\n");
+		return;
+	}
+	mp = sc6(SYS_mmap, 0, RAMOOPS_LEN, 3, 1, mf, RAMOOPS_BASE);
+	if (mp < 0 && mp > -4096) {
+		put("[mmap ");
+		putn(mp);
+		put("]\r\n");
+		sc1(SYS_close, mf);
+		return;
+	}
+	base = (char *)mp;
+	{
+		long i, hits = 0;
+
+		for (i = 0; i < RAMOOPS_LEN - 8 && hits < 6; i++) {
+			int kk, hit = 0;
+
+			if (base[i] < 'A' || base[i] > 'z')
+				continue;
+			for (kk = 0; kk < 5; kk++) {
+				const char *s = keys[kk];
+				int j = 0;
+
+				while (s[j] && base[i + j] == s[j])
+					j++;
+				if (!s[j]) {
+					hit = 1;
+					break;
+				}
+			}
+			if (hit) {
+				long st = i, en, q;
+
+				while (st > 0 && base[st - 1] != '\n' && i - st < 200)
+					st--;
+				en = i;
+				while (en < RAMOOPS_LEN && en - st < 1400) {
+					if (base[en] == 0)
+						break;
+					en++;
+				}
+				put("\r\n--- hit ---\r\n");
+				for (q = st; q < en; q++) {
+					char ch = base[q];
+
+					if (ch == 0)
+						break;
+					if (ch == '\n')
+						ch = '\r';
+					sc3(SYS_write, gfd, (s64)&ch, 1);
+				}
+				put("\r\n");
+				hits++;
+				i = en;
+			}
+		}
+		put("hits=");
+		putn(hits);
+		put("\r\n");
+	}
+	sc1(SYS_close, mf);
+}
+
+static void do_ramhead(void)
+{
+	s64 mf = sc4(SYS_openat, -100, (s64)"/dev/mem", O_RDWR, 0);
+	char *base;
+	s64 mp;
+
+	if (mf < 0) {
+		put("[no /dev/mem]\r\n");
+		return;
+	}
+	mp = sc6(SYS_mmap, 0, 0x1000, 3, 1, mf, RAMOOPS_BASE);
+	if (mp < 0 && mp > -4096) {
+		put("[mmap ");
+		putn(mp);
+		put("]\r\n");
+		sc1(SYS_close, mf);
+		return;
+	}
+	base = (char *)mp;
+	{
+		long q, nz = 0;
+
+		for (q = 0; q < 0x1000; q++)
+			if (base[q])
+				nz++;
+		put("nonzero(4k)=");
+		putn(nz);
+		put("\r\n");
+		for (q = 0; q < 200; q++) {
+			char ch = base[q];
+
+			if (ch == 0)
+				ch = '.';
+			if (ch == '\n')
+				ch = '|';
+			sc3(SYS_write, gfd, (s64)&ch, 1);
+		}
+		put("\r\n");
+	}
+	sc1(SYS_close, mf);
+}
+
+void _start(void)
+{
+	static char line[240];
+	int ll = 0;
+	char udc[64];
+	int tries, i;
+
+	mkdirat("/dev");
+	mkdirat("/proc");
+	mkdirat("/sys");
+	sc5(SYS_mount, (s64)"dev", (s64)"/dev", (s64)"devtmpfs", 0, 0);
+	sc5(SYS_mount, (s64)"proc", (s64)"/proc", (s64)"proc", 0, 0);
+	sc5(SYS_mount, (s64)"sysfs", (s64)"/sys", (s64)"sysfs", 0, 0);
+	mkdirat("/sys/kernel/config");
+	sc5(SYS_mount, (s64)"configfs", (s64)"/sys/kernel/config", (s64)"configfs", 0, 0);
+
+	/* gadget */
+	udc[0] = 0;
+	for (tries = 0; tries < 80; tries++) {
+		s64 fd = sc4(SYS_openat, -100, (s64)"/sys/class/udc", O_RDONLY, 0);
+
+		if (fd >= 0) {
+			static char db[1024];
+			s64 dn = sc3(SYS_getdents64, fd, (s64)db, 1023);
+
+			sc1(SYS_close, fd);
+			if (dn > 0) {
+				long off = 0;
+
+				while (off < dn) {
+					unsigned short rl = *(unsigned short *)(db + off + 16);
+					char *nm = db + off + 19;
+					int k = 0;
+
+					if (rl == 0)
+						break;
+					if (nm[0] != '.') {
+						while (nm[k] && k < 60) {
+							udc[k] = nm[k];
+							k++;
+						}
+						udc[k] = 0;
+						break;
+					}
+					off += rl;
+				}
+			}
+		}
+		if (udc[0])
+			break;
+		slp_ms(500);
+	}
+	if (!udc[0]) {
+		/* 没有 UDC：直接把 init 挂住，等看门狗 */
+		for (;;)
+			slp_ms(1000);
+	}
+
+	mkdirat("/sys/kernel/config/usb_gadget/g1");
+	wf("/sys/kernel/config/usb_gadget/g1/idVendor", "0x1d6b");
+	wf("/sys/kernel/config/usb_gadget/g1/idProduct", "0x0104");
+	mkdirat("/sys/kernel/config/usb_gadget/g1/strings");
+	mkdirat("/sys/kernel/config/usb_gadget/g1/strings/0x409");
+	wf("/sys/kernel/config/usb_gadget/g1/strings/0x409/serialnumber", "thor0001");
+	wf("/sys/kernel/config/usb_gadget/g1/strings/0x409/manufacturer", "xiaomi");
+	wf("/sys/kernel/config/usb_gadget/g1/strings/0x409/product", "thor-mainline");
+	mkdirat("/sys/kernel/config/usb_gadget/g1/configs");
+	mkdirat("/sys/kernel/config/usb_gadget/g1/configs/c.1");
+	mkdirat("/sys/kernel/config/usb_gadget/g1/functions");
+	mkdirat("/sys/kernel/config/usb_gadget/g1/functions/acm.GS0");
+	sc3(SYS_symlinkat, (s64)"/sys/kernel/config/usb_gadget/g1/functions/acm.GS0",
+	    AT_FDCWD, (s64)"/sys/kernel/config/usb_gadget/g1/configs/c.1/acm.GS0");
+	wf("/sys/kernel/config/usb_gadget/g1/UDC", udc);
+
+	{
+		char sc[200];
+		int j = 0, k = 0;
+
+		while ("/sys/class/udc/"[j]) {
+			sc[j] = "/sys/class/udc/"[j];
+			j++;
+		}
+		while (udc[k])
+			sc[j++] = udc[k++];
+		{
+			const char *suf = "/soft_connect";
+			int m = 0;
+
+			while (suf[m])
+				sc[j++] = suf[m++];
+		}
+		sc[j] = 0;
+		wf(sc, "connect");
+	}
+
+	/* 等 /dev/ttyGS0 */
+	gfd = -1;
+	for (tries = 0; tries < 80; tries++) {
+		gfd = sc4(SYS_openat, -100, (s64)"/dev/ttyGS0", O_RDWR | O_NONBLOCK, 0);
+		if (gfd >= 0)
+			break;
+		slp_ms(200);
+	}
+	if (gfd < 0)
+		for (;;)
+			slp_ms(1000);
+
+	put("\r\n=== THOR mainline console (line mode) ===\r\n");
+	put("udc=");
+	put(udc);
+	put("  h=help\r\n");
+	put("thor> ");
+
+	for (;;) {
+		char c;
+		s64 r = sc3(SYS_read, gfd, (s64)&c, 1);
+
+		if (r != 1) {
+			slp_ms(20);
+			continue;
+		}
+		if (c == '\r')
+			continue;
+		if (c != '\n') {
+			if (ll < 230)
+				line[ll++] = c;
+			continue;
+		}
+
+		/* 收到一整行 */
+		line[ll] = 0;
+		if (ll == 0) {
+			put("thor> ");
+			continue;
+		}
+
+		/* 解析：第一个空格分开命令和参数 */
+		{
+			char *arg = line;
+			int cmdlen = 0;
+
+			while (arg[cmdlen] && arg[cmdlen] != ' ')
+				cmdlen++;
+			if (arg[cmdlen] == ' ') {
+				arg[cmdlen] = 0;
+				arg = arg + cmdlen + 1;
+			} else {
+				arg = arg + cmdlen;	/* 指向 '\0' */
+			}
+
+			if (!cmdlen) {
+				put("thor> ");
+				continue;
+			}
+
+			if (seq(line, "h") || seq(line, "help")) {
+				put("h v s d l k p c b\r\ncat <path>   (file or dir)\r\ncatf <path>  (in child)\r\nramoops / ramhead\r\n");
+			} else if (seq(line, "v")) {
+				do_version();
+			} else if (seq(line, "s")) {
+				do_state();
+			} else if (seq(line, "d")) {
+				cat_path("/dev", 0);
+			} else if (seq(line, "l")) {
+				do_ring();
+			} else if (seq(line, "k")) {
+				do_kmsg();
+			} else if (seq(line, "p")) {
+				cat_path("/proc/sys/kernel/printk", 0);
+			} else if (seq(line, "c")) {
+				cat_path("/proc/consoles", 0);
+			} else if (seq(line, "b")) {
+				s64 bf = sc4(SYS_openat, -100, (s64)"/proc/sysrq-trigger", O_WRONLY, 0);
+
+				put("bye\r\n");
+				if (bf >= 0)
+					sc3(SYS_write, bf, (s64)"b", 1);
+			} else if (seq(line, "cat")) {
+				cat_path(arg, 0);
+			} else if (seq(line, "catf")) {
+				cat_path(arg, 1);
+			} else if (seq(line, "ramoops")) {
+				do_ramoops();
+			} else if (seq(line, "ramhead")) {
+				do_ramhead();
+			} else {
+				put("?\r\n");
+			}
+		}
+		ll = 0;
+		put("thor> ");
+	}
+}

@@ -1,0 +1,215 @@
+merged_vb_00.dts: Warning (reg_format): /soc/interrupt-controller@17100000/msi-controller@17140000:reg: property has invalid length (8 bytes) (#address-cells == 2, #size-cells == 1)
+merged_vb_00.dts: Warning (reg_format): /soc/remoteproc-adsp@03000000/glink-edge/qcom,gpr:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+merged_vb_00.dts: Warning (reg_format): /soc/remoteproc-adsp@03000000/glink-edge/qcom,gpr/spf_core:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+merged_vb_00.dts: Warning (reg_format): /soc/remoteproc-adsp@03000000/glink-edge/qcom,gpr/audio-pkt:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+merged_vb_00.dts: Warning (reg_format): /soc/remoteproc-adsp@03000000/glink-edge/qcom,gpr/q6prm:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+merged_vb_00.dts: Warning (reg_format): /soc/remoteproc-spss@1880000/glink-edge:reg: property has invalid length (16 bytes) (#address-cells == 2, #size-cells == 1)
+merged_vb_00.dts: Warning (reg_format): /soc/spf_core_platform/lpi_pinctrl@3440000:reg: property has invalid length (8 bytes) (#address-cells == 2, #size-cells == 1)
+merged_vb_00.dts: Warning (reg_format): /soc/qcom,cci0@ac15000/qcom,ois0:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+merged_vb_00.dts: Warning (reg_format): /soc/qcom,cci1@ac16000/qcom,ois3:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+merged_vb_00.dts: Warning (ranges_format): /soc/interrupt-controller@17100000:ranges: empty "ranges" property but its #address-cells (2) differs from /soc (1)
+merged_vb_00.dts: Warning (ranges_format): /soc/remoteproc-spss@1880000:ranges: empty "ranges" property but its #address-cells (2) differs from /soc (1)
+merged_vb_00.dts: Warning (unit_address_vs_reg): /memory: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /reserved-memory/splash_region: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /reserved-memory/trust_ui_vm_region@e0b00000: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,wb-display@0: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/display_gpio_regulator@1: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,camera-flash@3: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,camera-flash@2: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,camera-flash@1: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/msm_cdc_pinctrl@12: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/msm_cdc_pinctrl@32: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/clock-controller@0: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,cpufreq-hw: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/slim@3340000/ngd@1/btfmslim-driver: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,dcvs/l3: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,virtio_backend@0: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qseecom@c1700000: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pm8350c@2/pwms@e800/lpg@3: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pm8350c@2/pwms@e800/lpg@2: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pm8350c@2/pwms@e800/lpg@1: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/adc_tm_e: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/adc_tm_e/pmk8350_xo_therm: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/adc_tm@3400/pm8350b_cam_therm: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/adc_tm@3400/pm8350b_wl_chg_therm: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/adc_tm@3400/pm8350b_usb_conn_therm: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/adc_tm@3400/pm8350b_rear_tof_therm: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/adc_tm@3400/pm8350_wide_rfc_therm: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/adc_tm@3400/pm8350_hot_pocket_therm: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/adc_tm@3400/pm8350_cam_flash_therm: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/adc_tm@3400/pm8350_msm_therm: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pmk8350_xo_therm: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pm8350b_cam_therm: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pm8350b_wl_chg_therm: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pm8350b_usb_conn_therm: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pm8350b_rear_tof_therm: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pm8350_wide_rfc_therm: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pm8350_hot_pocket_therm: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pm8350_cam_flash_therm: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pm8350_msm_therm: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/smb139x_2_iin_smb: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/smb139x_2_ichg_smb: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/smb139x_2_smb_temp: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/smb139x_1_iin_smb: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/smb139x_1_ichg_smb: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/smb139x_1_smb_temp: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pm8350b_usb_in_v_div_16: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pm8350b_ichg_fb_2p5x: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pm8350b_ichg_fb_2x: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pm8350b_ichg_fb: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pm8350b_iin_fb: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pm8350b_chg_temp: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pmr735b_die_temp: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pmr735b_vref_1p25: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pmr735b_ref_gnd: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pmr735a_die_temp: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pmr735a_vref_1p25: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pmr735a_ref_gnd: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pm8350b_vbat_sns: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pm8350b_vph_pwr: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pm8350b_die_temp: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pm8350b_vref_1p25: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pm8350b_ref_gnd: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pm8350_vph_pwr: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pm8350_die_temp: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pm8350_vref_1p25: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pm8350_ref_gnd: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pmk8350_die_temp: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pmk8350_vref_1p25: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/vadc@3100/pmk8350_ref_gnd: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/remoteproc-adsp@03000000/glink-edge/qcom,gpr: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/remoteproc-adsp@03000000/glink-edge/qcom,gpr/spf_core: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/remoteproc-adsp@03000000/glink-edge/qcom,gpr/audio-pkt: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/remoteproc-adsp@03000000/glink-edge/qcom,gpr/q6prm: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/remoteproc-spss@1880000/glink-edge: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/interconnect@0: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/interconnect@1: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,gh_vm_loader_sec@e0b00000: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,gh_vm_loader_sec@e0600000: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,guestvm_loader@e0b00000: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,guestvm_loader@e0600000: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/funnel@10b24000: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/funnel@10b44000: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/replicator@10b06000/out-ports/port@0: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/replicator@10046000/out-ports/port@0: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/dma_dev@0x0: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,pcie@1c00000/pcie0_rp: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,pcie@1c00000/pcie0_rp/cnss_pci: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,pcie@1c08000/pcie1_rp: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,pcie@1c08000/pcie1_rp/ispv3_pci: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/spf_core_platform/lpass-cdc/va-macro@33F0000/va_swr_master/wcd938x-tx-slave: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/spf_core_platform/lpass-cdc/rx-macro@3200000/rx_swr_master/wcd938x-rx-slave: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,cci0@ac15000/qcom,ois0: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,cci1@ac16000/qcom,ois3: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,lx7: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_l1_38_0c_0a_dsc_cmd/qcom,mdss-dsi-display-timings/timing@wqhd_1hz_index_07: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_l1_38_0c_0a_dsc_cmd/qcom,mdss-dsi-display-timings/timing@wqhd_10hz_index_06: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_l1_38_0c_0a_dsc_cmd/qcom,mdss-dsi-display-timings/timing@wqhd_24hz_index_05: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_l1_38_0c_0a_dsc_cmd/qcom,mdss-dsi-display-timings/timing@wqhd_30hz_index_04: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_l1_38_0c_0a_dsc_cmd/qcom,mdss-dsi-display-timings/timing@wqhd_40hz_index_03: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_l1_38_0c_0a_dsc_cmd/qcom,mdss-dsi-display-timings/timing@wqhd_90hz_index_02: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_l1_38_0c_0a_dsc_cmd/qcom,mdss-dsi-display-timings/timing@wqhd_120hz_index_01: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_l1_38_0c_0a_dsc_cmd/qcom,mdss-dsi-display-timings/timing@wqhd_60hz_index_00: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_sim_fhd_plus_120hz_video_cphy/qcom,mdss-dsi-display-timings/timing@0: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_sim_dsc_375_cmd/qcom,mdss-dsi-display-timings/timing@1: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_sim_dsc_375_cmd/qcom,mdss-dsi-display-timings/timing@0: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_sim_dsc_10b_cmd/qcom,mdss-dsi-display-timings/timing@5: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_sim_dsc_10b_cmd/qcom,mdss-dsi-display-timings/timing@4: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_sim_dsc_10b_cmd/qcom,mdss-dsi-display-timings/timing@3: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_sim_dsc_10b_cmd/qcom,mdss-dsi-display-timings/timing@2: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_sim_dsc_10b_cmd/qcom,mdss-dsi-display-timings/timing@1: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_sim_dsc_10b_cmd/qcom,mdss-dsi-display-timings/timing@0: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_dual_sim_video/qcom,mdss-dsi-display-timings/timing@0: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_dual_sim_cmd/qcom,mdss-dsi-display-timings/timing@2: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_dual_sim_cmd/qcom,mdss-dsi-display-timings/timing@1: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_dual_sim_cmd/qcom,mdss-dsi-display-timings/timing@0: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_sim_video/qcom,mdss-dsi-display-timings/timing@0: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_sim_cmd/qcom,mdss-dsi-display-timings/timing@7: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_sim_cmd/qcom,mdss-dsi-display-timings/timing@6: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_sim_cmd/qcom,mdss-dsi-display-timings/timing@5: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_sim_cmd/qcom,mdss-dsi-display-timings/timing@4: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_sim_cmd/qcom,mdss-dsi-display-timings/timing@3: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_sim_cmd/qcom,mdss-dsi-display-timings/timing@2: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_sim_cmd/qcom,mdss-dsi-display-timings/timing@1: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_sim_cmd/qcom,mdss-dsi-display-timings/timing@0: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_r66451_fhd_plus_cphy_120hz_vid/qcom,mdss-dsi-display-timings/timing@0: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_r66451_fhd_plus_90hz_cphy_nodsc_video/qcom,mdss-dsi-display-timings/timing@0: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_r66451_fhd_plus_90hz_cphy_nodsc_cmd/qcom,mdss-dsi-display-timings/timing@0: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_r66451_fhd_plus_120hz_cphy_cmd/qcom,mdss-dsi-display-timings/timing@2: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_r66451_fhd_plus_120hz_cphy_cmd/qcom,mdss-dsi-display-timings/timing@1: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_r66451_fhd_plus_120hz_cphy_cmd/qcom,mdss-dsi-display-timings/timing@0: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_r66451_fhd_plus_cphy_144hz_vid/qcom,mdss-dsi-display-timings/timing@0: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_r66451_fhd_plus_144hz_cmd/qcom,mdss-dsi-display-timings/timing@0: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_visionox_r66451_fhd_plus_cmd/qcom,mdss-dsi-display-timings/timing@2: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_visionox_r66451_fhd_plus_cmd/qcom,mdss-dsi-display-timings/timing@1: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_visionox_r66451_fhd_plus_cmd/qcom,mdss-dsi-display-timings/timing@0: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_visionox_r66451_fhd_plus_video/qcom,mdss-dsi-display-timings/timing@0: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_r66451_fhd_plus_144hz_cphy_cmd/qcom,mdss-dsi-display-timings/timing@3: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_r66451_fhd_plus_144hz_cphy_cmd/qcom,mdss-dsi-display-timings/timing@2: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_r66451_fhd_plus_144hz_cphy_cmd/qcom,mdss-dsi-display-timings/timing@1: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_r66451_fhd_plus_144hz_cphy_cmd/qcom,mdss-dsi-display-timings/timing@0: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_r66451_fhd_plus_cphy_cmd/qcom,mdss-dsi-display-timings/timing@0: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_r66451_fhd_plus_cphy_vid/qcom,mdss-dsi-display-timings/timing@0: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_visionox_r66451_fhd_plus_60hz_video/qcom,mdss-dsi-display-timings/timing@0: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_sharp_qhd_plus_dsc_cmd/qcom,mdss-dsi-display-timings/timing@1: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_sharp_qhd_plus_dsc_cmd/qcom,mdss-dsi-display-timings/timing@0: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,sde-sspp-vig-blocks/vcm@0: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,sde-sspp-vig-blocks/vcm@1: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,sde-sspp-dma-blocks/dgm@0: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/qcom,mdss_mdp@ae00000/qcom,sde-sspp-dma-blocks/dgm@1: node has a unit name, but no reg or ranges property
+merged_vb_00.dts: Warning (unit_address_vs_reg): /soc/dsi_pll_codes: node has a reg or ranges property, but no unit name
+merged_vb_00.dts: Warning (unit_address_format): /reserved-memory/ramoops@0xa7000000: unit name should not have leading "0x"
+merged_vb_00.dts: Warning (unit_address_format): /soc/spf_core_platform/lpass-cdc/wsa-macro@3240000/wsa_swr_master/wsa883x@02170222: unit name should not have leading 0s
+merged_vb_00.dts: Warning (unit_address_format): /soc/spf_core_platform/lpass-cdc/wsa-macro@3240000/wsa_swr_master/wsa883x@02170221: unit name should not have leading 0s
+merged_vb_00.dts: Warning (unit_address_format): /soc/spf_core_platform/lpass-cdc/wsa2-macro@31E0000/wsa2_swr_master/wsa883x@02170222: unit name should not have leading 0s
+merged_vb_00.dts: Warning (unit_address_format): /soc/spf_core_platform/lpass-cdc/wsa2-macro@31E0000/wsa2_swr_master/wsa883x@02170221: unit name should not have leading 0s
+merged_vb_00.dts: Warning (pci_device_reg): Failed prerequisite 'reg_format'
+merged_vb_00.dts: Warning (pci_device_bus_num): Failed prerequisite 'reg_format'
+merged_vb_00.dts: Warning (simple_bus_reg): Failed prerequisite 'reg_format'
+merged_vb_00.dts: Warning (i2c_bus_reg): Failed prerequisite 'reg_format'
+merged_vb_00.dts: Warning (spi_bus_reg): Failed prerequisite 'reg_format'
+merged_vb_00.dts: Warning (avoid_default_addr_size): /soc/interrupt-controller@17100000/msi-controller@17140000: Relying on default #address-cells value
+merged_vb_00.dts: Warning (avoid_default_addr_size): /soc/interrupt-controller@17100000/msi-controller@17140000: Relying on default #size-cells value
+merged_vb_00.dts: Warning (avoid_default_addr_size): /soc/remoteproc-adsp@03000000/glink-edge/qcom,gpr: Relying on default #address-cells value
+merged_vb_00.dts: Warning (avoid_default_addr_size): /soc/remoteproc-adsp@03000000/glink-edge/qcom,gpr: Relying on default #size-cells value
+merged_vb_00.dts: Warning (avoid_default_addr_size): /soc/remoteproc-adsp@03000000/glink-edge/qcom,gpr/spf_core: Relying on default #address-cells value
+merged_vb_00.dts: Warning (avoid_default_addr_size): /soc/remoteproc-adsp@03000000/glink-edge/qcom,gpr/spf_core: Relying on default #size-cells value
+merged_vb_00.dts: Warning (avoid_default_addr_size): /soc/remoteproc-adsp@03000000/glink-edge/qcom,gpr/audio-pkt: Relying on default #address-cells value
+merged_vb_00.dts: Warning (avoid_default_addr_size): /soc/remoteproc-adsp@03000000/glink-edge/qcom,gpr/audio-pkt: Relying on default #size-cells value
+merged_vb_00.dts: Warning (avoid_default_addr_size): /soc/remoteproc-adsp@03000000/glink-edge/qcom,gpr/q6prm: Relying on default #address-cells value
+merged_vb_00.dts: Warning (avoid_default_addr_size): /soc/remoteproc-adsp@03000000/glink-edge/qcom,gpr/q6prm: Relying on default #size-cells value
+merged_vb_00.dts: Warning (avoid_default_addr_size): /soc/remoteproc-spss@1880000/glink-edge: Relying on default #address-cells value
+merged_vb_00.dts: Warning (avoid_default_addr_size): /soc/remoteproc-spss@1880000/glink-edge: Relying on default #size-cells value
+merged_vb_00.dts: Warning (avoid_default_addr_size): /soc/spf_core_platform/lpi_pinctrl@3440000: Relying on default #address-cells value
+merged_vb_00.dts: Warning (avoid_default_addr_size): /soc/spf_core_platform/lpi_pinctrl@3440000: Relying on default #size-cells value
+merged_vb_00.dts: Warning (avoid_default_addr_size): /soc/qcom,cci0@ac15000/qcom,ois0: Relying on default #address-cells value
+merged_vb_00.dts: Warning (avoid_default_addr_size): /soc/qcom,cci0@ac15000/qcom,ois0: Relying on default #size-cells value
+merged_vb_00.dts: Warning (avoid_default_addr_size): /soc/qcom,cci1@ac16000/qcom,ois3: Relying on default #address-cells value
+merged_vb_00.dts: Warning (avoid_default_addr_size): /soc/qcom,cci1@ac16000/qcom,ois3: Relying on default #size-cells value
+merged_vb_00.dts: Warning (avoid_unnecessary_addr_size): Failed prerequisite 'avoid_default_addr_size'
+merged_vb_00.dts: Warning (unique_unit_address): Failed prerequisite 'avoid_default_addr_size'
+merged_vb_00.dts: Warning (gpios_property): /soc/spf_core_platform/lpass-cdc/va-macro@33F0000: Missing property '#gpio-cells' in node /soc/interrupt-controller@17100000 or bad phandle (referred from qcom,is-used-swr-gpio[0])
+merged_vb_00.dts: Warning (interrupt_provider): /soc/interrupt-controller@17100000: Missing #address-cells in interrupt provider
+merged_vb_00.dts: Warning (interrupt_provider): /soc/pinctrl@f000000: Missing #address-cells in interrupt provider
+merged_vb_00.dts: Warning (interrupt_provider): /soc/interrupt-controller@b220000: Missing #address-cells in interrupt provider
+merged_vb_00.dts: Warning (interrupt_provider): /soc/qcom,spmi@c42d000/qcom,pm8450@7/pinctrl@8800: Missing #address-cells in interrupt provider
+merged_vb_00.dts: Warning (interrupt_provider): /soc/qcom,spmi@c42d000/qcom,pmr735b@5/pinctrl@8800: Missing #address-cells in interrupt provider
+merged_vb_00.dts: Warning (interrupt_provider): /soc/qcom,spmi@c42d000/qcom,pmr735a@4/pinctrl@8800: Missing #address-cells in interrupt provider
+merged_vb_00.dts: Warning (interrupt_provider): /soc/qcom,spmi@c42d000/qcom,pm8350b@3/pinctrl@8800: Missing #address-cells in interrupt provider
+merged_vb_00.dts: Warning (interrupt_provider): /soc/qcom,spmi@c42d000/qcom,pm8350c@2/pinctrl@8800: Missing #address-cells in interrupt provider
+merged_vb_00.dts: Warning (interrupt_provider): /soc/qcom,spmi@c42d000/qcom,pm8350@1/pinctrl@8800: Missing #address-cells in interrupt provider
+merged_vb_00.dts: Warning (interrupt_provider): /soc/qcom,spmi@c42d000/qcom,pmk8350@0/pinctrl@b000: Missing #address-cells in interrupt provider
+merged_vb_00.dts: Warning (interrupt_provider): /soc/qcom,ipcc@ed18000: Missing #address-cells in interrupt provider
+merged_vb_00.dts: Warning (interrupt_provider): /soc/qcom,smp2p-adsp/slave-kernel: Missing #address-cells in interrupt provider
+merged_vb_00.dts: Warning (interrupt_provider): /soc/qcom,smp2p-adsp/qcom,smp2p-rdbg2-in: Missing #address-cells in interrupt provider
+merged_vb_00.dts: Warning (interrupt_provider): /soc/qcom,smp2p-dsps/slave-kernel: Missing #address-cells in interrupt provider
+merged_vb_00.dts: Warning (interrupt_provider): /soc/qcom,smp2p-dsps/qcom,sleepstate-in: Missing #address-cells in interrupt provider
+merged_vb_00.dts: Warning (interrupt_provider): /soc/qcom,smp2p-cdsp/slave-kernel: Missing #address-cells in interrupt provider
+merged_vb_00.dts: Warning (interrupt_provider): /soc/qcom,smp2p-cdsp/qcom,smp2p-rdbg5-in: Missing #address-cells in interrupt provider
+merged_vb_00.dts: Warning (interrupt_provider): /soc/qcom,smp2p-modem/slave-kernel: Missing #address-cells in interrupt provider
+merged_vb_00.dts: Warning (interrupt_provider): /soc/qcom,smp2p-modem/qcom,smp2p-ipa-1-in: Missing #address-cells in interrupt provider
+merged_vb_00.dts: Warning (interrupt_provider): /soc/qcom,mdss_mdp@ae00000: Missing #address-cells in interrupt provider
+merged_vb_00.dts: Warning (graph_child_address): /soc/tpda@10882000/in-ports: graph node has single child node 'port@0', #address-cells/#size-cells are not necessary
+merged_vb_00.dts: Warning (graph_child_address): /soc/funnel@10d0f000/out-ports: graph node has single child node 'port@0', #address-cells/#size-cells are not necessary
+merged_vb_00.dts: Warning (graph_child_address): /soc/funnel@1080d000/in-ports: graph node has single child node 'port@0', #address-cells/#size-cells are not necessary
