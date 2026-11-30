@@ -276,7 +276,8 @@ static int l138_probe(struct mipi_dsi_device *dsi)
 	ctx->dsc.convert_rgb = true;
 	dsi->dsc = &ctx->dsc;
 
-	dsi->mode_flags = MIPI_DSI_MODE_LPM;
+	/* 试 video mode：cmd mode 的 HS 路径在主线上一直起不来，video 路径是主线最成熟的 */
+	dsi->mode_flags = MIPI_DSI_MODE_VIDEO | MIPI_DSI_MODE_VIDEO_BURST | MIPI_DSI_MODE_LPM;
 	dsi->format = MIPI_DSI_FMT_RGB888;
 	dsi->lanes = 4;
 
