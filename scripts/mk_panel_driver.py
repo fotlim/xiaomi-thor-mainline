@@ -134,6 +134,12 @@ static int l138_prepare(struct drm_panel *panel)
 		ret2 = mipi_dsi_picture_parameter_set(ctx->dsi, &pps);
 		if (ret2 < 0)
 			dev_err(&ctx->dsi->dev, "PPS failed: %d\n", ret2);
+
+		/* 关键：告诉面板"接下来是 DSC 压缩流"（vendor 的内核也是单独发这条） */
+		ret2 = mipi_dsi_compression_mode_ext(ctx->dsi, true,
+						     MIPI_DSI_COMPRESSION_DSC, 0);
+		if (ret2 < 0)
+			dev_err(&ctx->dsi->dev, "compression mode failed: %d\n", ret2);
 	}
 
 	ret = l138_send_cmds(ctx, l138_on_cmd + 7 + 129,
@@ -244,16 +250,27 @@ static int l138_probe(struct mipi_dsi_device *dsi)
 	if (IS_ERR(ctx->reset_gpio))
 		return dev_err_probe(dev, PTR_ERR(ctx->reset_gpio), "no reset gpio\n");
 
-	/* DSC: 8bpc -> 8bpp（主线 msm 目前只支持 bits_per_component = 8）*/
+	/* DSC: 10bpc -> 8bpp（和 vendor 面板一致；需要本地补丁放开 msm 的 bpc 检查）*/
 	ctx->dsc.dsc_version_major = 1;
 	ctx->dsc.dsc_version_minor = 1;
-	ctx->dsc.slice_height = 8;
-	ctx->dsc.slice_width = 360;
-	ctx->dsc.slice_count = 4;
-	ctx->dsc.bits_per_component = 8;
+	/*
+	 * slice 几何来自 vendor 真正发出去的 PPS（init 数组第一包 0x9e 那 128 字节），
+	 * 不是 DT 里 qcom,mdss-dsc-slice-* 的"默认值"：
+	 *   PPS10-11 = 0x0019 = 25   -> slice_height
+	 *   PPS12-13 = 0x02d0 = 720  -> slice_width
+	 *   PPS14-15 = 0x02d0 = 720  -> chunk_size = 720*8bpp/8 ✓
+	 *   PPS3 = 0xab -> line_buf_depth 11, bits_per_component 10
+	 *   PPS4 = 0x30 -> convert_rgb=1, block_pred=1
+	 *   PPS5 = 0x80 -> bits_per_pixel = 8.0
+	 * （DT 里写的 360x8/4 片是错的，实测按那个编码 → 面板显示 4 条竖带 + 噪声）
+	 */
+	ctx->dsc.slice_height = 25;
+	ctx->dsc.slice_width = 720;
+	ctx->dsc.slice_count = 2;
+	ctx->dsc.line_buf_depth = 11;
+	ctx->dsc.bits_per_component = 10;
 	ctx->dsc.bits_per_pixel = 8 << 4;
 	ctx->dsc.block_pred_enable = true;
-	ctx->dsc.line_buf_depth = 10;
 	ctx->dsc.pic_width = 1440;
 	ctx->dsc.pic_height = 3200;
 	ctx->dsc.convert_rgb = true;
