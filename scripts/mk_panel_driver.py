@@ -121,7 +121,23 @@ static int l138_prepare(struct drm_panel *panel)
 		usleep_range(9000, 10000);
 	}
 
-	ret = l138_send_cmds(ctx, l138_on_cmd, sizeof(l138_on_cmd));
+	/*
+	 * vendor 的 init 数组第一包是 10bpc 的 PPS（0x9e + 128 字节）；
+	 * 主线 msm 只支持 8bpc，所以这里丢掉 vendor 的 PPS，
+	 * 改用按 ctx->dsc 生成的 PPS，然后发剩下的 init 命令。
+	 */
+	{
+		struct drm_dsc_picture_parameter_set pps;
+		int ret2;
+
+		drm_dsc_pps_payload_pack(&pps, &ctx->dsc);
+		ret2 = mipi_dsi_picture_parameter_set(ctx->dsi, &pps);
+		if (ret2 < 0)
+			dev_err(&ctx->dsi->dev, "PPS failed: %d\n", ret2);
+	}
+
+	ret = l138_send_cmds(ctx, l138_on_cmd + 7 + 129,
+			     sizeof(l138_on_cmd) - 7 - 129);
 	if (ret < 0)
 		goto err;
 
@@ -228,13 +244,13 @@ static int l138_probe(struct mipi_dsi_device *dsi)
 	if (IS_ERR(ctx->reset_gpio))
 		return dev_err_probe(dev, PTR_ERR(ctx->reset_gpio), "no reset gpio\n");
 
-	/* DSC: 10bpc -> 8bpp, slice 360x8, 每行 4 个 slice（和 vendor timing 一致）*/
+	/* DSC: 8bpc -> 8bpp（主线 msm 目前只支持 bits_per_component = 8）*/
 	ctx->dsc.dsc_version_major = 1;
 	ctx->dsc.dsc_version_minor = 1;
 	ctx->dsc.slice_height = 8;
 	ctx->dsc.slice_width = 360;
 	ctx->dsc.slice_count = 4;
-	ctx->dsc.bits_per_component = 10;
+	ctx->dsc.bits_per_component = 8;
 	ctx->dsc.bits_per_pixel = 8 << 4;
 	ctx->dsc.block_pred_enable = true;
 	ctx->dsc.line_buf_depth = 10;
