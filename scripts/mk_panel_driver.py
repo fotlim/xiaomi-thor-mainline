@@ -250,7 +250,7 @@ static int l138_probe(struct mipi_dsi_device *dsi)
 	if (IS_ERR(ctx->reset_gpio))
 		return dev_err_probe(dev, PTR_ERR(ctx->reset_gpio), "no reset gpio\n");
 
-	/* DSC: 10bpc -> 8bpp（和 vendor 面板一致；需要本地补丁放开 msm 的 bpc 检查）*/
+	/* DSC: 8bpc -> 8bpp（主线只支持 8bpc；面板 PPS 也按 8bpc 生成，几何用 PPS 里的 720x25）*/
 	ctx->dsc.dsc_version_major = 1;
 	ctx->dsc.dsc_version_minor = 1;
 	/*
@@ -268,7 +268,7 @@ static int l138_probe(struct mipi_dsi_device *dsi)
 	ctx->dsc.slice_width = 720;
 	ctx->dsc.slice_count = 2;
 	ctx->dsc.line_buf_depth = 11;
-	ctx->dsc.bits_per_component = 10;
+	ctx->dsc.bits_per_component = 8;
 	ctx->dsc.bits_per_pixel = 8 << 4;
 	ctx->dsc.block_pred_enable = true;
 	ctx->dsc.pic_width = 1440;
