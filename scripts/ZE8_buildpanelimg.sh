@@ -3,7 +3,7 @@
 set -o pipefail
 S=/mnt/f/thor/work/dts-mainline/scripts
 O=/mnt/f/thor/work/dts-mainline/out
-IMG=${1:-Image-thor-614dsp}
+IMG=${1:-Image-thor-614dsp2}
 if [ ! -f "$O/boot/$IMG" ]; then
 	echo "没有 $O/boot/$IMG，等内核编完"
 	exit 1
