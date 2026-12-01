@@ -1,0 +1,280 @@
+gadget port = COM5
+ramlog
+
+
+ramlog: mem=4 mmap=281473744461824
+
+magic=1313817426 pos=51519 dsize=262128
+
+---- log ----
+
+gistered
+[    0.179940] Asymmetric key parser 'x509' registered
+[    0.179994] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 245)
+[    0.180013] io scheduler mq-deadline registered
+[    0.180026] io scheduler kyber registered
+[    0.180057] io scheduler bfq registered
+[    0.194389] ledtrig-cpu: registered to indicate activity on CPUs
+[    0.216770] ------------[ cut here ]------------
+[    0.216788] disp_cc_mdss_mdp_clk_src: rcg didn't update its configuration.
+[    0.216820] WARNING: CPU: 0 PID: 1 at drivers/clk/qcom/clk-rcg2.c:136 update_config+0xd0/0xe0
+[    0.216850] Modules linked in:
+[    0.216861] 
+[    0.216878] CPU: 0 UID: 0 PID: 1 Comm: swapper/0 Tainted: G S                 6.14.0 #1
+[    0.216897] Tainted: [S]=CPU_OUT_OF_SPEC
+[    0.216910] Hardware name: Xiaomi 12S Ultra (DT)
+[    0.216924] pstate: 61400005 (nZCv daif +PAN -UAO -TCO +DIT -SSBS BTYPE=--)
+[    0.216940] pc : update_config+0xd0/0xe0
+[    0.216955] lr : update_config+0xd0/0xe0
+[    0.216969] sp : ffff800082efb9d0
+[    0.216980] x29: ffff800082efb9e0
+[    0.216991]  x28: ffff800081582038
+[    0.217003]  x27: 0000000000000000
+[    0.217014] 
+[    0.217023] x26: ffff800081c5a728
+[    0.217035]  x25: 0000000000000004
+[    0.217046]  x24: ffff800081dc62b0
+[    0.217057] 
+[    0.217066] x23: ffff000780f26000
+[    0.217076]  x22: 0000000000000000
+[    0.217088]  x21: ffff800081c83e68
+[    0.217100] 
+[    0.217109] x20: ffff800082b647f8
+[    0.217120]  x19: 0000000000000000
+[    0.217132]  x18: 00000000ffffffff
+[    0.217143] 
+[    0.217153] x17: 000000000000001c
+[    0.217163]  x16: 000000000000000c
+[    0.217174]  x15: ffff800102efb5b7
+[    0.217185] 
+[    0.217193] x14: 0000000000000000
+[    0.217204]  x13: ffff0009f1600000
+[    0.217215]  x12: 0000000000000564
+[    0.217225] 
+[    0.217234] x11: 00000000000001cc
+[    0.217244]  x10: ffff0009f2100000
+[    0.217254]  x9 : ffff0009f1600000
+[    0.217264] 
+[    0.217273] x8 : 00000000fffdffff
+[    0.217283]  x7 : ffff0009f2100000
+[    0.217294]  x6 : 0000000000000000
+[    0.217305] 
+[    0.217314] x5 : 80000000fffe0000
+[    0.217325]  x4 : 000000000001ffff
+[    0.217335]  x3 : 0000000000000000
+[    0.217346] 
+[    0.217355] x2 : 0000000000000000
+[    0.217366]  x1 : 0000000000000000
+[    0.217377]  x0 : ffff000780660000
+[    0.217387] 
+[    0.217397] Call trace:
+[    0.217410]  update_config+0xd0/0xe0 (P)
+[    0.217427]  clk_rcg2_shared_disable+0x54/0x84
+[    0.217445]  clk_rcg2_shared_init+0x10/0x20
+[    0.217461]  __clk_register+0x4d8/0x900
+[    0.217478]  devm_clk_hw_register+0x5c/0xd8
+[    0.217491]  devm_clk_register_regmap+0x44/0x84
+[    0.217506]  qcom_cc_really_probe+0x1a0/0x334
+[    0.217520]  disp_cc_sm8450_probe+0x104/0x200
+[    0.217536]  platform_probe+0x68/0xdc
+[    0.217553]  really_probe+0xbc/0x298
+[    0.217568]  __driver_probe_device+0x78/0x12c
+[    0.217582]  driver_probe_device+0x40/0x160
+[    0.217597]  __driver_attach+0x94/0x19c
+[    0.217610]  bus_for_each_dev+0x78/0xdc
+[    0.217627]  driver_attach+0x24/0x30
+[    0.217641]  bus_add_driver+0xe4/0x208
+[    0.217654]  driver_register+0x60/0x128
+[    0.217667]  __platform_driver_register+0x24/0x30
+[    0.217682]  disp_cc_sm8450_driver_init+0x1c/0x28
+[    0.217701]  do_one_initcall+0x70/0x1b8
+[    0.217717]  kernel_init_freeable+0x1c4/0x28c
+[    0.217734]  kernel_init+0x20/0x1d8
+[    0.217753]  ret_from_fork+0x10/0x20
+[    0.217767] ---[ end trace 0000000000000000 ]---
+[    0.234930] pm8350c_s1: Setting 1800000-2024000uV
+[    0.234959] pm8350_s10: Setting 1800000-1800000uV
+[    0.235195] pm8350_s11: Setting 382000-1170000uV
+[    0.235201] vreg_bob: Setting 3008000-3960000uV
+[    0.235242] pm8350_s12: Setting 1224000-2040000uV
+[    0.235289] pm8350c_l2: Setting 1800000-1980000uV
+[    0.235299] pm8350_l2: Setting 2700000-3300000uV
+[    0.235350] pm8350c_l9: Setting 3304000-3304000uV
+[    0.235353] pm8350_l5: Setting 720000-958000uV
+[    0.235560] pm8350c_l10: Setting 1200000-1304000uV
+[    0.235576] pm8350_l7: Setting 2400000-3544000uV
+[    0.236010] pm8350_l9: Setting 1200000-1304000uV
+[    0.239371] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+[    0.242247] msm_serial: driver initialized
+[    0.242683] SuperH (H)SCI(F) driver initialized
+[    0.242896] STM32 USART driver initialized
+[    0.249505] [drm] Initialized simpledrm 1.0.0 for b8000000.framebuffer on minor 0
+[    0.260453] simple-framebuffer b8000000.framebuffer: [drm] fb0: simpledrmdrmfb frame buffer device
+[    0.265097] loop: module loaded
+[    0.266167] megasas: 07.727.03.00-rc1
+[    0.270299] spmi_pmic_arb c400000.spmi: PMIC arbiter version v7 (0x70000000)
+[    0.296863] tun: Universal TUN/TAP device driver, 1.6
+[    0.298066] thunder_xcv, ver 1.0
+[    0.298100] thunder_bgx, ver 1.0
+[    0.298125] nicpf, ver 1.0
+[    0.299717] hns3: Hisilicon Ethernet Network Driver for Hip08 Family - version
+[    0.299737] hns3: Copyright (c) 2017 Huawei Corporation.
+[    0.299771] hclge is initializing
+[    0.299796] e1000: Intel(R) PRO/1000 Network Driver
+[    0.299809] e1000: Copyright (c) 1999-2006 Intel Corporation.
+[    0.299839] e1000e: Intel(R) PRO/1000 Network Driver
+[    0.299852] e1000e: Copyright(c) 1999 - 2015 Intel Corporation.
+[    0.299876] igb: Intel(R) Gigabit Ethernet Network Driver
+[    0.299890] igb: Copyright (c) 2007-2014 Intel Corporation.
+[    0.299916] igbvf: Intel(R) Gigabit Virtual Function Network Driver
+[    0.299930] igbvf: Copyright (c) 2009 - 2012 Intel Corporation.
+[    0.300361] sky2: driver version 1.30
+[    0.302045] VFIO - User Level meta-driver version: 0.3
+[    0.305957] usbcore: registered new interface driver usb-storage
+[    0.320485] i2c_dev: i2c /dev entries driver
+[    0.343952] sdhci: Secure Digital Host Controller Interface driver
+[    0.343971] sdhci: Copyright(c) Pierre Ossman
+[    0.345016] Synopsys Designware Multimedia Card Interface Driver
+[    0.346369] sdhci-pltfm: SDHCI platform and OF driver helper
+[    0.350753] usbcore: registered new interface driver usbhid
+[    0.350770] usbhid: USB HID core driver
+[    0.355919] hw perfevents: enabled with armv8_pmuv3 PMU driver, 7 (0,8000003f) counters available
+[    0.363844] NET: Registered PF_PACKET protocol family
+[    0.363908] 9pnet: Installing 9P2000 support
+[    0.363972] Key type dns_resolver registered
+[    0.370394] registered taskstats version 1
+[    0.370516] Loading compiled-in X.509 certificates
+[    0.375352] Demotion targets for Node 0: null
+[    0.402250] qcom_scm: convention: smc arm 64
+[    0.403116] qcom_scm firmware:scm: qseecom: found qseecom with version 0x1402000
+[    0.403141] qcom_scm firmware:scm: qseecom: untested machine, skipping
+[    0.412133] arm-smmu 3da0000.iommu: probing hardware configuration...
+[    0.412148] arm-smmu 3da0000.iommu: SMMUv2 with:
+[    0.412178] arm-smmu 3da0000.iommu:  stage 1 translation
+[    0.412187] arm-smmu 3da0000.iommu:  coherent table walk
+[    0.412198] arm-smmu 3da0000.iommu:  stream matching with 24 register groups
+[    0.412222] arm-smmu 3da0000.iommu:  22 context banks (0 stage-2 only)
+[    0.412247] arm-smmu 3da0000.iommu:  Supported page sizes: 0x61311000
+[    0.412257] arm-smmu 3da0000.iommu:  Stage-1: 48-bit VA -> 36-bit IPA
+[    0.412321] arm-smmu 3da0000.iommu:  preserved 0 boot mappings
+[    0.416049] arm-smmu 15000000.iommu: probing hardware configuration...
+[    0.416061] arm-smmu 15000000.iommu: SMMUv2 with:
+[    0.416076] arm-smmu 15000000.iommu:  stage 1 translation
+[    0.416084] arm-smmu 15000000.iommu:  coherent table walk
+[    0.416095] arm-smmu 15000000.iommu:  stream matching with 113 register groups
+[    0.416109] arm-smmu 15000000.iommu:  75 context banks (0 stage-2 only)
+[    0.416516] arm-smmu 15000000.iommu:  Supported page sizes: 0x61311000
+[    0.416526] arm-smmu 15000000.iommu:  Stage-1: 36-bit VA -> 36-bit IPA
+[    0.416564] arm-smmu 15000000.iommu:  preserved 0 boot mappings
+[    0.417889] msm-mdss ae00000.display-subsystem: Adding to iommu group 0
+[    0.438514] /soc@0/display-subsystem@ae00000/display-controller@ae01000: Fixed dependency cycle(s) with /soc@0/display-subsystem@ae00000/dsi@ae94000
+[    0.439883] /soc@0/display-subsystem@ae00000/display-controller@ae01000: Fixed dependency cycle(s) with /soc@0/display-subsystem@ae00000/dsi@ae94000
+[    0.439933] /soc@0/display-subsystem@ae00000/dsi@ae94000: Fixed dependency cycle(s) with /soc@0/display-subsystem@ae00000/dsi@ae94000/panel@0
+[    0.439961] /soc@0/display-subsystem@ae00000/dsi@ae94000: Fixed dependency cycle(s) with /soc@0/display-subsystem@ae00000/display-controller@ae01000
+[    0.440123] /soc@0/display-subsystem@ae00000/dsi@ae94000/panel@0: Fixed dependency cycle(s) with /soc@0/display-subsystem@ae00000/dsi@ae94000
+[    0.441215] msm_dsi_phy ae94400.phy: supply vdds not found, using dummy regulator
+[    0.462553] ufshcd-qcom 1d84000.ufshc: Adding to iommu group 1
+[    0.463971] ufshcd-qcom 1d84000.ufshc: ufshcd_populate_vreg: Unable to find vdd-hba-supply regulator, assuming enabled
+[    0.463981] ufshcd-qcom 1d84000.ufshc: ufshcd_populate_vreg: Unable to find vccq2-supply regulator, assuming enabled
+[    0.476938] ufshcd-qcom 1d84000.ufshc: UNIPRO clk freq 850 MHz not supported
+[    0.476946] ufshcd-qcom 1d84000.ufshc: cfg core clk ctrl failed
+[    0.573789] scsi host0: ufshcd
+[    0.575251] bam-dma-engine 1dc4000.dma-controller: Adding to iommu group 2
+[    0.575496] bam-dma-engine 1dc4000.dma-controller: num-channels unspecified in dt
+[    0.575513] bam-dma-engine 1dc4000.dma-controller: num-ees unspecified in dt
+[    0.576403] geni_se_qup 8c0000.geniqup: Adding to iommu group 3
+[    0.577009] geni_se_qup 9c0000.geniqup: Adding to iommu group 4
+[    0.579740] qcom-i2c-eusb2-repeater 0-004f: Registered Qcom-I2C-eUSB2 repeater
+[    0.580798] 99c000.serial: ttyMSM0 at MMIO 0x99c000 (irq = 169, base_baud = 0) is a MSM
+[    0.582369] geni_se_qup ac0000.geniqup: Adding to iommu group 5
+[    0.582837] scsi 0:0:0:49488: Well-known LUN    WDC      SDINFDO4-512G    1126 PQ: 0 ANSI: 6
+[    0.585025] msm_dsi ae94000.dsi: supply vdda not found, using dummy regulator
+[    0.585104] msm_dsi ae94000.dsi: supply refgen not found, using dummy regulator
+[    0.585348] /soc@0/display-subsystem@ae00000/dsi@ae94000: Fixed dependency cycle(s) with /soc@0/display-subsystem@ae00000/dsi@ae94000/panel@0
+[    0.585410] /soc@0/display-subsystem@ae00000/dsi@ae94000/panel@0: Fixed dependency cycle(s) with /soc@0/display-subsystem@ae00000/dsi@ae94000
+[    0.585813] msm_dpu ae01000.display-controller: bound ae94000.dsi (ops dsi_ops)
+[    0.591927] [drm:dpu_kms_hw_init:1156] dpu hardware revision:0x80050000
+[    0.591944] scsi 0:0:0:49476: Well-known LUN    WDC      SDINFDO4-512G    1126 PQ: 0 ANSI: 6
+[    0.594376] [drm] Initialized msm 1.12.0 for ae01000.display-controller on minor 1
+[    0.594409] msm_dpu ae01000.display-controller: no GPU device was found
+[    0.594772] scsi 0:0:0:49456: Well-known LUN    WDC      SDINFDO4-512G    1126 PQ: 0 ANSI: 6
+[    0.597877] scsi 0:0:0:0: Direct-Access     WDC      SDINFDO4-512G    1126 PQ: 0 ANSI: 6
+[    0.600830] scsi 0:0:0:1: Direct-Access     WDC      SDINFDO4-512G    1126 PQ: 0 ANSI: 6
+[    0.603132] sd 0:0:0:0: [sda] 124271616 4096-byte logical blocks: (509 GB/474 GiB)
+[    0.603707] sd 0:0:0:0: [sda] Write Protect is off
+[    0.603734] sd 0:0:0:0: [sda] Mode Sense: 00 32 00 10
+[    0.604391] scsi 0:0:0:2: Direct-Access     WDC      SDINFDO4-512G    1126 PQ: 0 ANSI: 6
+[    0.604426] sd 0:0:0:0: [sda] Write cache: enabled, read cache: enabled, supports DPO and FUA
+[    0.605372] sd 0:0:0:0: [sda] Preferred minimum I/O size 8192 bytes
+[    0.605413] sd 0:0:0:1: [sdb] 4096 4096-byte logical blocks: (16.8 MB/16.0 MiB)
+[    0.605864] sd 0:0:0:1: [sdb] Write Protect is off
+[    0.605890] sd 0:0:0:1: [sdb] Mode Sense: 00 32 00 10
+[    0.606097] msm_dpu ae01000.display-controller: [drm] fb0: msmdrmfb frame buffer device
+[    0.606176] panel-xiaomi-l138 ae94000.dsi.0: xiaomi l138 panel probed (1440x3200, DSC 10bpc/8bpp)
+[    0.606798] sd 0:0:0:1: [sdb] Write cache: enabled, read cache: enabled, supports DPO and FUA
+[    0.607182] sd 0:0:0:1: [sdb] Preferred minimum I/O size 8192 bytes
+[    0.607244] qcom-snps-eusb2-hsphy 88e3000.phy: Registered Qcom-eUSB2 phy
+[    0.607483] dwc3 a600000.usb: Adding to iommu group 6
+[    0.608644] qcom-i2c-eusb2-repeater 0-004f: eUSB2 repeater version = 0xa1
+[    0.608655] qcom-i2c-eusb2-repeater 0-004f: eUSB2 repeater init
+[    0.608757] thor-phy: T1=17 T2=06 T3=07 T4=21 T5=20 T6=06 T7=06 T8=04 T9=02 T10=04 T11=00 T12=16 T13=16 LANE_CTRL0=1f GLBL=00
+[    0.612101] sd 0:0:0:2: [sdc] 4096 4096-byte logical blocks: (16.8 MB/16.0 MiB)
+[    0.612564] sd 0:0:0:2: [sdc] Write Protect is off
+[    0.612568] sd 0:0:0:2: [sdc] Mode Sense: 00 32 00 10
+[    0.612579] scsi 0:0:0:3: Direct-Access     WDC      SDINFDO4-512G    1126 PQ: 0 ANSI: 6
+[    0.612690] sd 0:0:0:2: [sdc] Write cache: enabled, read cache: enabled, supports DPO and FUA
+[    0.612800] sd 0:0:0:2: [sdc] Preferred minimum I/O size 8192 bytes
+[    0.615751] sd 0:0:0:3: [sdd] 8192 4096-byte logical blocks: (33.6 MB/32.0 MiB)
+[    0.616192] scsi 0:0:0:4: Direct-Access     WDC      SDINFDO4-512G    1126 PQ: 0 ANSI: 6
+[    0.616240] sd 0:0:0:3: [sdd] Write Protect is off
+[    0.616256] sd 0:0:0:3: [sdd] Mode Sense: 00 32 00 10
+[    0.616383] sd 0:0:0:3: [sdd] Write cache: enabled, read cache: enabled, supports DPO and FUA
+[    0.616510] sd 0:0:0:3: [sdd] Preferred minimum I/O size 8192 bytes
+[    0.619207] sd 0:0:0:4: [sde] 713728 4096-byte logical blocks: (2.92 GB/2.72 GiB)
+[    0.619422] scsi 0:0:0:5: Direct-Access     WDC      SDINFDO4-512G    1126 PQ: 0 ANSI: 6
+[    0.619425] sd 0:0:0:4: [sde] Write Protect is off
+[    0.619427] sd 0:0:0:4: [sde] Mode Sense: 00 32 00 10
+[    0.619525] sd 0:0:0:4: [sde] Write cache: enabled, read cache: enabled, supports DPO and FUA
+[    0.619641] sd 0:0:0:4: [sde] Preferred minimum I/O size 8192 bytes
+[    0.621933] sd 0:0:0:5: [sdf] 8192 4096-byte logical blocks: (33.6 MB/32.0 MiB)
+[    0.622356] sd 0:0:0:5: [sdf] Write Protect is off
+[    0.622384] sd 0:0:0:5: [sdf] Mode Sense: 00 32 00 10
+[    0.622558] sd 0:0:0:5: [sdf] Write cache: enabled, read cache: enabled, supports DPO and FUA
+[    0.622733] sd 0:0:0:5: [sdf] Preferred minimum I/O size 8192 bytes
+[    0.634988] qcom-i2c-eusb2-repeater 0-004f: Set phy mode to usb device
+[    0.636224] input: gpio-keys as /devices/platform/gpio-keys/input/input0
+[    0.636756] clk: Disabling unused clocks
+[    0.637344] PM: genpd: Disabling unused power domains
+[    0.637387] ALSA device list:
+[    0.637399]   No soundcards found.
+[    0.643080]  sdc: sdc1 sdc2 sdc3 sdc4 sdc5
+[    0.643265] sd 0:0:0:2: [sdc] Attached SCSI disk
+[    0.643575]  sdf: sdf1 sdf2 sdf3 sdf4 sdf5 sdf6
+[    0.643580]  sdd: sdd1 sdd2 sdd3 sdd4 sdd5
+[    0.644201] sd 0:0:0:3: [sdd] Attached SCSI disk
+[    0.644275]  sda: sda1 sda2 sda3 sda4 sda5 sda6 sda7 sda8 sda9 sda10 sda11 sda12 sda13 sda14 sda15 sda16 sda17 sda18 sda19 sda20 sda21 sda22 sda23 sda24 sda25 sda26 sda27 sda28 sda29 sda30 sda31 sda32 sda33 sda34 sda35 sda36
+[    0.644274] sd 0:0:0:5: [sdf] Attached SCSI disk
+[    0.644921]  sdb: sdb1 sdb2 sdb3 sdb4 sdb5
+[    0.645849]  sde: sde1 sde2 sde3 sde4 sde5 sde6 sde7 sde8 sde9 sde10 sde11 sde12 sde13 sde14 sde15 sde16 sde17 sde18 sde19 sde20 sde21 sde22 sde23 sde24 sde25 sde26 sde27 sde28 sde29 sde30 sde31 sde32 sde33 sde34 sde35 sde36 sde37 sde38 sde39 sde40 sde41 sde42 sde43 sde44 sde45 sde46 sde47 sde48 sde49 sde50 sde51 sde52 sde53 sde54 sde55 sde56 sde57 sde58 sde59 sde60 sde61 sde62 sde63 sde64 sde65 sde66 sde67 sde68 sde69 sde70 sde71 sde72 sde73 sde74 sde75 sde76
+[    0.646696] sd 0:0:0:1: [sdb] Attached SCSI disk
+[    0.648255] sd 0:0:0:0: [sda] Attached SCSI disk
+[    0.662953] sd 0:0:0:4: [sde] Attached SCSI disk
+[    0.678034] Freeing unused kernel memory: 10816K
+[    0.678145] Run /init as init process
+[    0.678171]   with arguments:
+[    0.678193]     /init
+[    0.678214]   with environment:
+[    0.678235]     HOME=/
+[    0.678256]     TERM=linux
+[    0.704769] udc a600000.usb: UDC had already started
+[   10.728117] qcom-rpmhpd 17a00000.rsc:power-controller: sync_state() pending due to aaf0000.clock-controller
+[   10.728239] qnoc-sm8450 interconnect-1: sync_state() pending due to 1dfa000.crypto
+[   10.728317] qnoc-sm8450 1700000.interconnect: sync_state() pending due to 1dfa000.crypto
+
+
+---- end ----
+
+]
+
+thor> 
+
