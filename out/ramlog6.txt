@@ -1,0 +1,290 @@
+gadget port = COM5
+ramlog 0
+
+
+ramlog: mem=4 mmap=281472906760192
+
+magic=1313817426 pos=51390 dsize=262128
+
+---- log ----
+
+[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x410fd463]
+[    0.000000] Linux version 6.14.0 (builder@LibertyLin) (aarch64-linux-gnu-gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38) #1 SMP PREEMPT Tue Dec  1 10:34:03 CST 2026
+[    0.000000] KASLR disabled due to lack of seed
+[    0.000000] Machine model: Xiaomi 12S Ultra
+[    0.000000] printk: debug: ignoring loglevel setting.
+[    0.000000] efi: UEFI not found.
+[    0.000000] OF: reserved mem: Reserved memory: failed to reserve memory for node 'memory@c0000000': base 0x00000000c0000000, size 512 MiB
+[    0.000000] OF: reserved mem: 0x0000000080000000..0x00000000805fffff (6144 KiB) nomap non-reusable memory@80000000
+[    0.000000] OF: reserved mem: 0x0000000080600000..0x000000008063ffff (256 KiB) nomap non-reusable memory@80600000
+[    0.000000] OF: reserved mem: 0x0000000080800000..0x000000008085ffff (384 KiB) nomap non-reusable memory@80800000
+[    0.000000] OF: reserved mem: 0x0000000080860000..0x000000008087ffff (128 KiB) nomap non-reusable memory@80860000
+[    0.000000] OF: reserved mem: 0x0000000080880000..0x000000008089ffff (128 KiB) nomap non-reusable memory@80880000
+[    0.000000] OF: reserved mem: 0x00000000808a0000..0x00000000808dffff (256 KiB) nomap non-reusable memory@808a0000
+[    0.000000] OF: reserved mem: 0x00000000808e0000..0x00000000808e3fff (16 KiB) nomap non-reusable memory@808e0000
+[    0.000000] OF: reserved mem: 0x00000000808e4000..0x00000000808f3fff (64 KiB) nomap non-reusable memory@808e4000
+[    0.000000] OF: reserved mem: 0x0000000080900000..0x0000000080afffff (2048 KiB) nomap non-reusable memory@80900000
+[    0.000000] OF: reserved mem: 0x0000000080b00000..0x0000000080bfffff (1024 KiB) nomap non-reusable memory@80b00000
+[    0.000000] OF: reserved mem: 0x0000000080c00000..0x00000000851fffff (71680 KiB) nomap non-reusable memory@80c00000
+[    0.000000] OF: reserved mem: 0x0000000085700000..0x0000000085dfffff (7168 KiB) nomap non-reusable memory@85700000
+[    0.000000] OF: reserved mem: 0x0000000088000000..0x00000000898fffff (25600 KiB) nomap non-reusable memory@88000000
+[    0.000000] OF: reserved mem: 0x0000000089900000..0x000000008b8fffff (32768 KiB) nomap non-reusable memory@89900000
+[    0.000000] OF: reserved mem: 0x000000008b900000..0x000000008b90ffff (64 KiB) nomap non-reusable memory@8b900000
+[    0.000000] OF: reserved mem: 0x000000008b910000..0x000000008b919fff (40 KiB) nomap non-reusable memory@8b910000
+[    0.000000] OF: reserved mem: 0x000000008b91a000..0x000000008b91bfff (8 KiB) nomap non-reusable memory@8b91a000
+[    0.000000] OF: reserved mem: 0x000000008ba00000..0x000000008bb7ffff (1536 KiB) nomap non-reusable memory@8ba00000
+[    0.000000] OF: reserved mem: 0x000000008bb80000..0x000000008bbdffff (384 KiB) nomap non-reusable memory@8bb80000
+[    0.000000] OF: reserved mem: 0x000000008bbe0000..0x000000008bbfffff (128 KiB) nomap non-reusable memory@8bbe0000
+[    0.000000] OF: reserved mem: 0x000000008bc00000..0x000000009edfffff (313344 KiB) nomap non-reusable memory@8bc00000
+[    0.000000] OF: reserved mem: 0x000000009ee00000..0x000000009f4fffff (7168 KiB) nomap non-reusable memory@9ee00000
+[    0.000000] OF: reserved mem: 0x000000009f500000..0x000000009fcfffff (8192 KiB) nomap non-reusable memory@9f500000
+[    0.000000] OF: reserved mem: 0x000000009fd00000..0x00000000a2dfffff (50176 KiB) nomap non-reusable memory@9fd00000
+[    0.000000] OF: reserved mem: 0x00000000a6e00000..0x00000000a6e3ffff (256 KiB) nomap non-reusable memory@a6e00000
+[    0.000000] OF: reserved mem: 0x00000000a6f00000..0x00000000a6ffffff (1024 KiB) nomap non-reusable memory@a6f00000
+[    0.000000] OF: reserved mem: 0x00000000bb000000..0x00000000bfffffff (81920 KiB) nomap non-reusable memory@bb000000
+[    0.000000] OF: reserved mem: 0x00000000c0000000..0x00000000dfffffff (524288 KiB) nomap non-reusable memory@c0000000
+[    0.000000] OF: reserved mem: 0x00000000e0000000..0x00000000e05fffff (6144 KiB) nomap non-reusable memory@e0000000
+[    0.000000] OF: reserved mem: 0x00000000e0600000..0x00000000e09fffff (4096 KiB) nomap non-reusable memory@e0600000
+[    0.000000] OF: reserved mem: 0x00000000e0a00000..0x00000000e0afffff (1024 KiB) nomap non-reusable memory@e0a00000
+[    0.000000] OF: reserved mem: 0x00000000e0b00000..0x00000000e55f2fff (76748 KiB) nomap non-reusable memory@e0b00000
+[    0.000000] OF: reserved mem: 0x00000000e55f3000..0x00000000e55fbfff (36 KiB) nomap non-reusable memory@e55f3000
+[    0.000000] OF: reserved mem: 0x00000000e55fc000..0x00000000e55fffff (16 KiB) nomap non-reusable memory@e55fc000
+[    0.000000] OF: reserved mem: 0x00000000e5600000..0x00000000e56fffff (1024 KiB) nomap non-reusable memory@e5600000
+[    0.000000] OF: reserved mem: 0x00000000e8800000..0x00000000e88fffff (1024 KiB) nomap non-reusable memory@e8800000
+[    0.000000] OF: reserved mem: 0x00000000e8900000..0x00000000e9afffff (18432 KiB) nomap non-reusable memory@e8900000
+[    0.000000] OF: reserved mem: 0x00000000e9b00000..0x00000000e9ffffff (5120 KiB) nomap non-reusable memory@e9b00000
+[    0.000000] OF: reserved mem: 0x00000000ea000000..0x00000000ed8fffff (58368 KiB) nomap non-reusable memory@ea000000
+[    0.000000] OF: reserved mem: 0x00000000ed900000..0x00000000f13fffff (60416 KiB) nomap non-reusable memory@ed900000
+[    0.000000] OF: reserved mem: 0x00000000a6b80000..0x00000000a6dfffff (2560 KiB) nomap non-reusable memory@a6b80000
+[    0.000000] OF: reserved mem: 0x00000000a7400000..0x00000000a743ffff (256 KiB) map non-reusable logmem@a7400000
+[    0.000000] OF: reserved mem: 0x00000000a7000000..0x00000000a73fffff (4096 KiB) map non-reusable ramoops@a7000000
+[    0.000000] OF: reserved mem: 0x00000000b8000000..0x00000000baafffff (44032 KiB) nomap non-reusable splash_region@b8000000
+[    0.000000] NUMA: Faking a node at [mem 0x0000000080000000-0x0000000a7fffffff]
+[    0.000000] NODE_DATA(0) allocated [mem 0xa7e933400-0xa7e935a3f]
+[    0.000000] Zone ranges:
+[    0.000000]   DMA      
+[    0.000000] [mem 0x0000000080000000-0x00000000ffffffff]
+[    0.000000]   DMA32    
+[    0.000000] empty
+[    0.000000]   Normal   
+[    0.000000] [mem 0x0000000100000000-0x0000000a7fffffff]
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000080000000-0x000000008063ffff]
+[    0.000000]   node   0: [mem 0x0000000080640000-0x00000000807fffff]
+[    0.000000]   node   0: [mem 0x0000000080800000-0x00000000808f3fff]
+[    0.000000]   node   0: [mem 0x00000000808f4000-0x00000000808fffff]
+[    0.000000]   node   0: [mem 0x0000000080900000-0x00000000851fffff]
+[    0.000000]   node   0: [mem 0x0000000085200000-0x00000000856fffff]
+[    0.000000]   node   0: [mem 0x0000000085700000-0x0000000085dfffff]
+[    0.000000]   node   0: [mem 0x0000000085e00000-0x0000000087ffffff]
+[    0.000000]   node   0: [mem 0x0000000088000000-0x000000008b91bfff]
+[    0.000000]   node   0: [mem 0x000000008b91c000-0x000000008b9fffff]
+[    0.000000]   node   0: [mem 0x000000008ba00000-0x00000000a2dfffff]
+[    0.000000]   node   0: [mem 0x00000000a2e00000-0x00000000a6b7ffff]
+[    0.000000]   node   0: [mem 0x00000000a6b80000-0x00000000a6e3ffff]
+[    0.000000]   node   0: [mem 0x00000000a6e40000-0x00000000a6efffff]
+[    0.000000]   node   0: [mem 0x00000000a6f00000-0x00000000a6ffffff]
+[    0.000000]   node   0: [mem 0x00000000a7000000-0x00000000b7ffffff]
+[    0.000000]   node   0: [mem 0x00000000b8000000-0x00000000baafffff]
+[    0.000000]   node   0: [mem 0x00000000bab00000-0x00000000baffffff]
+[    0.000000]   node   0: [mem 0x00000000bb000000-0x00000000bfffffff]
+[    0.000000]   node   0: [mem 0x00000000c0000000-0x00000000dfffffff]
+[    0.000000]   node   0: [mem 0x00000000e0000000-0x00000000e56fffff]
+[    0.000000]   node   0: [mem 0x00000000e5700000-0x00000000e87fffff]
+[    0.000000]   node   0: [mem 0x00000000e8800000-0x00000000e9ffffff]
+[    0.000000]   node   0: [mem 0x00000000f4600000-0x00000000ffffffff]
+[    0.000000]   node   0: [mem 0x0000000800000000-0x00000008374fffff]
+[    0.000000]   node   0: [mem 0x0000000837b00000-0x00000008398fffff]
+[    0.000000]   node   0: [mem 0x0000000840000000-0x0000000a7fffffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000080000000-0x0000000a7fffffff]
+[    0.000000] On node 0, zone DMA: 42496 pages in unavailable ranges
+[    0.000000] On node 0, zone Normal: 1536 pages in unavailable ranges
+[    0.000000] On node 0, zone Normal: 26368 pages in unavailable ranges
+[    0.000000] cma: Reserved 32 MiB at 0x00000000fe000000 on node -1
+[    0.000000] psci: probing for conduit method from DT.
+[    0.000000] psci: PSCIv1.1 detected in firmware.
+[    0.000000] psci: Using standard PSCI v0.2 function IDs
+[    0.000000] psci: MIGRATE_INFO_TYPE not supported.
+[    0.000000] psci: SMC Calling Convention v1.0
+[    0.000000] psci: OSI mode supported.
+[    0.000000] psci: [Firmware Bug]: failed to set PC mode: -3
+[    0.000000] percpu: Embedded 23 pages/cpu s55000 r8192 d31016 u94208
+[    0.000000] pcpu-alloc: s55000 r8192 d31016 u94208 alloc=23*4096
+[    0.000000] 
+[    0.000000] pcpu-alloc: 
+[    0.000000] [0] 
+[    0.000000] 0 
+[    0.000000] [0] 
+[    0.000000] 1 
+[    0.000000] [0] 
+[    0.000000] 2 
+[    0.000000] [0] 
+[    0.000000] 3 
+[    0.000000] [0] 
+[    0.000000] 4 
+[    0.000000] [0] 
+[    0.000000] 5 
+[    0.000000] [0] 
+[    0.000000] 6 
+[    0.000000] [0] 
+[    0.000000] 7 
+[    0.000000] 
+[    0.000000] Detected PIPT I-cache on CPU0
+[    0.000000] CPU features: detected: Address authentication (architected QARMA5 algorithm)
+[    0.000000] CPU features: detected: GIC system register CPU interface
+[    0.000000] CPU features: detected: Spectre-v4
+[    0.000000] CPU features: detected: ARM erratum 2457168
+[    0.000000] CPU features: detected: ARM erratum 2658417
+[    0.000000] CPU features: detected: ARM errata 2966298, 3117295
+[    0.000000] alternatives: applying boot alternatives
+[    0.000000] Kernel command line: loglevel=8 ignore_loglevel panic=10 iomem=relaxed log_buf_len=4M
+[    0.000000] printk: log buffer data + meta data: 4194304 + 14680064 = 18874368 bytes
+[    0.000000] printk: early log buf free: 121728(92%)
+[    0.000000] Dentry cache hash table entries: 2097152 (order: 12, 16777216 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 1048576 (order: 11, 8388608 bytes, linear)
+[    0.000000] Fallback order for Node 0: 
+[    0.000000] 0 
+[    0.000000] 
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 3075328
+[    0.000000] Policy zone: Normal
+[    0.000000] mem auto-init: stack:off, heap alloc:off, heap free:off
+[    0.000000] software IO TLB: area num 8.
+[    0.000000] software IO TLB: mapped [mem 0x00000000fa000000-0x00000000fe000000] (64MB)
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=8, Nodes=1
+[    0.000000] rcu: Preemptible hierarchical RCU implementation.
+[    0.000000] rcu:  RCU event tracing is enabled.
+[    0.000000] rcu:  RCU restricting CPUs from NR_CPUS=512 to nr_cpu_ids=8.
+[    0.000000]  Trampoline variant of Tasks RCU enabled.
+[    0.000000]  Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=8
+[    0.000000] RCU Tasks: Setting shift to 3 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=8.
+[    0.000000] RCU Tasks Trace: Setting shift to 3 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=8.
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000] GICv3: 988 SPIs implemented
+[    0.000000] GICv3: 0 Extended SPIs implemented
+[    0.000000] Root IRQ handler: gic_handle_irq
+[    0.000000] GICv3: GICv3 features: 16 PPIs, DirectLPI
+[    0.000000] GICv3: GICD_CTRL.DS=1, SCR_EL3.FIQ=0
+[    0.000000] GICv3: Enabling SGIs without active state
+[    0.000000] GICv3: CPU0: found redistributor 0 region 0:0x0000000017180000
+[    0.000000] ITS [mem 0x17140000-0x1715ffff]
+[    0.000000] ITS@0x0000000017140000: Devices Table too large, reduce ids 32->19
+[    0.000000] ITS@0x0000000017140000: Devices too large, reduce ITS pages 1024->256
+[    0.000000] ITS@0x0000000017140000: allocated 131072 Devices @800400000 (indirect, esz 8, psz 4K, shr 1)
+[    0.000000] ITS@0x0000000017140000: allocated 4096 Interrupt Collections @837b5c000 (flat, esz 1, psz 4K, shr 1)
+[    0.000000] GICv3: using LPI property table @0x0000000837b70000
+[    0.000000] GICv3: CPU0: using allocated LPI pending table @0x0000000837b80000
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] arch_timer: cp15 and mmio timer(s) running at 19.20MHz (virt/virt).
+[    0.000000] clocksource: arch_sys_counter: mask: 0xffffffffffffff max_cycles: 0x46d987e47, max_idle_ns: 440795202767 ns
+[    0.000000] sched_clock: 56 bits at 19MHz, resolution 52ns, wraps every 4398046511078ns
+[    0.000183] Console: colour dummy device 80x25
+[    0.000193] printk: legacy console [tty0] enabled
+[    0.001134] printk: legacy console [ramcon-1] enabled
+[    0.001565] ramcon: mirroring console to 0xa7400000 (256 KiB)
+[    0.001620] Calibrating delay loop (skipped), value calculated using timer frequency.. 
+[    0.001633] 38.40 BogoMIPS (lpj=76800)
+[    0.001645] pid_max: default: 32768 minimum: 301
+[    0.001705] LSM: initializing lsm=
+[    0.001714] capability
+[    0.001723] 
+[    0.001836] Mount-cache hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[    0.001865] Mountpoint-cache hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[    0.003678] rcu: Hierarchical SRCU implementation.
+[    0.003695] rcu:  Max phase no-delay instances is 1000.
+[    0.004113] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+[    0.004367] fsl-mc MSI: msi-controller@17140000 domain created
+[    0.008473] EFI services will not be available.
+[    0.008794] smp: Bringing up secondary CPUs ...
+[    0.009132] psci: failed to boot CPU1 (-22)
+[    0.009145] CPU1: failed to boot: -22
+[    0.010197] Detected PIPT I-cache on CPU2
+[    0.010251] GICv3: CPU2: found redistributor 200 region 0:0x0000000017200000
+[    0.010331] GICv3: CPU2: using allocated LPI pending table @0x0000000837ba0000
+[    0.010409] CPU2: Booted secondary processor 0x0000000200 [0x410fd463]
+[    0.011367] Detected PIPT I-cache on CPU3
+[    0.011411] GICv3: CPU3: found redistributor 300 region 0:0x0000000017240000
+[    0.011481] GICv3: CPU3: using allocated LPI pending table @0x0000000837bb0000
+[    0.011554] CPU3: Booted secondary processor 0x0000000300 [0x410fd463]
+[    0.014763] CPU features: detected: Spectre-BHB
+[    0.014771] CPU features: detected: ARM erratum 2067961 or 2054223
+[    0.014774] CPU features: detected: SSBS not fully self-synchronizing
+[    0.014783] Detected PIPT I-cache on CPU4
+[    0.014786] CPU features: SANITY CHECK: Unexpected variation in SYS_ID_AA64MMFR1_EL1. Boot CPU: 0x00000011212122, CPU4: 0x00000010212122
+[    0.014795] CPU features: Unsupported CPU feature variation detected.
+[    0.014811] GICv3: CPU4: found redistributor 400 region 0:0x0000000017280000
+[    0.014847] GICv3: CPU4: using allocated LPI pending table @0x0000000837bc0000
+[    0.014900] CPU4: Booted secondary processor 0x0000000400 [0x412fd470]
+[    0.015868] Detected PIPT I-cache on CPU5
+[    0.015875] CPU features: SANITY CHECK: Unexpected variation in SYS_ID_AA64MMFR1_EL1. Boot CPU: 0x00000011212122, CPU5: 0x00000010212122
+[    0.015899] GICv3: CPU5: found redistributor 500 region 0:0x00000000172c0000
+[    0.015934] GICv3: CPU5: using allocated LPI pending table @0x0000000837bd0000
+[    0.015988] CPU5: Booted secondary processor 0x0000000500 [0x412fd470]
+[    0.016888] Detected PIPT I-cache on CPU6
+[    0.016895] CPU features: SANITY CHECK: Unexpected variation in SYS_ID_AA64MMFR1_EL1. Boot CPU: 0x00000011212122, CPU6: 0x00000010212122
+[    0.016919] GICv3: CPU6: found redistributor 600 region 0:0x0000000017300000
+[    0.016954] GICv3: CPU6: using allocated LPI pending table @0x0000000837be0000
+[    0.017008] CPU6: Booted secondary processor 0x0000000600 [0x412fd470]
+[    0.020199] Detected PIPT I-cache on CPU7
+[    0.020205] CPU features: SANITY CHECK: Unexpected variation in SYS_ID_AA64MMFR1_EL1. Boot CPU: 0x00000011212122, CPU7: 0x00000010212122
+[    0.020225] GICv3: CPU7: found redistributor 700 region 0:0x000
+
+---- end ----
+
+]
+
+thor> 
+gadget port = COM5
+ramlog 16384
+
+
+ramlog: mem=4 mmap=281472906498048
+
+magic=1313817426 pos=51390 dsize=262128
+
+---- log ----
+
+
+
+---- end ----
+
+]
+
+thor> 
+gadget port = COM5
+ramlog 32768
+
+
+ramlog: mem=4 mmap=281472906235904
+
+magic=1313817426 pos=51390 dsize=262128
+
+---- log ----
+
+
+
+---- end ----
+
+]
+
+thor> 
+gadget port = COM5
+ramlog 49152
+
+
+ramlog: mem=4 mmap=281472905973760
+
+magic=1313817426 pos=51390 dsize=262128
+
+---- log ----
+
+
+
+---- end ----
+
+]
+
+thor> 
+

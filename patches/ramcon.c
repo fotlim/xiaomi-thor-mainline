@@ -56,9 +56,13 @@ static struct console ramcon_console = {
 
 static int __init ramcon_init(void)
 {
-	ramcon_base = ioremap(RAMCON_ADDR, RAMCON_SIZE);
+	/*
+	 * 注意：这块区域是"保留 RAM"，arm64 上 ioremap() 对 RAM 会失败，
+	 * 必须用 memremap()（实测 ioremap 失败 → console 根本没注册）。
+	 */
+	ramcon_base = memremap(RAMCON_ADDR, RAMCON_SIZE, MEMREMAP_WB);
 	if (!ramcon_base) {
-		pr_err("ramcon: ioremap 0x%lx failed\n", (unsigned long)RAMCON_ADDR);
+		pr_err("ramcon: memremap 0x%lx failed\n", (unsigned long)RAMCON_ADDR);
 		return -ENOMEM;
 	}
 

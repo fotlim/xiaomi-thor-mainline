@@ -1,0 +1,18 @@
+gadget port = COM5
+ramlog
+
+
+ramlog: mem=4 mmap=281473733500928
+
+magic=0 pos=0 dsize=0
+
+---- log ----
+
+
+
+---- end ----
+
+]
+
+thor> 
+

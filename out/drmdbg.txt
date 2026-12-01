@@ -1,0 +1,239 @@
+gadget port = COM5
+ramlog
+
+
+ramlog: mem=4 mmap=281473026523136
+
+magic=1313817426 pos=138589 dsize=262128
+
+---- log ----
+
+_intr_ctrl] intr=aa20aa02 enable=1
+[    0.783580] [drm:dsi_host_irq] isr=0xaa20aa03, id=0
+[    0.783668] [drm:dsi_cmds2buf_tx] ret=50
+[    0.783679] [drm:dsi_intr_ctrl] intr=aa20aa00 enable=0
+[    0.783689] [drm:dsi_link_clk_set_rate_6g] Set clk rates: pclk=109359157, byteclk=82019367
+[    0.783734] [drm:dsi_pll_7nm_vco_set_rate] DSI PLL0 rate=656154936, parent's=19200000
+[    0.783741] [drm:dsi_pll_7nm_vco_set_rate] SSC not enabled
+[    0.783741] 
+[    0.783788] [drm:dsi_pll_7nm_vco_recalc_rate] DSI PLL0 returning vco rate = 656154931, dec = 11, frac = 5977
+[    0.783829] [drm:dsi_intr_ctrl] intr=aa20aa02 enable=1
+[    0.783859] [drm:dsi_host_irq] isr=0xaa20aa03, id=0
+[    0.783946] [drm:dsi_cmds2buf_tx] ret=50
+[    0.783956] [drm:dsi_intr_ctrl] intr=aa20aa00 enable=0
+[    0.783965] [drm:dsi_link_clk_set_rate_6g] Set clk rates: pclk=109359157, byteclk=82019367
+[    0.784010] [drm:dsi_pll_7nm_vco_set_rate] DSI PLL0 rate=656154936, parent's=19200000
+[    0.784017] [drm:dsi_pll_7nm_vco_set_rate] SSC not enabled
+[    0.784017] 
+[    0.784065] [drm:dsi_pll_7nm_vco_recalc_rate] DSI PLL0 returning vco rate = 656154931, dec = 11, frac = 5977
+[    0.784104] [drm:dsi_intr_ctrl] intr=aa20aa02 enable=1
+[    0.784136] [drm:dsi_host_irq] isr=0xaa20aa03, id=0
+[    0.784225] [drm:dsi_cmds2buf_tx] ret=50
+[    0.784237] [drm:dsi_intr_ctrl] intr=aa20aa00 enable=0
+[    0.784247] [drm:dsi_link_clk_set_rate_6g] Set clk rates: pclk=109359157, byteclk=82019367
+[    0.784291] [drm:dsi_pll_7nm_vco_set_rate] DSI PLL0 rate=656154936, parent's=19200000
+[    0.784298] [drm:dsi_pll_7nm_vco_set_rate] SSC not enabled
+[    0.784298] 
+[    0.784346] [drm:dsi_pll_7nm_vco_recalc_rate] DSI PLL0 returning vco rate = 656154931, dec = 11, frac = 5977
+[    0.784387] [drm:dsi_intr_ctrl] intr=aa20aa02 enable=1
+[    0.784417] [drm:dsi_host_irq] isr=0xaa20aa03, id=0
+[    0.784504] [drm:dsi_cmds2buf_tx] ret=50
+[    0.784515] [drm:dsi_intr_ctrl] intr=aa20aa00 enable=0
+[    0.784524] [drm:dsi_link_clk_set_rate_6g] Set clk rates: pclk=109359157, byteclk=82019367
+[    0.784570] [drm:dsi_pll_7nm_vco_set_rate] DSI PLL0 rate=656154936, parent's=19200000
+[    0.784577] [drm:dsi_pll_7nm_vco_set_rate] SSC not enabled
+[    0.784577] 
+[    0.784624] [drm:dsi_pll_7nm_vco_recalc_rate] DSI PLL0 returning vco rate = 656154931, dec = 11, frac = 5977
+[    0.784666] [drm:dsi_intr_ctrl] intr=aa20aa02 enable=1
+[    0.784696] [drm:dsi_host_irq] isr=0xaa20aa03, id=0
+[    0.784784] [drm:dsi_cmds2buf_tx] ret=50
+[    0.784795] [drm:dsi_intr_ctrl] intr=aa20aa00 enable=0
+[    0.784805] [drm:dsi_link_clk_set_rate_6g] Set clk rates: pclk=109359157, byteclk=82019367
+[    0.784850] [drm:dsi_pll_7nm_vco_set_rate] DSI PLL0 rate=656154936, parent's=19200000
+[    0.784857] [drm:dsi_pll_7nm_vco_set_rate] SSC not enabled
+[    0.784857] 
+[    0.784904] [drm:dsi_pll_7nm_vco_recalc_rate] DSI PLL0 returning vco rate = 656154931, dec = 11, frac = 5977
+[    0.784944] [drm:dsi_intr_ctrl] intr=aa20aa02 enable=1
+[    0.784974] [drm:dsi_host_irq] isr=0xaa20aa03, id=0
+[    0.785061] [drm:dsi_cmds2buf_tx] ret=50
+[    0.785072] [drm:dsi_intr_ctrl] intr=aa20aa00 enable=0
+[    0.785081] [drm:dsi_link_clk_set_rate_6g] Set clk rates: pclk=109359157, byteclk=82019367
+[    0.785127] [drm:dsi_pll_7nm_vco_set_rate] DSI PLL0 rate=656154936, parent's=19200000
+[    0.785134] [drm:dsi_pll_7nm_vco_set_rate] SSC not enabled
+[    0.785134] 
+[    0.785181] [drm:dsi_pll_7nm_vco_recalc_rate] DSI PLL0 returning vco rate = 656154931, dec = 11, frac = 5977
+[    0.785221] [drm:dsi_intr_ctrl] intr=aa20aa02 enable=1
+[    0.785284] [drm:dsi_host_irq] isr=0xaa20aa03, id=0
+[    0.785374] [drm:dsi_cmds2buf_tx] ret=50
+[    0.785384] [drm:dsi_intr_ctrl] intr=aa20aa00 enable=0
+[    0.785394] [drm:dsi_link_clk_set_rate_6g] Set clk rates: pclk=109359157, byteclk=82019367
+[    0.785439] [drm:dsi_pll_7nm_vco_set_rate] DSI PLL0 rate=656154936, parent's=19200000
+[    0.785446] [drm:dsi_pll_7nm_vco_set_rate] SSC not enabled
+[    0.785446] 
+[    0.785493] [drm:dsi_pll_7nm_vco_recalc_rate] DSI PLL0 returning vco rate = 656154931, dec = 11, frac = 5977
+[    0.785533] [drm:dsi_intr_ctrl] intr=aa20aa02 enable=1
+[    0.785566] [drm:dsi_host_irq] isr=0xaa20aa03, id=0
+[    0.785659] [drm:dsi_cmds2buf_tx] ret=50
+[    0.785670] [drm:dsi_intr_ctrl] intr=aa20aa00 enable=0
+[    0.785679] [drm:dsi_link_clk_set_rate_6g] Set clk rates: pclk=109359157, byteclk=82019367
+[    0.785725] [drm:dsi_pll_7nm_vco_set_rate] DSI PLL0 rate=656154936, parent's=19200000
+[    0.785732] [drm:dsi_pll_7nm_vco_set_rate] SSC not enabled
+[    0.785732] 
+[    0.785780] [drm:dsi_pll_7nm_vco_recalc_rate] DSI PLL0 returning vco rate = 656154931, dec = 11, frac = 5977
+[    0.785822] [drm:dsi_intr_ctrl] intr=aa20aa02 enable=1
+[    0.785853] [drm:dsi_host_irq] isr=0xaa20aa03, id=0
+[    0.785954] [drm:dsi_cmds2buf_tx] ret=50
+[    0.785987] [drm:dsi_intr_ctrl] intr=aa20aa00 enable=0
+[    0.786007] [drm:dsi_link_clk_set_rate_6g] Set clk rates: pclk=109359157, byteclk=82019367
+[    0.786134] [drm:dsi_pll_7nm_vco_set_rate] DSI PLL0 rate=656154936, parent's=19200000
+[    0.786163] [drm:dsi_pll_7nm_vco_set_rate] SSC not enabled
+[    0.786163] 
+[    0.786219] [drm:dsi_pll_7nm_vco_recalc_rate] DSI PLL0 returning vco rate = 656154931, dec = 11, frac = 5977
+[    0.786275] [drm:dsi_intr_ctrl] intr=aa20aa02 enable=1
+[    0.786315] [drm:dsi_host_irq] isr=0xaa20aa03, id=0
+[    0.786408] [drm:dsi_cmds2buf_tx] ret=50
+[    0.786429] [drm:dsi_intr_ctrl] intr=aa20aa00 enable=0
+[    0.786448] [drm:dsi_link_clk_set_rate_6g] Set clk rates: pclk=109359157, byteclk=82019367
+[    0.786532] [drm:dsi_pll_7nm_vco_set_rate] DSI PLL0 rate=656154936, parent's=19200000
+[    0.786548] [drm:dsi_pll_7nm_vco_set_rate] SSC not enabled
+[    0.786548] 
+[    0.786603] [drm:dsi_pll_7nm_vco_recalc_rate] DSI PLL0 returning vco rate = 656154931, dec = 11, frac = 5977
+[    0.786659] [drm:dsi_intr_ctrl] intr=aa20aa02 enable=1
+[    0.786699] [drm:dsi_host_irq] isr=0xaa20aa03, id=0
+[    0.786792] [drm:dsi_cmds2buf_tx] ret=50
+[    0.786811] [drm:dsi_intr_ctrl] intr=aa20aa00 enable=0
+[    0.786830] [drm:dsi_link_clk_set_rate_6g] Set clk rates: pclk=109359157, byteclk=82019367
+[    0.786912] [drm:dsi_pll_7nm_vco_set_rate] DSI PLL0 rate=656154936, parent's=19200000
+[    0.786928] [drm:dsi_pll_7nm_vco_set_rate] SSC not enabled
+[    0.786928] 
+[    0.786984] [drm:dsi_pll_7nm_vco_recalc_rate] DSI PLL0 returning vco rate = 656154931, dec = 11, frac = 5977
+[    0.787040] [drm:dsi_intr_ctrl] intr=aa20aa02 enable=1
+[    0.787138] [drm:dsi_host_irq] isr=0xaa20aa03, id=0
+[    0.787236] [drm:dsi_cmds2buf_tx] ret=49
+[    0.787256] [drm:dsi_intr_ctrl] intr=aa20aa00 enable=0
+[    0.787275] [drm:dsi_link_clk_set_rate_6g] Set clk rates: pclk=109359157, byteclk=82019367
+[    0.787358] [drm:dsi_pll_7nm_vco_set_rate] DSI PLL0 rate=656154936, parent's=19200000
+[    0.787374] [drm:dsi_pll_7nm_vco_set_rate] SSC not enabled
+[    0.787374] 
+[    0.787429] [drm:dsi_pll_7nm_vco_recalc_rate] DSI PLL0 returning vco rate = 656154931, dec = 11, frac = 5977
+[    0.787485] [drm:dsi_intr_ctrl] intr=aa20aa02 enable=1
+[    0.787525] [drm:dsi_host_irq] isr=0xaa20aa03, id=0
+[    0.787620] [drm:dsi_cmds2buf_tx] ret=50
+[    0.787640] [drm:dsi_intr_ctrl] intr=aa20aa00 enable=0
+[    0.787659] [drm:dsi_link_clk_set_rate_6g] Set clk rates: pclk=109359157, byteclk=82019367
+[    0.787740] [drm:dsi_pll_7nm_vco_set_rate] DSI PLL0 rate=656154936, parent's=19200000
+[    0.787756] [drm:dsi_pll_7nm_vco_set_rate] SSC not enabled
+[    0.787756] 
+[    0.787812] [drm:dsi_pll_7nm_vco_recalc_rate] DSI PLL0 returning vco rate = 656154931, dec = 11, frac = 5977
+[    0.787867] [drm:dsi_intr_ctrl] intr=aa20aa02 enable=1
+[    0.787907] [drm:dsi_host_irq] isr=0xaa20aa03, id=0
+[    0.787999] [drm:dsi_cmds2buf_tx] ret=50
+[    0.788019] [drm:dsi_intr_ctrl] intr=aa20aa00 enable=0
+[    0.788037] [drm:dsi_link_clk_set_rate_6g] Set clk rates: pclk=109359157, byteclk=82019367
+[    0.788118] [drm:dsi_pll_7nm_vco_set_rate] DSI PLL0 rate=656154936, parent's=19200000
+[    0.788134] [drm:dsi_pll_7nm_vco_set_rate] SSC not enabled
+[    0.788134] 
+[    0.788190] [drm:dsi_pll_7nm_vco_recalc_rate] DSI PLL0 returning vco rate = 656154931, dec = 11, frac = 5977
+[    0.788245] [drm:dsi_intr_ctrl] intr=aa20aa02 enable=1
+[    0.788285] [drm:dsi_host_irq] isr=0xaa20aa03, id=0
+[    0.788378] [drm:dsi_cmds2buf_tx] ret=50
+[    0.788398] [drm:dsi_intr_ctrl] intr=aa20aa00 enable=0
+[    0.788417] [drm:dsi_link_clk_set_rate_6g] Set clk rates: pclk=109359157, byteclk=82019367
+[    0.788498] [drm:dsi_pll_7nm_vco_set_rate] DSI PLL0 rate=656154936, parent's=19200000
+[    0.788513] [drm:dsi_pll_7nm_vco_set_rate] SSC not enabled
+[    0.788513] 
+[    0.788568] [drm:dsi_pll_7nm_vco_recalc_rate] DSI PLL0 returning vco rate = 656154931, dec = 11, frac = 5977
+[    0.788623] [drm:dsi_intr_ctrl] intr=aa20aa02 enable=1
+[    0.788663] [drm:dsi_host_irq] isr=0xaa20aa03, id=0
+[    0.788757] [drm:dsi_cmds2buf_tx] ret=50
+[    0.788777] [drm:dsi_intr_ctrl] intr=aa20aa00 enable=0
+[    0.788795] [drm:dsi_link_clk_set_rate_6g] Set clk rates: pclk=109359157, byteclk=82019367
+[    0.788877] [drm:dsi_pll_7nm_vco_set_rate] DSI PLL0 rate=656154936, parent's=19200000
+[    0.788893] [drm:dsi_pll_7nm_vco_set_rate] SSC not enabled
+[    0.788893] 
+[    0.788949] [drm:dsi_pll_7nm_vco_recalc_rate] DSI PLL0 returning vco rate = 656154931, dec = 11, frac = 5977
+[    0.789004] [drm:dsi_intr_ctrl] intr=aa20aa02 enable=1
+[    0.789043] [drm:dsi_host_irq] isr=0xaa20aa03, id=0
+[    0.789136] [drm:dsi_cmds2buf_tx] ret=50
+[    0.789155] [drm:dsi_intr_ctrl] intr=aa20aa00 enable=0
+[    0.789197] [drm:dpu_encoder_phys_vid_enable] enc32 intf1 
+[    0.789218] [drm:dpu_encoder_phys_vid_setup_timing_engine] enc32 intf1 enabling mode:
+[    0.789237] [drm:drm_mode_debug_printmodeline] Modeline "1440x3200": 60 296832 1440 1472 1488 1520 3200 3224 3232 3256 0x48 0x0
+[    0.789283] [drm:dpu_encoder_phys_vid_setup_timing_engine] enc32 intf1 fmt_fourcc 0x34324752
+[    0.789322] [drm:dpu_encoder_phys_vid_setup_timing_engine] enc32 intf1 prog fetch is not needed, large vbp+vsw
+[    0.789342] [drm:dpu_encoder_phys_vid_setup_timing_engine] enc32 intf1 v_front_porch 24 v_back_porch 24 vsync_pulse_width 8
+[    0.789364] [drm:dpu_encoder_phys_vid_setup_timing_engine] enc32 intf1 wc_lines 24 needed_vfp_lines 4294967288 actual_vfp_lines 0
+[    0.789385] [drm:dpu_encoder_phys_vid_setup_timing_engine] enc32 intf1 vfp_fetch_lines 0 vfp_fetch_start_vsync_counter 0
+[    0.789408] [drm:dpu_encoder_phys_vid_enable] enc32 intf1 update pending flush ctl 2 intf 2
+[    0.789430] [drm:_dpu_encoder_irq_enable] enc32 
+[    0.789446] [drm:dpu_encoder_phys_vid_control_vblank_irq] id:32 enable=1/0
+[    0.789474] [drm:dsi_link_clk_set_rate_6g] Set clk rates: pclk=109359157, byteclk=82019367
+[    0.789555] [drm:dsi_pll_7nm_vco_set_rate] DSI PLL0 rate=656154936, parent's=19200000
+[    0.789571] [drm:dsi_pll_7nm_vco_set_rate] SSC not enabled
+[    0.789571] 
+[    0.789626] [drm:dsi_pll_7nm_vco_recalc_rate] DSI PLL0 returning vco rate = 656154931, dec = 11, frac = 5977
+[    0.789682] [drm:dsi_intr_ctrl] intr=aa20aa02 enable=1
+[    0.789723] [drm:dsi_host_irq] isr=0xaa20aa03, id=0
+[    0.789817] [drm:dsi_cmds2buf_tx] ret=50
+[    0.789836] [drm:dsi_intr_ctrl] intr=aa20aa00 enable=0
+[    0.789861] msm_dpu ae01000.display-controller: [drm:msm_crtc_enable_vblank] crtc=88
+[    0.789897] msm_dpu ae01000.display-controller: [drm:drm_vblank_enable] enabling vblank on crtc 0, ret: 0
+[    0.789923] msm_dpu ae01000.display-controller: [drm:drm_crtc_vblank_helper_get_vblank_timestamp_internal] crtc 0 : v p(0,-33)@ 0.786767 -> 0.786936 [e 1 us, 0 rep]
+[    0.789953] msm_dpu ae01000.display-controller: [drm:drm_update_vblank_count] updating vblank count on crtc 0: current=1, diff=0, hw=0 hw_last=0
+[    0.789983] [drm:dpu_encoder_resource_control] id;32, sw_event:1, rc in ON state
+[    0.790023] [drm:dpu_crtc_commit_kickoff] crtc88 first commit
+[    0.790051] [drm:dpu_encoder_wait_for_commit_done] enc32 
+[    0.790063] [drm:dpu_kms_wait_flush] [crtc:89] not enable
+[    0.790071] [drm:dpu_core_perf_crtc_update] crtc:88 enabled:1 core_clk:295384320
+[    0.790087] msm_dpu ae01000.display-controller: [drm:drm_crtc_vblank_helper_get_vblank_timestamp_internal] crtc 0 : v p(0,-27)@ 0.786923 -> 0.787061 [e 3 us, 0 rep]
+[    0.790236] msm_dpu ae01000.display-controller: [drm:drm_update_vblank_count] updating vblank count on crtc 0: current=1, diff=1, hw=1 hw_last=0
+[    0.790351] [drm:dpu_crtc_complete_commit] crtc88: send event: (____ptrval____)
+[    0.790355] msm_dpu ae01000.display-controller: [drm:vblank_disable_fn] disabling vblank on crtc 0
+[    0.790375] [drm:dpu_core_perf_crtc_update] crtc:89 enabled:0 core_clk:295384320
+[    0.790382] [drm:dpu_core_perf_crtc_update] crtc=89 disable
+[    0.790389] [drm:_dpu_core_perf_crtc_update_bus] crtc=88 bw=0 paths:2
+[    0.790569] msm_dpu ae01000.display-controller: [drm:drm_crtc_vblank_helper_get_vblank_timestamp_internal] crtc 0 : v p(0,68)@ 0.787409 -> 0.787060 [e 2 us, 0 rep]
+[    0.790701] msm_dpu ae01000.display-controller: [drm:drm_update_vblank_count] updating vblank count on crtc 0: current=2, diff=0, hw=1 hw_last=1
+[    0.790818] msm_dpu ae01000.display-controller: [drm:msm_crtc_disable_vblank] crtc=88
+[    0.790919] [drm:dpu_encoder_phys_vid_control_vblank_irq] id:32 enable=1/1
+[    0.790941] [drm:dpu_encoder_phys_vid_control_vblank_irq] id:32 enable=0/2
+[    0.791039] [drm:dpu_core_perf_crtc_update] clk:295384320
+[    0.791052] [drm:dpu_core_perf_crtc_update] update clk rate = 295384320 HZ
+[    0.791064] msm_dpu ae01000.display-controller: [drm:drm_atomic_state_default_clear] Clearing atomic state (____ptrval____)
+[    0.791077] [drm:drm_mode_object_put.part.0] OBJ ID: 33 (4)
+[    0.791086] [drm:dpu_crtc_destroy_state] crtc88
+[    0.791095] [drm:dpu_crtc_destroy_state] crtc89
+[    0.791118] msm_dpu ae01000.display-controller: [drm:__drm_atomic_state_free] Freeing atomic state (____ptrval____)
+[    0.791232] msm_dpu ae01000.display-controller: [drm:drm_client_dev_hotplug] fbdev: ret=0
+[    0.791291] [drm:dpu_crtc_frame_event_work] crtc88 event:1 ts:787775103
+[    0.852013] [drm:_dpu_encoder_irq_disable] enc32 
+[    0.852040] [drm:dpu_encoder_phys_vid_control_vblank_irq] id:32 enable=0/1
+[    1.407264] msm_dpu ae01000.display-controller: [drm:drm_atomic_state_init] Allocated atomic state (____ptrval____)
+[    1.407432] msm_dpu ae01000.display-controller: [drm:drm_atomic_get_crtc_state] Added [CRTC:89:crtc-1] (____ptrval____) state to (____ptrval____)
+[    1.407554] msm_dpu ae01000.display-controller: [drm:drm_atomic_state_default_clear] Clearing atomic state (____ptrval____)
+[    1.407655] [drm:dpu_crtc_destroy_state] crtc89
+[    1.407731] msm_dpu ae01000.display-controller: [drm:__drm_atomic_state_free] Freeing atomic state (____ptrval____)
+[    1.407839] msm_dpu ae01000.display-controller: [drm:drm_atomic_state_init] Allocated atomic state (____ptrval____)
+[    1.407939] [drm:drm_mode_object_get] OBJ ID: 91 (1)
+[    1.408016] msm_dpu ae01000.display-controller: [drm:drm_atomic_get_crtc_state] Added [CRTC:88:crtc-0] (____ptrval____) state to (____ptrval____)
+[    1.408133] msm_dpu ae01000.display-controller: [drm:drm_atomic_add_affected_connectors] Adding all current connectors for [CRTC:88:crtc-0] to (____ptrval____)
+[    1.408255] [drm:drm_mode_object_get] OBJ ID: 33 (4)
+[    1.408327] [drm:drm_mode_object_get] OBJ ID: 33 (5)
+[    1.408400] msm_dpu ae01000.display-controller: [drm:drm_atomic_get_connector_state] Added [CONNECTOR:33:DSI-1] (____ptrval____) state to (____ptrval____)
+[    1.408516] msm_dpu ae01000.display-controller: [drm:drm_atomic_state_default_clear] Clearing atomic state (____ptrval____)
+[    1.408612] [drm:drm_mode_object_put.part.0] OBJ ID: 33 (5)
+[    1.408687] [drm:drm_mode_object_put.part.0] OBJ ID: 33 (4)
+[    1.408758] [drm:dpu_crtc_destroy_state] crtc88
+[    1.408822] [drm:drm_mode_object_put.part.0] OBJ ID: 91 (2)
+[    1.408898] msm_dpu ae01000.display-controller: [drm:__drm_atomic_state_free] Freeing atomic state (____ptrval____)
+[   10.721029] qcom-rpmhpd 17a00000.rsc:power-controller: sync_state() pending due to aaf0000.clock-controller
+[   10.721151] qnoc-sm8450 interconnect-1: sync_state() pending due to 1dfa000.crypto
+[   10.721228] qnoc-sm8450 1700000.interconnect: sync_state() pending due to 1dfa000.crypto
+
+
+---- end ----
+
+]
+
+thor> 
+
