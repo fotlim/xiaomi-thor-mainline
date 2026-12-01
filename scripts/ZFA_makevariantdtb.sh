@@ -30,7 +30,7 @@ extra = f"""
 
 &mdss_dsi0_out {{
 	remote-endpoint = <&panel_in>;
-	data-lanes = <3 0 1 2>;
+	data-lanes = <0 1 2 3>;
 }};
 
 &mdss_dsi0 {{
