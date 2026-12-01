@@ -121,6 +121,15 @@
 		};
 
 		/* vendor: ramoops@0xa7000000 + mtdoops_pmsg@0xa7000000 */
+		/*
+		 * thor 本地补丁：给 ramcon（RAM console）用的 256 KiB 保留区。
+		 * 内核会把 console 输出额外镜像到这里，用户态 mmap 0xa7400000 就能
+		 * 回读启动日志（这块板子没有可用串口，printk 环又容易卡死）。
+		 * 注意：不要加 no-map，否则 /dev/mem 映射不到。
+		 */
+		logmem@a7400000 {
+			reg = <0x0 0xa7400000 0x0 0x40000>;
+		};
 		ramoops@a7000000 {
 			compatible = "ramoops";
 			reg = <0x0 0xa7000000 0x0 0x400000>;
