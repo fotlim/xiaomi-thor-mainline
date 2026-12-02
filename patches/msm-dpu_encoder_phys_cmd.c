@@ -698,23 +698,6 @@ static void dpu_encoder_phys_cmd_trigger_start(
 		struct dpu_encoder_phys *phys_enc)
 {
 	dpu_encoder_helper_trigger_start(phys_enc);
-
-	/*
-	 * thor 本地补丁：cmd-mode 下帧要靠 DSI 的 REG_DSI_TRIG_DMA 触发，
-	 * 主线从没写过 ⇒ frame_done 永远不来、commit 卡死。这里在 CTL start 之后
-	 * 直接踢一下 DSI 的命令 DMA。
-	 */
-	if (phys_enc->dpu_kms && phys_enc->dpu_kms->dev) {
-		struct msm_drm_private *priv = phys_enc->dpu_kms->dev->dev_private;
-		int i;
-
-		for (i = 0; i < ARRAY_SIZE(priv->dsi); i++) {
-			if (!priv->dsi[i] || !priv->dsi[i]->host)
-				continue;
-			msm_dsi_host_trigger_cmd_frame(priv->dsi[i]->host);
-			break;
-		}
-	}
 }
 
 static void dpu_encoder_phys_cmd_init_ops(

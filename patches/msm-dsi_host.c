@@ -794,7 +794,14 @@ static void dsi_ctrl_enable(struct msm_dsi_host *msm_host,
 	 * （实测 frame_done_cnt 一直是 0）。
 	 * 改成纯 SW 触发：由 DPU 的 CTL start 触发 command DMA。
 	 */
-	/* data |= DSI_TRIG_CTRL_TE; */
+	/*
+	 * thor 本地补丁（v3）：恢复 TE 触发。
+	 * 之前我以为面板 TE 在 tlmm 上拿不到就把 TE 位去掉了，但：
+	 *  - dsp3 那版（TE 位还在、lane 0123）是唯一一次真的看到过内容（4 条竖带）
+	 *  - 去掉 TE 之后 cmd mode 就彻底没帧了
+	 * 所以这块面板的 TE 很可能是以 DSI TE 包的形式回来的，TE 位必须保留。
+	 */
+	data |= DSI_TRIG_CTRL_TE;
 	data |= DSI_TRIG_CTRL_MDP_TRIGGER(TRIGGER_NONE);
 	data |= DSI_TRIG_CTRL_DMA_TRIGGER(TRIGGER_SW);
 	data |= DSI_TRIG_CTRL_STREAM(msm_host->channel);
@@ -830,6 +837,13 @@ static void dsi_ctrl_enable(struct msm_dsi_host *msm_host,
 	DBG("lane number=%d", msm_host->lanes);
 	data |= ((DSI_CTRL_LANE0 << msm_host->lanes) - DSI_CTRL_LANE0);
 
+	/*
+	 * thor 本地补丁（v2）：vendor 的 panel 节点里写的是
+	 *   qcom,mdss-dsi-lane-map = "lane_map_0123";
+	 * 也就是默认顺序！之前我以为它是 3012 并钉死 sel=1，是错的 ——
+	 * 那会把字节流打乱，面板只能显示一个固定颜色（蓝）。
+	 * 现在恢复主线原本的逻辑（用 dsi_host_parse_lane_data() 解析出来的值）。
+	 */
 	dsi_write(msm_host, REG_DSI_LANE_SWAP_CTRL,
 		  DSI_LANE_SWAP_CTRL_DLN_SWAP_SEL(msm_host->dlane_swap));
 
@@ -846,6 +860,9 @@ static void dsi_ctrl_enable(struct msm_dsi_host *msm_host,
 	data |= DSI_CTRL_ENABLE;
 
 	dsi_write(msm_host, REG_DSI_CTRL, data);
+	pr_info("thor-dsi: ctrl_enable CTRL=%08x LANE_STATUS=%08x\n",
+		dsi_read(msm_host, REG_DSI_CTRL),
+		dsi_read(msm_host, REG_DSI_LANE_STATUS));
 
 	if (msm_host->cphy_mode)
 		dsi_write(msm_host, REG_DSI_CPHY_MODE_CTRL, BIT(0));
@@ -877,6 +894,10 @@ static void dsi_update_dsc_timing(struct msm_dsi_host *msm_host, bool is_cmd_mod
 	 * pkt_per_line will be equal to slice per intf for now.
 	 */
 	pkt_per_line = slice_per_intf;
+
+	pr_info("thor-dsc-timing: cmd=%d hdisplay=%u slice_per_intf=%u total_bytes=%u bytes_per_pkt=%u eol=%u pkt_per_line=%u\n",
+		is_cmd_mode, hdisplay, slice_per_intf, total_bytes_per_intf,
+		bytes_per_pkt, eol_byte_num, pkt_per_line);
 
 	if (is_cmd_mode) /* packet data type */
 		reg = DSI_COMMAND_COMPRESSION_MODE_CTRL_STREAM0_DATATYPE(MIPI_DSI_DCS_LONG_WRITE);
@@ -1053,6 +1074,7 @@ static void dsi_sw_reset(struct msm_dsi_host *msm_host)
 
 	if (ctrl & DSI_CTRL_ENABLE) {
 		dsi_write(msm_host, REG_DSI_CTRL, ctrl & ~DSI_CTRL_ENABLE);
+		pr_info("thor-dsi: pm_ctrl disable CTRL=%08x\n", dsi_read(msm_host, REG_DSI_CTRL));
 		/*
 		 * dsi controller need to be disabled before
 		 * clocks turned on
@@ -1071,6 +1093,7 @@ static void dsi_sw_reset(struct msm_dsi_host *msm_host)
 
 	if (ctrl & DSI_CTRL_ENABLE) {
 		dsi_write(msm_host, REG_DSI_CTRL, ctrl);
+		pr_info("thor-dsi: pm_ctrl enable CTRL=%08x\n", dsi_read(msm_host, REG_DSI_CTRL));
 		wmb();	/* make sure dsi controller enabled again */
 	}
 }
@@ -1610,8 +1633,29 @@ static irqreturn_t dsi_host_irq(int irq, void *ptr)
 
 	DBG("isr=0x%x, id=%d", isr, msm_host->id);
 
-	if (isr & DSI_IRQ_ERROR)
+	if (isr & DSI_IRQ_ERROR) {
+		/*
+		 * thor 调试：第一次出错时把 DSI 关键寄存器全打出来（配合 ramcon 才能看到）
+		 */
+		static bool thor_dumped;
+
+		if (!thor_dumped) {
+			thor_dumped = true;
+			pr_info("thor-dsi-err: isr=%08x CTRL=%08x STATUS0=%08x LANE_STATUS=%08x SWAP=%08x TRIG=%08x DMA_CTRL=%08x STREAM0_CTRL=%08x STREAM0_TOTAL=%08x TIMEOUT=%08x CLK_STATUS=%08x\n",
+				isr,
+				dsi_read(msm_host, REG_DSI_CTRL),
+				dsi_read(msm_host, REG_DSI_STATUS0),
+				dsi_read(msm_host, REG_DSI_LANE_STATUS),
+				dsi_read(msm_host, REG_DSI_LANE_SWAP_CTRL),
+				dsi_read(msm_host, REG_DSI_TRIG_CTRL),
+				dsi_read(msm_host, REG_DSI_CMD_DMA_CTRL),
+				dsi_read(msm_host, REG_DSI_CMD_MDP_STREAM0_CTRL),
+				dsi_read(msm_host, REG_DSI_CMD_MDP_STREAM0_TOTAL),
+				dsi_read(msm_host, REG_DSI_TIMEOUT_STATUS),
+				dsi_read(msm_host, REG_DSI_CLK_STATUS));
+		}
 		dsi_error(msm_host);
+	}
 
 	if (isr & DSI_IRQ_VIDEO_DONE)
 		complete(&msm_host->video_comp);
@@ -1799,7 +1843,15 @@ static int dsi_populate_dsc_params(struct msm_dsi_host *msm_host, struct drm_dsc
 	dsc->initial_scale_value = drm_dsc_initial_scale_value(dsc);
 	dsc->line_buf_depth = dsc->bits_per_component + 1;
 
-	return drm_dsc_compute_rc_parameters(dsc);
+	ret = drm_dsc_compute_rc_parameters(dsc);
+	pr_info("thor-dsc-final: slice=%ux%u chunk=%u bpc=%u bpp=%u lbd=%u xmit=%u dec=%u scale_init=%u incr=%u decr=%u flbpg=%u nflbpg=%u slbpg=%u init_off=%u final_off=%u rc_model=%u ret=%d\n",
+		dsc->slice_width, dsc->slice_height, dsc->slice_chunk_size,
+		dsc->bits_per_component, dsc->bits_per_pixel, dsc->line_buf_depth,
+		dsc->initial_xmit_delay, dsc->initial_dec_delay, dsc->initial_scale_value,
+		dsc->scale_increment_interval, dsc->scale_decrement_interval,
+		dsc->first_line_bpg_offset, dsc->nfl_bpg_offset, dsc->slice_bpg_offset,
+		dsc->initial_offset, dsc->final_offset, dsc->rc_model_size, ret);
+	return ret;
 }
 
 static int dsi_host_parse_dt(struct msm_dsi_host *msm_host)
@@ -2394,6 +2446,7 @@ int msm_dsi_host_power_on(struct mipi_dsi_host *host,
 	const struct msm_dsi_cfg_handler *cfg_hnd = msm_host->cfg_hnd;
 	int ret = 0;
 
+	pr_info("thor-dsi: power_on enter (power_on=%d)\n", msm_host->power_on);
 	mutex_lock(&msm_host->dev_mutex);
 	if (msm_host->power_on) {
 		DBG("dsi host already on");
@@ -2453,6 +2506,7 @@ unlock_ret:
 
 int msm_dsi_host_power_off(struct mipi_dsi_host *host)
 {
+	pr_info("thor-dsi: power_off enter\n");
 	struct msm_dsi_host *msm_host = to_msm_dsi_host(host);
 	const struct msm_dsi_cfg_handler *cfg_hnd = msm_host->cfg_hnd;
 

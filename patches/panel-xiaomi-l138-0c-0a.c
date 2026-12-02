@@ -183,6 +183,12 @@ static int l138_prepare(struct drm_panel *panel)
 		ret2 = mipi_dsi_picture_parameter_set(ctx->dsi, &pps);
 		if (ret2 < 0)
 			dev_err(&ctx->dsi->dev, "PPS failed: %d\n", ret2);
+
+		/* 关键：告诉面板"接下来是 DSC 压缩流"（vendor 的内核也是单独发这条） */
+		ret2 = mipi_dsi_compression_mode_ext(ctx->dsi, true,
+						     MIPI_DSI_COMPRESSION_DSC, 0);
+		if (ret2 < 0)
+			dev_err(&ctx->dsi->dev, "compression mode failed: %d\n", ret2);
 	}
 
 	ret = l138_send_cmds(ctx, l138_on_cmd + 7 + 129,
@@ -293,21 +299,64 @@ static int l138_probe(struct mipi_dsi_device *dsi)
 	if (IS_ERR(ctx->reset_gpio))
 		return dev_err_probe(dev, PTR_ERR(ctx->reset_gpio), "no reset gpio\n");
 
-	/* DSC: 8bpc -> 8bpp（主线 msm 目前只支持 bits_per_component = 8）*/
+	/* DSC: 8bpc -> 8bpp（主线只支持 8bpc；面板 PPS 也按 8bpc 生成，几何用 PPS 里的 720x25）*/
 	ctx->dsc.dsc_version_major = 1;
 	ctx->dsc.dsc_version_minor = 1;
-	ctx->dsc.slice_height = 8;
-	ctx->dsc.slice_width = 360;
-	ctx->dsc.slice_count = 4;
+	/*
+	 * slice 几何来自 vendor 真正发出去的 PPS（init 数组第一包 0x9e 那 128 字节），
+	 * 不是 DT 里 qcom,mdss-dsc-slice-* 的"默认值"：
+	 *   PPS10-11 = 0x0019 = 25   -> slice_height
+	 *   PPS12-13 = 0x02d0 = 720  -> slice_width
+	 *   PPS14-15 = 0x02d0 = 720  -> chunk_size = 720*8bpp/8 ✓
+	 *   PPS3 = 0xab -> line_buf_depth 11, bits_per_component 10
+	 *   PPS4 = 0x30 -> convert_rgb=1, block_pred=1
+	 *   PPS5 = 0x80 -> bits_per_pixel = 8.0
+	 * （DT 里写的 360x8/4 片是错的，实测按那个编码 → 面板显示 4 条竖带 + 噪声）
+	 */
+	ctx->dsc.slice_height = 25;
+	ctx->dsc.slice_width = 720;
+	ctx->dsc.slice_count = 2;
+	ctx->dsc.line_buf_depth = 11;
 	ctx->dsc.bits_per_component = 8;
 	ctx->dsc.bits_per_pixel = 8 << 4;
 	ctx->dsc.block_pred_enable = true;
-	ctx->dsc.line_buf_depth = 10;
 	ctx->dsc.pic_width = 1440;
 	ctx->dsc.pic_height = 3200;
 	ctx->dsc.convert_rgb = true;
+
+	/*
+	 * thor 调试补丁：允许从 DT 覆盖 DSC 关键参数，这样换几何只改 DTB 就行（1 分钟），
+	 * 不用重编内核（40 分钟）。属性名见下面的 thor,*。
+	 */
+	{
+		struct device_node *np = dsi->dev.of_node;
+		u32 v;
+
+		if (np) {
+			if (!of_property_read_u32(np, "thor,slice-width", &v))
+				ctx->dsc.slice_width = v;
+			if (!of_property_read_u32(np, "thor,slice-height", &v))
+				ctx->dsc.slice_height = v;
+			if (!of_property_read_u32(np, "thor,slice-count", &v))
+				ctx->dsc.slice_count = v;
+			if (!of_property_read_u32(np, "thor,bpc", &v))
+				ctx->dsc.bits_per_component = v;
+			if (!of_property_read_u32(np, "thor,bpp-x16", &v))
+				ctx->dsc.bits_per_pixel = v;
+			if (!of_property_read_u32(np, "thor,line-buf-depth", &v))
+				ctx->dsc.line_buf_depth = v;
+		}
+	}
+
+	dev_info(&dsi->dev,
+		 "thor-dsc-cfg: slice=%ux%u count=%u bpc=%u bpp=%u lbd=%u pic=%ux%u\n",
+		 ctx->dsc.slice_width, ctx->dsc.slice_height, ctx->dsc.slice_count,
+		 ctx->dsc.bits_per_component, ctx->dsc.bits_per_pixel,
+		 ctx->dsc.line_buf_depth, ctx->dsc.pic_width, ctx->dsc.pic_height);
+
 	dsi->dsc = &ctx->dsc;
 
+	/* 试 video mode：cmd mode 的 HS 路径在主线上一直起不来，video 路径是主线最成熟的 */
 	dsi->mode_flags = MIPI_DSI_MODE_LPM;
 	dsi->format = MIPI_DSI_FMT_RGB888;
 	dsi->lanes = 4;
