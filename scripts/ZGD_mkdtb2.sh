@@ -6,11 +6,11 @@ K=/mnt/f/thor/work/kernels/linux-6.14
 Q=$K/arch/arm64/boot/dts/qcom
 O=/mnt/f/thor/work/dts-mainline/out
 SW=${1:-720}; SH=${2:-25}; SC=${3:-2}; BPC=${4:-10}
-SRC=${5:--}; WC=${6:--}; FIRE=${7:-0}; OUT=${8:-thor-tune.dtb}
+SRC=${5:--}; WC=${6:--}; FIRE=${7:-0}; OUT=${8:-thor-tune.dtb}; DSCM=${9:--}
 
-python3 - "$SW" "$SH" "$SC" "$BPC" "$SRC" "$WC" "$FIRE" <<'PY'
+python3 - "$SW" "$SH" "$SC" "$BPC" "$SRC" "$WC" "$FIRE" "$DSCM" <<'PY'
 import sys
-sw, sh, sc, bpc, src, wc, fire = sys.argv[1:8]
+sw, sh, sc, bpc, src, wc, fire, dscm = sys.argv[1:9]
 
 dsi_extra = ""
 if src != '-':
@@ -19,6 +19,8 @@ if wc != '-':
     dsi_extra += f"\t\tthor,cmdtrig-wc = <{wc}>;\n"
 if fire not in ('0', '-', ''):
     dsi_extra += "\t\tthor,cmdtrig-fire = <1>;\n"
+if dscm != '-':
+    dsi_extra += f"\t\tthor,dsc-mode = <{dscm}>;\n"
 
 src_dts = '/mnt/f/thor/work/dts-mainline/out/sm8475-xiaomi-thor.dts'
 s = open(src_dts, encoding='utf-8').read()
