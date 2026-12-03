@@ -38,6 +38,8 @@ static int dsi_populate_dsc_params(struct msm_dsi_host *msm_host, struct drm_dsc
 
 /* thor 调试：DSC common mode 覆盖（来自 DT thor,dsc-mode），-1 = 不覆盖 */
 int thor_dsc_mode = -1;
+/* thor 调试：DSI 内部测试图案（来自 DT thor,test-pattern）*/
+static int thor_test_pattern;
 EXPORT_SYMBOL(thor_dsc_mode);
 
 static int dsi_get_version(const void __iomem *base, u32 *major, u32 *minor)
@@ -805,7 +807,12 @@ static void dsi_ctrl_enable(struct msm_dsi_host *msm_host,
 	 *  - 去掉 TE 之后 cmd mode 就彻底没帧了
 	 * 所以这块面板的 TE 很可能是以 DSI TE 包的形式回来的，TE 位必须保留。
 	 */
-	data |= DSI_TRIG_CTRL_TE;
+	/*
+	 * thor 本地补丁（v4）：不再用 TE 触发。这颗面板的 TE 接在 tlmm 上（Gunyah 挡住，
+	 * 主线收不到），DSI 若等 TE 就永远不启动命令 DMA —— 这也是"DPU 跑 60fps 但面板
+	 * 只有固定蓝"的原因。改用纯 SW 触发：由 DPU 的 CTL start 踢。
+	 */
+	/* data |= DSI_TRIG_CTRL_TE; */
 	data |= DSI_TRIG_CTRL_MDP_TRIGGER(TRIGGER_NONE);
 	data |= DSI_TRIG_CTRL_DMA_TRIGGER(TRIGGER_SW);
 	data |= DSI_TRIG_CTRL_STREAM(msm_host->channel);
@@ -870,6 +877,11 @@ static void dsi_ctrl_enable(struct msm_dsi_host *msm_host,
 
 	if (msm_host->cphy_mode)
 		dsi_write(msm_host, REG_DSI_CPHY_MODE_CTRL, BIT(0));
+
+	if (thor_test_pattern) {
+		pr_info("thor-tpg: enabling DSI internal test pattern\n");
+		msm_dsi_host_test_pattern_en(&msm_host->base);
+	}
 }
 
 static void dsi_update_dsc_timing(struct msm_dsi_host *msm_host, bool is_cmd_mode, u32 hdisplay)
@@ -1936,6 +1948,10 @@ static int dsi_host_parse_dt(struct msm_dsi_host *msm_host)
 			thor_dsc_mode = (int)tv;
 			pr_info("thor-dsc-mode: DT value = %d\n", thor_dsc_mode);
 		}
+		if (of_property_read_bool(dev->of_node, "thor,test-pattern")) {
+			thor_test_pattern = 1;
+			pr_info("thor-tpg: test pattern enabled by DT\n");
+		}
 	}
 
 	ret = dsi_host_parse_lane_data(msm_host, endpoint);
@@ -2364,6 +2380,28 @@ int msm_dsi_host_cmd_rx(struct mipi_dsi_host *host,
 }
 
 /* thor 本地补丁：cmd-mode 下每帧触发一次 DSI 命令 DMA（帧数据来自 framebuffer）*/
+/*
+ * thor 本地补丁：cmd-mode 下每帧告诉 DSI "这一帧的压缩数据在哪、多长"。
+ * vendor 的 dsi_ctrl_hw_kickoff_non_embedded_mode 每帧写 base/len 后触发。
+ */
+static int thor_framedma_shift;		/* DT: thor,framedma-shift */
+static bool thor_framedma_en;		/* DT: thor,framedma */
+
+void msm_dsi_host_set_frame_dma(struct mipi_dsi_host *host, u64 paddr, u32 len)
+{
+	struct msm_dsi_host *msm_host = to_msm_dsi_host(host);
+	u32 base_off = 0x44 + thor_framedma_shift;
+	u32 len_off = 0x48 + thor_framedma_shift;
+
+	if (!msm_host || !msm_host->power_on)
+		return;
+
+	dsi_write(msm_host, base_off, lower_32_bits(paddr));
+	dsi_write(msm_host, len_off, len & 0xffffff);
+	wmb();
+}
+EXPORT_SYMBOL(msm_dsi_host_set_frame_dma);
+
 void msm_dsi_host_trigger_cmd_frame(struct mipi_dsi_host *host)
 {
 	struct msm_dsi_host *msm_host = to_msm_dsi_host(host);
@@ -2371,6 +2409,12 @@ void msm_dsi_host_trigger_cmd_frame(struct mipi_dsi_host *host)
 	if (!msm_host || !msm_host->power_on)
 		return;
 
+	/*
+	 * thor 本地补丁：对照 vendor msm_drm.ko，这颗 DSI 的命令 DMA 触发寄存器是
+	 * 0x90（dsi_ctrl_hw_cmn_trigger_command_dma 里就是写 1 到 base+0x90），
+	 * 而主线用的是 0x8c(REG_DSI_TRIG_DMA)。这里两个都写，兼容两种布局。
+	 */
+	dsi_write(msm_host, 0x90, 1);
 	dsi_write(msm_host, REG_DSI_TRIG_DMA, 1);
 	/* Make sure trigger happens */
 	wmb();

@@ -14,6 +14,7 @@
 #include "disp/msm_disp_snapshot.h"
 
 #include <drm/drm_managed.h>
+#include <drm/drm_framebuffer.h>
 #include "../dsi/dsi.h"
 
 #define DPU_DEBUG_CMDENC(e, fmt, ...) DPU_DEBUG("enc%d intf%d " fmt, \
@@ -698,6 +699,39 @@ static void dpu_encoder_phys_cmd_trigger_start(
 		struct dpu_encoder_phys *phys_enc)
 {
 	dpu_encoder_helper_trigger_start(phys_enc);
+
+	/*
+	 * thor 本地补丁：cmd-mode 下每帧踢一下 DSI 的命令 DMA（vendor 是写 0x90）。
+	 * 主线只在发 DCS 命令时写过触发，帧这条路上从没写过。
+	 */
+	if (phys_enc->dpu_kms && phys_enc->dpu_kms->dev) {
+		struct msm_drm_private *priv = phys_enc->dpu_kms->dev->dev_private;
+		int i;
+
+		for (i = 0; i < ARRAY_SIZE(priv->dsi); i++) {
+			if (!priv->dsi[i] || !priv->dsi[i]->host)
+				continue;
+			if (phys_enc->parent && phys_enc->parent->crtc) {
+				struct drm_crtc *crtc = phys_enc->parent->crtc;
+
+				if (crtc->primary && crtc->primary->state &&
+				    crtc->primary->state->fb) {
+					struct drm_framebuffer *fb = crtc->primary->state->fb;
+					/*
+					 * thor: DSI 取的是 DSC 压缩后的数据，长度 = w*h*bpp/8。
+					 * 按 8bpp 算 = w*h；用原始 pitches*height(=4B/px) 会超过
+					 * 0x4c 的 24 位上限被截断。
+					 */
+					u32 flen = fb->width * fb->height;
+
+					msm_dsi_host_set_frame_dma(priv->dsi[i]->host,
+								   msm_framebuffer_paddr0(fb), flen);
+				}
+			}
+			msm_dsi_host_trigger_cmd_frame(priv->dsi[i]->host);
+			break;
+		}
+	}
 }
 
 static void dpu_encoder_phys_cmd_init_ops(
