@@ -2063,6 +2063,9 @@ static void dpu_encoder_prep_dsc(struct dpu_encoder_virt *dpu_enc,
 	 */
 	if (dpu_encoder_use_dsc_merge(enc_master->parent) || dsc->slice_count > 1)
 		dsc_common_mode |= DSC_MODE_MULTIPLEX;
+	/* thor: 双 DSC 分担 slice 时置私有位 BIT(4)，供 dsc_config_1_2 判断是否 /2 */
+	if (num_dsc > 1)
+		dsc_common_mode |= BIT(4);
 	if (enc_master->intf_mode == INTF_MODE_VIDEO)
 		dsc_common_mode |= DSC_MODE_VIDEO;
 

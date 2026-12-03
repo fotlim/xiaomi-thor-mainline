@@ -36,6 +36,10 @@
 
 static int dsi_populate_dsc_params(struct msm_dsi_host *msm_host, struct drm_dsc_config *dsc);
 
+/* thor 调试：DSC common mode 覆盖（来自 DT thor,dsc-mode），-1 = 不覆盖 */
+int thor_dsc_mode = -1;
+EXPORT_SYMBOL(thor_dsc_mode);
+
 static int dsi_get_version(const void __iomem *base, u32 *major, u32 *minor)
 {
 	u32 ver;
@@ -894,6 +898,7 @@ static void dsi_update_dsc_timing(struct msm_dsi_host *msm_host, bool is_cmd_mod
 	 * pkt_per_line will be equal to slice per intf for now.
 	 */
 	pkt_per_line = slice_per_intf;
+	/* thor: 恢复主线默认 —— 每个 slice 一个 packet（pkt_per_line = slice_per_intf） */
 
 	pr_info("thor-dsc-timing: cmd=%d hdisplay=%u slice_per_intf=%u total_bytes=%u bytes_per_pkt=%u eol=%u pkt_per_line=%u\n",
 		is_cmd_mode, hdisplay, slice_per_intf, total_bytes_per_intf,
@@ -1044,13 +1049,7 @@ static void dsi_timing_setup(struct msm_dsi_host *msm_host, bool is_bonded_dsi)
 		if (!msm_host->dsc)
 			wc = hdisplay * mipi_dsi_pixel_format_to_bpp(msm_host->format) / 8 + 1;
 		else
-			/*
-			 * When DSC is enabled, WC = slice_chunk_size * slice_per_pkt + 1.
-			 * Currently, the driver only supports default value of slice_per_pkt = 1
-			 *
-			 * TODO: Expand mipi_dsi_device struct to hold slice_per_pkt info
-			 *       and adjust DSC math to account for slice_per_pkt.
-			 */
+			/* thor: 恢复主线默认 —— WC = slice_chunk_size + 1（每 slice 一个包） */
 			wc = msm_host->dsc->slice_chunk_size + 1;
 
 		dsi_write(msm_host, REG_DSI_CMD_MDP_STREAM0_CTRL,
@@ -1063,6 +1062,44 @@ static void dsi_timing_setup(struct msm_dsi_host *msm_host, bool is_bonded_dsi)
 		dsi_write(msm_host, REG_DSI_CMD_MDP_STREAM0_TOTAL,
 			DSI_CMD_MDP_STREAM0_TOTAL_H_TOTAL(hdisplay) |
 			DSI_CMD_MDP_STREAM0_TOTAL_V_TOTAL(mode->vdisplay));
+
+		/* thor 本地补丁：按 vendor msm_drm.ko 反汇编补 cmd-DMA 寄存器（DT 开关） */
+		if (msm_host->dsc) {
+			struct device_node *tnp = msm_host->pdev->dev.of_node;
+			u32 tv;
+
+			if (tnp && !of_property_read_u32(tnp, "thor,cmdtrig-src", &tv)) {
+				dsi_write(msm_host, 0x84, (tv & 0xf) | (1u << 16));
+				pr_info("thor-cmdtrig: 0x84 <- %08x\n", (tv & 0xf) | (1u << 16));
+			}
+			if (tnp && !of_property_read_u32(tnp, "thor,cmdtrig-wc", &tv)) {
+				u32 spi = DIV_ROUND_UP(mode->hdisplay, msm_host->dsc->slice_width);
+				u32 wcv;
+
+				if (tv == 1)
+					wcv = msm_host->dsc->slice_chunk_size * spi + 1;
+				else if (tv == 2)
+					wcv = msm_host->dsc->slice_chunk_size + 1;
+				else
+					wcv = tv;
+				dsi_write(msm_host, 0x100, wcv | 0x10000000u);
+				dsi_write(msm_host, 0x104, wcv << 16);
+				pr_info("thor-cmdtrig: 0x100 <- %08x 0x104 <- %08x\n",
+					wcv | 0x10000000u, wcv << 16);
+			}
+			if (tnp && !of_property_read_u32(tnp, "thor,cmdtrig-fire", &tv)) {
+				dsi_write(msm_host, 0x90, 1);
+				pr_info("thor-cmdtrig: 0x90 <- 1\n");
+			}
+		}
+
+		pr_info("thor-cmdcfg: CTRL=%08x DMA_CTRL=%08x S0_CTRL=%08x S0_TOTAL=%08x CCOMP=%08x CCOMP2=%08x\n",
+			dsi_read(msm_host, REG_DSI_CTRL),
+			dsi_read(msm_host, REG_DSI_CMD_DMA_CTRL),
+			dsi_read(msm_host, REG_DSI_CMD_MDP_STREAM0_CTRL),
+			dsi_read(msm_host, REG_DSI_CMD_MDP_STREAM0_TOTAL),
+			dsi_read(msm_host, REG_DSI_COMMAND_COMPRESSION_MODE_CTRL),
+			dsi_read(msm_host, REG_DSI_COMMAND_COMPRESSION_MODE_CTRL2));
 	}
 }
 
@@ -1660,8 +1697,14 @@ static irqreturn_t dsi_host_irq(int irq, void *ptr)
 	if (isr & DSI_IRQ_VIDEO_DONE)
 		complete(&msm_host->video_comp);
 
-	if (isr & DSI_IRQ_CMD_DMA_DONE)
+	if (isr & DSI_IRQ_CMD_DMA_DONE) {
+		static u32 thor_dma_done_cnt;
+
+		thor_dma_done_cnt++;
+		if (thor_dma_done_cnt <= 4 || (thor_dma_done_cnt % 200) == 0)
+			pr_info("thor-push: cmd_dma_done=%u\n", thor_dma_done_cnt);
 		complete(&msm_host->dma_comp);
+	}
 
 	return IRQ_HANDLED;
 }
@@ -1844,6 +1887,17 @@ static int dsi_populate_dsc_params(struct msm_dsi_host *msm_host, struct drm_dsc
 	dsc->line_buf_depth = dsc->bits_per_component + 1;
 
 	ret = drm_dsc_compute_rc_parameters(dsc);
+	{
+		struct drm_dsc_picture_parameter_set p;
+		int k;
+
+		drm_dsc_pps_payload_pack(&p, dsc);
+		pr_info("thor-pps-bytes:");
+		for (k = 0; k < (int)sizeof(p); k++)
+			pr_cont(" %02x", ((u8 *)&p)[k]);
+		pr_cont("\n");
+	}
+
 	pr_info("thor-dsc-final: slice=%ux%u chunk=%u bpc=%u bpp=%u lbd=%u xmit=%u dec=%u scale_init=%u incr=%u decr=%u flbpg=%u nflbpg=%u slbpg=%u init_off=%u final_off=%u rc_model=%u ret=%d\n",
 		dsc->slice_width, dsc->slice_height, dsc->slice_chunk_size,
 		dsc->bits_per_component, dsc->bits_per_pixel, dsc->line_buf_depth,
@@ -1873,6 +1927,15 @@ static int dsi_host_parse_dt(struct msm_dsi_host *msm_host)
 	if (!endpoint) {
 		DRM_DEV_DEBUG(dev, "%s: no endpoint\n", __func__);
 		return 0;
+	}
+
+	{
+		u32 tv;
+
+		if (!of_property_read_u32(dev->of_node, "thor,dsc-mode", &tv)) {
+			thor_dsc_mode = (int)tv;
+			pr_info("thor-dsc-mode: DT value = %d\n", thor_dsc_mode);
+		}
 	}
 
 	ret = dsi_host_parse_lane_data(msm_host, endpoint);

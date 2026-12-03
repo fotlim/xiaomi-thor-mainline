@@ -176,19 +176,32 @@ static int l138_prepare(struct drm_panel *panel)
 	 * 改用按 ctx->dsc 生成的 PPS，然后发剩下的 init 命令。
 	 */
 	{
-		struct drm_dsc_picture_parameter_set pps;
+		struct device_node *pnp = ctx->dsi->dev.of_node;
 		int ret2;
 
-		drm_dsc_pps_payload_pack(&pps, &ctx->dsc);
-		ret2 = mipi_dsi_picture_parameter_set(ctx->dsi, &pps);
-		if (ret2 < 0)
-			dev_err(&ctx->dsi->dev, "PPS failed: %d\n", ret2);
+		if (pnp && of_property_read_bool(pnp, "thor,vendor-pps")) {
+			/* 直接发 vendor 原始 PPS（init 数组第一包：7 字节头 + 0x9e + 128 字节）*/
+			ret2 = l138_send_cmds(ctx, l138_on_cmd, 7 + 129);
+			dev_info(&ctx->dsi->dev, "thor-pps: 使用 vendor 原始 PPS (%d)\n", ret2);
+		} else {
+			struct drm_dsc_picture_parameter_set pps;
 
-		/* 关键：告诉面板"接下来是 DSC 压缩流"（vendor 的内核也是单独发这条） */
-		ret2 = mipi_dsi_compression_mode_ext(ctx->dsi, true,
-						     MIPI_DSI_COMPRESSION_DSC, 0);
-		if (ret2 < 0)
-			dev_err(&ctx->dsi->dev, "compression mode failed: %d\n", ret2);
+			drm_dsc_pps_payload_pack(&pps, &ctx->dsc);
+			ret2 = mipi_dsi_picture_parameter_set(ctx->dsi, &pps);
+			if (ret2 < 0)
+				dev_err(&ctx->dsi->dev, "PPS failed: %d\n", ret2);
+			dev_info(&ctx->dsi->dev, "thor-pps: 使用生成的 PPS\n");
+		}
+
+		if (pnp && of_property_read_bool(pnp, "thor,no-comp-mode")) {
+			dev_info(&ctx->dsi->dev, "thor-pps: 跳过 compression mode\n");
+		} else {
+			ret2 = mipi_dsi_compression_mode_ext(ctx->dsi, true,
+							     MIPI_DSI_COMPRESSION_DSC, 0);
+			if (ret2 < 0)
+				dev_err(&ctx->dsi->dev, "compression mode failed: %d\n", ret2);
+			dev_info(&ctx->dsi->dev, "thor-pps: 已发 compression mode\n");
+		}
 	}
 
 	ret = l138_send_cmds(ctx, l138_on_cmd + 7 + 129,
