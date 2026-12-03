@@ -2055,7 +2055,13 @@ static void dpu_encoder_prep_dsc(struct dpu_encoder_virt *dpu_enc,
 	/* thor: 只有真的用两个 DSC 时才 split-panel；单 DSC 管全宽时必须清掉 */
 	if (num_dsc > 1)
 		dsc_common_mode |= DSC_MODE_SPLIT_PANEL;
-	if (dpu_encoder_use_dsc_merge(enc_master->parent))
+	/*
+	 * thor 本地补丁：只要一行里有多个 slice（slice_count > 1），就必须置 MULTIPLEX，
+	 * 否则 DSC 不会把一行拆成多个 slice 输出（实测：不置 = 全黑/vsync 不动；
+	 * 置上 = 流水线 60fps 持续运行）。主线只在 use_dsc_merge（双 DSC）时才置，覆盖不到
+	 * "单 DSC + 多 slice" 这种情况。
+	 */
+	if (dpu_encoder_use_dsc_merge(enc_master->parent) || dsc->slice_count > 1)
 		dsc_common_mode |= DSC_MODE_MULTIPLEX;
 	if (enc_master->intf_mode == INTF_MODE_VIDEO)
 		dsc_common_mode |= DSC_MODE_VIDEO;
