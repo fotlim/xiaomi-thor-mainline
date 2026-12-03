@@ -2017,6 +2017,8 @@ static void dpu_encoder_dsc_pipe_cfg(struct dpu_hw_ctl *ctl,
 		ctl->ops.update_pending_flush_dsc(ctl, hw_dsc->idx);
 }
 
+extern int thor_dsc_mode;
+
 static void dpu_encoder_prep_dsc(struct dpu_encoder_virt *dpu_enc,
 				 struct drm_dsc_config *dsc)
 {
@@ -2057,6 +2059,12 @@ static void dpu_encoder_prep_dsc(struct dpu_encoder_virt *dpu_enc,
 		dsc_common_mode |= DSC_MODE_MULTIPLEX;
 	if (enc_master->intf_mode == INTF_MODE_VIDEO)
 		dsc_common_mode |= DSC_MODE_VIDEO;
+
+	/* thor 调试：DSI 侧从 DT 读到的 dsc-mode 覆盖（thor,dsc-mode） */
+	if (thor_dsc_mode >= 0) {
+		dsc_common_mode = thor_dsc_mode;
+		pr_info("thor-dsc-mode: forced 0x%x\n", dsc_common_mode);
+	}
 
 	this_frame_slices = pic_width / dsc->slice_width;
 	intf_ip_w = this_frame_slices * dsc->slice_width;
