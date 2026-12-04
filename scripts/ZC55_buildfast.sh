@@ -25,6 +25,13 @@ for d in drivers/gpu/drm/msm drivers/gpu/drm/panel drivers/char drivers/power/su
 done
 date
 
+# 同步后强制更新 mtime，避免"同秒编辑"导致 make 认为无需重编
+for d in drivers/gpu/drm/msm drivers/gpu/drm/panel drivers/char drivers/power/supply drivers/remoteproc drivers/soc/qcom include/linux; do
+	if [ -d "$TMP/$d" ]; then
+		find "$TMP/$d" -name "*.[ch]" -exec touch {} + 2>/dev/null
+	fi
+done
+
 cd "$TMP" || exit 1
 make olddefconfig >/dev/null 2>&1
 ./scripts/config --enable DRM_MSM --enable DRM_MSM_DSI --enable DRM_MSM_DSI_7NM_PHY \

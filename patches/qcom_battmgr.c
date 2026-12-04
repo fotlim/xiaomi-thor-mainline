@@ -326,18 +326,17 @@ static int qcom_battmgr_request(struct qcom_battmgr *battmgr, void *data, size_t
 
 	ret = pmic_glink_send(battmgr->client, data, len);
 	if (ret < 0) {
-		dev_info(battmgr->dev, "thor-batt: send failed %d\n", ret);
 		return ret;
 	}
 
 	left = wait_for_completion_timeout(&battmgr->ack, HZ);
 	if (!left) {
-		dev_info(battmgr->dev, "thor-batt: ack timeout (len %zu)\n", len);
 		return -ETIMEDOUT;
 	}
 
 	return battmgr->error;
 }
+
 
 static int qcom_battmgr_request_property(struct qcom_battmgr *battmgr, int opcode,
 					 int property, u32 value)
@@ -496,7 +495,7 @@ static int qcom_battmgr_bat_get_property(struct power_supply *psy,
 	if (!battmgr->service_up) {
 		static bool swept;
 
-		dev_info_once(battmgr->dev, "thor-batt: service_up=false, trying anyway\n");
+		/* PDR 在 Gunyah 下可能不 UP，此处仍然直接请求（不打印，避免刷日志） */
 
 	}
 
@@ -506,6 +505,7 @@ static int qcom_battmgr_bat_get_property(struct power_supply *psy,
 		ret = qcom_battmgr_bat_sm8350_update(battmgr, psp);
 	if (ret < 0)
 		return ret;
+
 
 	switch (psp) {
 	case POWER_SUPPLY_PROP_STATUS:
@@ -698,7 +698,7 @@ static int qcom_battmgr_ac_get_property(struct power_supply *psy,
 	if (!battmgr->service_up) {
 		static bool swept;
 
-		dev_info_once(battmgr->dev, "thor-batt: service_up=false, trying anyway\n");
+		/* PDR 在 Gunyah 下可能不 UP，此处仍然直接请求（不打印，避免刷日志） */
 
 	}
 
@@ -768,7 +768,7 @@ static int qcom_battmgr_usb_get_property(struct power_supply *psy,
 	if (!battmgr->service_up) {
 		static bool swept;
 
-		dev_info_once(battmgr->dev, "thor-batt: service_up=false, trying anyway\n");
+		/* PDR 在 Gunyah 下可能不 UP，此处仍然直接请求（不打印，避免刷日志） */
 
 	}
 
@@ -895,7 +895,7 @@ static int qcom_battmgr_wls_get_property(struct power_supply *psy,
 	if (!battmgr->service_up) {
 		static bool swept;
 
-		dev_info_once(battmgr->dev, "thor-batt: service_up=false, trying anyway\n");
+		/* PDR 在 Gunyah 下可能不 UP，此处仍然直接请求（不打印，避免刷日志） */
 
 	}
 
