@@ -1,0 +1,171 @@
+gadget port = COM5
+ramlog
+
+
+ramlog: mem=4 mmap=281473542488064
+
+magic=1313817426 pos=120060 dsize=262128
+
+---- log ----
+
+x opcode=0x30 len=144
+[    3.869018] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: invalid payload length for 0x13 request: 132
+[    4.018291] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.018480] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.018587] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.018684] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.018765] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor: notif 0x50 (len 4) info.valid=0
+[    4.018862] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.019116] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.019202] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor: notif 0x50 (len 4) info.valid=0
+[    4.019319] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.019417] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.019520] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.019614] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.019692] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor: notif 0x50 (len 4) info.valid=0
+[    4.019787] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.020062] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.020149] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor: notif 0x50 (len 4) info.valid=0
+[    4.020246] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.423859] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.424044] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.424150] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.424249] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.424329] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor: notif 0x50 (len 4) info.valid=0
+[    4.424426] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.424674] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.424760] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor: notif 0x50 (len 4) info.valid=0
+[    4.896624] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack timeout (len 24)
+[    4.896807] power_supply qcom-battmgr-bat: driver failed to report `time_to_full_avg' property: -110
+[    4.897027] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x32 len=24
+[    4.897190] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.897478] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x32 len=24
+[    4.897634] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.897942] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[    4.898095] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.898426] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[    4.898592] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.900425] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x32 len=24
+[    4.900738] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.901033] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x32 len=24
+[    4.901195] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.901488] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[    4.901652] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.901929] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[    4.902088] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.903417] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x32 len=24
+[    4.903705] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.903995] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x32 len=24
+[    4.904160] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.904419] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[    4.904577] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.904843] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[    4.904999] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.905262] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x32 len=24
+[    4.905417] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.905730] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x32 len=24
+[    4.905894] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.906160] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[    4.906318] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.906587] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[    4.906743] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.907009] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x32 len=24
+[    4.907167] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.907431] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x32 len=24
+[    4.907649] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.909432] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[    4.909593] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.909864] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[    4.910024] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.911321] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x32 len=24
+[    4.911542] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.911812] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x32 len=24
+[    4.911968] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.913714] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[    4.913877] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.914147] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[    4.914304] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.915614] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x32 len=24
+[    4.915775] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.916155] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x32 len=24
+[    4.916331] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.916681] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[    4.916854] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.917160] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[    4.917330] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.917640] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x32 len=24
+[    4.917816] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.918165] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[    4.918319] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.921563] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[    4.921799] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.922203] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[    4.922366] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.922699] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[    4.922861] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[    4.923180] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=144
+[    4.923274] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: invalid payload length for 0x13 request: 132
+[    5.952091] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack timeout (len 24)
+[    5.952204] power_supply qcom-battmgr-bat: driver failed to report `time_to_full_avg' property: -110
+[   10.001972] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[   10.002090] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor: notif 0x50 (len 4) info.valid=0
+[   10.002511] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[   10.002665] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[   10.002928] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[   10.003115] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[   10.003319] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[   10.003608] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[   10.003803] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[   10.003985] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[   10.004190] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[   10.004364] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[   10.004558] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[   10.004736] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[   10.004944] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[   10.005104] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[   10.005308] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[   10.005465] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[   10.007128] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[   10.007289] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[   10.007490] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[   10.007692] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[   10.009306] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[   10.009468] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[   10.009673] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[   10.009831] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[   10.010040] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[   10.010195] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[   10.010399] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[   10.010553] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[   10.010753] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[   10.010907] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[   10.017964] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[   10.018129] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[   10.018478] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[   10.018651] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[   10.018944] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[   10.019115] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+[   10.019405] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=144
+[   10.019495] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: invalid payload length for 0x13 request: 132
+[   10.597248] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x50 len=40
+[   10.597366] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: unknown message 0x50
+[   10.597572] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=-61
+[   10.598445] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[   10.598539] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: invalid payload length for BATT_MODEL_NAME request: 12
+[   10.720372] qcom-rpmhpd 17a00000.rsc:power-controller: sync_state() pending due to aaf0000.clock-controller
+[   10.720404] qnoc-sm8450 interconnect-1: sync_state() pending due to 1dfa000.crypto
+[   10.720421] qnoc-sm8450 1700000.interconnect: sync_state() pending due to 1dfa000.crypto
+[   11.616587] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack timeout (len 24)
+[   11.616710] power_supply qcom-battmgr-bat: driver failed to report `model_name' property: -110
+[   14.996536] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x50 len=220
+[   14.996655] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: unknown message 0x50
+[   26.105350] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x30 len=24
+[   26.106348] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: ack err=0
+
+
+---- end ----
+
+]
+
+thor> 
+
