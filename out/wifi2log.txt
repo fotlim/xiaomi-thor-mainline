@@ -1,0 +1,3 @@
+gadget port = COM5
+open/read failed: Exception calling "Open" with "0" argument(s): "The port 'COM5' does not exist."
+

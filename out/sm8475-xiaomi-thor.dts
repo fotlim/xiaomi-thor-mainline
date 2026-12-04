@@ -882,3 +882,36 @@
 		#size-cells = <0>;
 	};
 };
+/* ---------------------------------------------------------------------
+ * Wi-Fi：PCIe1 + WCN6855 (qca6490)
+ *   perst/wake/pinctrl 都指向 tlmm（本机 tlmm 不可用，会永久 defer），用
+ *   /delete-property/ 删掉；供电轨由 ABL 保持常开，这里给固定 regulator。
+ *   固件在 initramfs 的 /lib/firmware/ath11k/WCN6855/hw2.0/
+ * --------------------------------------------------------------------- */
+/ {
+	wifi_3v3: regulator-wifi-3v3 {
+		compatible = "regulator-fixed";
+		regulator-name = "wifi-3v3";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		regulator-boot-on;
+		regulator-always-on;
+	};
+};
+
+/*
+ * 注意：本机一使能 pcie1 就会 panic（同一内核去掉这两个节点可正常启动，
+ * 现象与 tlmm 被 Gunyah 保护时一致）。所以默认保持 disabled，
+ * 需要研究 Wi-Fi 时再把 status 改成 okay 做实验。
+ */
+&pcie1 {
+	status = "disabled";
+	/delete-property/ perst-gpios;
+	/delete-property/ wake-gpios;
+	/delete-property/ pinctrl-0;
+	/delete-property/ pinctrl-names;
+};
+
+&pcie1_phy {
+	status = "disabled";
+};

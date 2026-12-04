@@ -24,6 +24,9 @@ mkdir -p "$W/root/lib/firmware/qcom/sm8450"
 echo "=== ⓪ 固件：ADSP ==="
 cp -f /mnt/f/thor/work/dts-mainline/firmware/qcom/sm8450/* "$W/root/lib/firmware/qcom/sm8450/" || exit 1
 du -sh "$W/root/lib/firmware/qcom/sm8450"
+mkdir -p "$W/root/lib/firmware/ath11k/WCN6855/hw2.0"
+cp -f /mnt/f/thor/work/dts-mainline/firmware/ath11k/WCN6855/hw2.0/* "$W/root/lib/firmware/ath11k/WCN6855/hw2.0/" || exit 1
+du -sh "$W/root/lib/firmware/ath11k"
 
 echo "=== ① init: $INIT_SRC ==="
 $CC -nostdlib -static -O2 -fno-stack-protector -fno-builtin -o "$W/root/init" "$INIT_SRC" || exit 1
