@@ -29,7 +29,7 @@ cd "$TMP" || exit 1
 make olddefconfig >/dev/null 2>&1
 ./scripts/config --enable DRM_MSM --enable DRM_MSM_DSI --enable DRM_MSM_DSI_7NM_PHY \
 	--enable DRM_FBDEV_EMULATION --enable DRM_PANEL_XIAOMI_L138 --enable SM_DISPCC_8450 \
-	--enable SM_GPUCC_8450 --enable BACKLIGHT_CLASS_DEVICE --enable RAMCON >/dev/null 2>&1
+	--enable SM_GPUCC_8450 --enable BACKLIGHT_CLASS_DEVICE --enable RAMCON --enable RTC_DRV_PM8XXX --enable SPI_QCOM_GENI --enable I2C_QCOM_GENI >/dev/null 2>&1
 make olddefconfig >/dev/null 2>&1
 
 echo "=== 编译 ==="
