@@ -40,6 +40,8 @@ static int dsi_populate_dsc_params(struct msm_dsi_host *msm_host, struct drm_dsc
 int thor_dsc_mode = -1;
 /* thor 调试：DSI 内部测试图案（来自 DT thor,test-pattern）*/
 static int thor_test_pattern;
+/* thor 调试：清掉 cmd-DMA 的 FROM_FRAME_BUFFER 位（改走 DPU ping-pong 硬件通路）*/
+static bool thor_no_from_fb;
 EXPORT_SYMBOL(thor_dsc_mode);
 
 static int dsi_get_version(const void __iomem *base, u32 *major, u32 *minor)
@@ -789,9 +791,10 @@ static void dsi_ctrl_enable(struct msm_dsi_host *msm_host,
 		}
 	}
 
-	dsi_write(msm_host, REG_DSI_CMD_DMA_CTRL,
-			DSI_CMD_DMA_CTRL_FROM_FRAME_BUFFER |
-			DSI_CMD_DMA_CTRL_LOW_POWER);
+	data = DSI_CMD_DMA_CTRL_LOW_POWER;
+	if (!thor_no_from_fb)
+		data |= DSI_CMD_DMA_CTRL_FROM_FRAME_BUFFER;
+	dsi_write(msm_host, REG_DSI_CMD_DMA_CTRL, data);
 
 	data = 0;
 	/*
@@ -1948,6 +1951,10 @@ static int dsi_host_parse_dt(struct msm_dsi_host *msm_host)
 			thor_dsc_mode = (int)tv;
 			pr_info("thor-dsc-mode: DT value = %d\n", thor_dsc_mode);
 		}
+		if (of_property_read_bool(dev->of_node, "thor,no-from-fb")) {
+			thor_no_from_fb = true;
+			pr_info("thor-nofb: FROM_FRAME_BUFFER cleared by DT\n");
+		}
 		if (of_property_read_bool(dev->of_node, "thor,test-pattern")) {
 			thor_test_pattern = 1;
 			pr_info("thor-tpg: test pattern enabled by DT\n");
@@ -2385,7 +2392,9 @@ int msm_dsi_host_cmd_rx(struct mipi_dsi_host *host,
  * vendor 的 dsi_ctrl_hw_kickoff_non_embedded_mode 每帧写 base/len 后触发。
  */
 static int thor_framedma_shift;		/* DT: thor,framedma-shift */
-static bool thor_framedma_en;		/* DT: thor,framedma */
+static bool thor_framedma_en;
+/* thor 调试：清掉 cmd-DMA 的 FROM_FRAME_BUFFER 位（改走 DPU ping-pong 硬件通路）*/
+
 
 void msm_dsi_host_set_frame_dma(struct mipi_dsi_host *host, u64 paddr, u32 len)
 {
