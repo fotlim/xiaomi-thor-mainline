@@ -16,3 +16,5 @@ out/local/
 *.tmp
 __pycache__/
 *.pyc
+# vendor 固件（22MB，从手机拉取，不入库）
+firmware/

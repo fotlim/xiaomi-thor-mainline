@@ -857,3 +857,28 @@
 &pmk8350_rtc {
 	status = "okay";
 };
+/* ---------------------------------------------------------------------
+ * ADSP（remoteproc / PAS）：解锁 充电/电池(pmic_glink)、Wi-Fi、音频、传感器
+ *   - 内存区域用 vendor 的值（0x9fd00000 + 49MB），主线默认的 0x85e00000 不对
+ *   - 固件从 initramfs 的 /lib/firmware/qcom/sm8450/ 加载（拆分格式 .mdt + .bNN）
+ * --------------------------------------------------------------------- */
+&adsp_mem {
+	reg = <0x0 0x9fd00000 0x0 0x3100000>;
+};
+
+&remoteproc_adsp {
+	status = "okay";
+	firmware-name = "qcom/sm8450/adsp.mdt";
+};
+/* ---------------------------------------------------------------------
+ * PMIC GLINK：充电/电池（qcom_battmgr）的上层节点
+ *   顶层节点，配合 ADSP 的 PMIC_RTR_ADSP_APPS 通道；pmic_glink 核心驱动
+ *   会据此创建 pmic_glink.power_supply 等辅助设备。
+ * --------------------------------------------------------------------- */
+/ {
+	pmic-glink {
+		compatible = "qcom,pmic-glink";
+		#address-cells = <1>;
+		#size-cells = <0>;
+	};
+};

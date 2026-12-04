@@ -1,0 +1,237 @@
+gadget port = COM5
+ramlog
+
+
+ramlog: mem=4 mmap=281473652699136
+
+magic=1313817426 pos=57815 dsize=262128
+
+---- log ----
+
+able to find vdd-hba-supply regulator, assuming enabled
+[    0.460693] ufshcd-qcom 1d84000.ufshc: ufshcd_populate_vreg: Unable to find vccq2-supply regulator, assuming enabled
+[    0.472438] ufshcd-qcom 1d84000.ufshc: UNIPRO clk freq 850 MHz not supported
+[    0.472454] ufshcd-qcom 1d84000.ufshc: cfg core clk ctrl failed
+[    0.549112] scsi host0: ufshcd
+[    0.556038] remoteproc remoteproc0: adsp is available
+[    0.556335] remoteproc remoteproc0: powering up adsp
+[    0.556381] remoteproc remoteproc0: Booting fw image qcom/sm8450/adsp.mdt, size 5404
+[    0.558085] scsi 0:0:0:49488: Well-known LUN    WDC      SDINFDO4-512G    1126 PQ: 0 ANSI: 6
+[    0.561095] bam-dma-engine 1dc4000.dma-controller: Adding to iommu group 1
+[    0.561448] bam-dma-engine 1dc4000.dma-controller: num-channels unspecified in dt
+[    0.561483] bam-dma-engine 1dc4000.dma-controller: num-ees unspecified in dt
+[    0.563438] geni_se_qup 8c0000.geniqup: Adding to iommu group 2
+[    0.565671] geni_se_qup 9c0000.geniqup: Adding to iommu group 3
+[    0.568220] scsi 0:0:0:49476: Well-known LUN    WDC      SDINFDO4-512G    1126 PQ: 0 ANSI: 6
+[    0.569572] qcom-i2c-eusb2-repeater 0-004f: Registered Qcom-I2C-eUSB2 repeater
+[    0.570781] scsi 0:0:0:49456: Well-known LUN    WDC      SDINFDO4-512G    1126 PQ: 0 ANSI: 6
+[    0.572648] 99c000.serial: ttyMSM0 at MMIO 0x99c000 (irq = 174, base_baud = 0) is a MSM
+[    0.573302] scsi 0:0:0:0: Direct-Access     WDC      SDINFDO4-512G    1126 PQ: 0 ANSI: 6
+[    0.575524] scsi 0:0:0:1: Direct-Access     WDC      SDINFDO4-512G    1126 PQ: 0 ANSI: 6
+[    0.575721] sd 0:0:0:0: [sda] 124271616 4096-byte logical blocks: (509 GB/474 GiB)
+[    0.575784] sd 0:0:0:0: [sda] Write Protect is off
+[    0.575789] sd 0:0:0:0: [sda] Mode Sense: 00 32 00 10
+[    0.575887] sd 0:0:0:0: [sda] Write cache: enabled, read cache: enabled, supports DPO and FUA
+[    0.576227] sd 0:0:0:0: [sda] Preferred minimum I/O size 8192 bytes
+[    0.576335] geni_se_qup ac0000.geniqup: Adding to iommu group 4
+[    0.577431] scsi 0:0:0:2: Direct-Access     WDC      SDINFDO4-512G    1126 PQ: 0 ANSI: 6
+[    0.578696] scsi 0:0:0:3: Direct-Access     WDC      SDINFDO4-512G    1126 PQ: 0 ANSI: 6
+[    0.578768] sd 0:0:0:1: [sdb] 4096 4096-byte logical blocks: (16.8 MB/16.0 MiB)
+[    0.578825] sd 0:0:0:1: [sdb] Write Protect is off
+[    0.578830] sd 0:0:0:1: [sdb] Mode Sense: 00 32 00 10
+[    0.578876] sd 0:0:0:2: [sdc] 4096 4096-byte logical blocks: (16.8 MB/16.0 MiB)
+[    0.579119] sd 0:0:0:2: [sdc] Write Protect is off
+[    0.579139] sd 0:0:0:2: [sdc] Mode Sense: 00 32 00 10
+[    0.579276] sd 0:0:0:2: [sdc] Write cache: enabled, read cache: enabled, supports DPO and FUA
+[    0.579407] sd 0:0:0:2: [sdc] Preferred minimum I/O size 8192 bytes
+[    0.579563] qcom-snps-eusb2-hsphy 88e3000.phy: Registered Qcom-eUSB2 phy
+[    0.579596] sd 0:0:0:1: [sdb] Write cache: enabled, read cache: enabled, supports DPO and FUA
+[    0.579865] scsi 0:0:0:4: Direct-Access     WDC      SDINFDO4-512G    1126 PQ: 0 ANSI: 6
+[    0.580046] sd 0:0:0:1: [sdb] Preferred minimum I/O size 8192 bytes
+[    0.580086] sd 0:0:0:3: [sdd] 8192 4096-byte logical blocks: (33.6 MB/32.0 MiB)
+[    0.580163] sd 0:0:0:3: [sdd] Write Protect is off
+[    0.580171] sd 0:0:0:3: [sdd] Mode Sense: 00 32 00 10
+[    0.580266] sd 0:0:0:3: [sdd] Write cache: enabled, read cache: enabled, supports DPO and FUA
+[    0.580369] sd 0:0:0:3: [sdd] Preferred minimum I/O size 8192 bytes
+[    0.580535] dwc3 a600000.usb: Adding to iommu group 5
+[    0.581530] scsi 0:0:0:5: Direct-Access     WDC      SDINFDO4-512G    1126 PQ: 0 ANSI: 6
+[    0.581589] sd 0:0:0:4: [sde] 713728 4096-byte logical blocks: (2.92 GB/2.72 GiB)
+[    0.581636] sd 0:0:0:4: [sde] Write Protect is off
+[    0.581640] sd 0:0:0:4: [sde] Mode Sense: 00 32 00 10
+[    0.581731] sd 0:0:0:4: [sde] Write cache: enabled, read cache: enabled, supports DPO and FUA
+[    0.581865] sd 0:0:0:4: [sde] Preferred minimum I/O size 8192 bytes
+[    0.582016] qcom-i2c-eusb2-repeater 0-004f: eUSB2 repeater version = 0xa1
+[    0.582024] qcom-i2c-eusb2-repeater 0-004f: eUSB2 repeater init
+[    0.583226] sd 0:0:0:5: [sdf] 8192 4096-byte logical blocks: (33.6 MB/32.0 MiB)
+[    0.583274] sd 0:0:0:5: [sdf] Write Protect is off
+[    0.583278] sd 0:0:0:5: [sdf] Mode Sense: 00 32 00 10
+[    0.583362] sd 0:0:0:5: [sdf] Write cache: enabled, read cache: enabled, supports DPO and FUA
+[    0.583481] sd 0:0:0:5: [sdf] Preferred minimum I/O size 8192 bytes
+[    0.608903] qcom-i2c-eusb2-repeater 0-004f: Set phy mode to usb device
+[    0.611714] input: gpio-keys as /devices/platform/gpio-keys/input/input0
+[    0.612315] clk: Disabling unused clocks
+[    0.613019] ------------[ cut here ]------------
+[    0.613037] disp_cc_mdss_mdp_clk status stuck at 'on'
+[    0.613066] WARNING: CPU: 3 PID: 1 at drivers/clk/qcom/clk-branch.c:87 clk_branch_toggle+0x168/0x180
+[    0.613095] Modules linked in:
+[    0.613105] 
+[    0.613118] CPU: 3 UID: 0 PID: 1 Comm: swapper/0 Tainted: G S      W          6.14.0 #15
+[    0.613136] Tainted: [S]=CPU_OUT_OF_SPEC, [W]=WARN
+[    0.613147] Hardware name: Xiaomi 12S Ultra (DT)
+[    0.613160] pstate: 614000c5 (nZCv daIF +PAN -UAO -TCO +DIT -SSBS BTYPE=--)
+[    0.613174] pc : clk_branch_toggle+0x168/0x180
+[    0.613189] lr : clk_branch_toggle+0x168/0x180
+[    0.613203] sp : ffff800082f2bc80
+[    0.613212] x29: ffff800082f2bc90
+[    0.613223]  x28: 0000000000000000
+[    0.613233]  x27: ffff800081f99070
+[    0.613244] 
+[    0.613252] x26: ffff800081e900b0
+[    0.613262]  x25: ffff800081ddda60
+[    0.613273]  x24: ffff800081ca0a10
+[    0.613283] 
+[    0.613291] x23: 0000000000000000
+[    0.613301]  x22: 0000000000000000
+[    0.613310]  x21: ffff800082b93018
+[    0.613320] 
+[    0.613328] x20: ffff80008075587c
+[    0.613337]  x19: 0000000000000000
+[    0.613347]  x18: 00000000ffffffff
+[    0.613357] 
+[    0.613364] x17: 000000000000001c
+[    0.613376]  x16: 000000000000000c
+[    0.613387]  x15: ffff800102f2b867
+[    0.613397] 
+[    0.613404] x14: 0000000000000000
+[    0.613414]  x13: ffff8000829405a0
+[    0.613424]  x12: 00000000000007c2
+[    0.613434] 
+[    0.613442] x11: 0000000000000296
+[    0.613452]  x10: ffff8000829985a0
+[    0.613462]  x9 : ffff8000829405a0
+[    0.613472] 
+[    0.613480] x8 : 00000000ffffefff
+[    0.613490]  x7 : ffff8000829985a0
+[    0.613501]  x6 : 0000000000000000
+[    0.613511] 
+[    0.613520] x5 : 80000000fffff000
+[    0.613530]  x4 : 0000000000000fff
+[    0.613541]  x3 : 0000000000000000
+[    0.613551] 
+[    0.613560] x2 : 0000000000000000
+[    0.613570]  x1 : 0000000000000000
+[    0.613580]  x0 : ffff000780660000
+[    0.613592] 
+[    0.613601] Call trace:
+[    0.613613]  clk_branch_toggle+0x168/0x180 (P)
+[    0.613630]  clk_branch2_disable+0x1c/0x28
+[    0.613645]  clk_disable_unused_subtree+0x9c/0x100
+[    0.613663]  clk_disable_unused_subtree+0x2c/0x100
+[    0.613678]  clk_disable_unused_subtree+0x2c/0x100
+[    0.613692]  clk_disable_unused_subtree+0x2c/0x100
+[    0.613706]  clk_disable_unused_subtree+0x2c/0x100
+[    0.613720]  clk_disable_unused+0x74/0x178
+[    0.613734]  do_one_initcall+0x70/0x1b8
+[    0.613749]  kernel_init_freeable+0x1c4/0x28c
+[    0.613765]  kernel_init+0x20/0x1d8
+[    0.613780]  ret_from_fork+0x10/0x20
+[    0.613793] ---[ end trace 0000000000000000 ]---
+[    0.614124] PM: genpd: Disabling unused power domains
+[    0.614235] ALSA device list:
+[    0.614250]   No soundcards found.
+[    0.617552]  sdc: sdc1 sdc2 sdc3 sdc4 sdc5
+[    0.617749] sd 0:0:0:2: [sdc] Attached SCSI disk
+[    0.618013]  sdf: sdf1 sdf2 sdf3 sdf4 sdf5 sdf6
+[    0.618043]  sdd: sdd1 sdd2 sdd3 sdd4 sdd5
+[    0.618276] sd 0:0:0:5: [sdf] Attached SCSI disk
+[    0.618493] sd 0:0:0:3: [sdd] Attached SCSI disk
+[    0.618566]  sda: sda1 sda2 sda3 sda4 sda5 sda6 sda7 sda8 sda9 sda10 sda11 sda12 sda13 sda14 sda15 sda16 sda17 sda18 sda19 sda20 sda21 sda22 sda23 sda24 sda25 sda26 sda27 sda28 sda29 sda30 sda31 sda32 sda33 sda34 sda35 sda36
+[    0.618711]  sde: sde1 sde2 sde3 sde4 sde5 sde6 sde7 sde8 sde9 sde10 sde11 sde12 sde13 sde14 sde15 sde16 sde17 sde18 sde19 sde20 sde21 sde22 sde23 sde24 sde25 sde26 sde27 sde28 sde29 sde30 sde31 sde32 sde33 sde34 sde35 sde36 sde37 sde38 sde39 sde40 sde41 sde42 sde43 sde44 sde45 sde46 sde47 sde48 sde49 sde50 sde51 sde52 sde53 sde54 sde55 sde56 sde57 sde58 sde59 sde60 sde61 sde62 sde63 sde64 sde65 sde66 sde67 sde68 sde69 sde70 sde71 sde72 sde73 sde74 sde75 sde76
+[    0.619439] sd 0:0:0:0: [sda] Attached SCSI disk
+[    0.620874]  sdb: sdb1 sdb2 sdb3 sdb4 sdb5
+[    0.621021] sd 0:0:0:1: [sdb] Attached SCSI disk
+[    0.624190] sd 0:0:0:4: [sde] Attached SCSI disk
+[    0.625668] Freeing unused kernel memory: 10816K
+[    0.625707] Run /init as init process
+[    0.625713]   with arguments:
+[    0.625717]     /init
+[    0.625720]   with environment:
+[    0.625724]     HOME=/
+[    0.625727]     TERM=linux
+[    0.625731]     fbcon=font:TER16x32
+[    0.655182] udc a600000.usb: UDC had already started
+[    0.731950] remoteproc remoteproc0: remote processor adsp is now up
+[    1.977159] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    2.023911] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    2.024025] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor: notif 0x50 (len 4) info.valid=0
+[    2.031335] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    2.031505] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    2.031596] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor: notif 0x50 (len 4) info.valid=0
+[    2.031700] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    2.031797] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    2.031878] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor: notif 0x50 (len 4) info.valid=0
+[    2.386868] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    2.387055] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    2.387146] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor: notif 0x50 (len 4) info.valid=0
+[    2.387254] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    2.387350] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    2.387431] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor: notif 0x50 (len 4) info.valid=0
+[    2.390049] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    2.432770] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    2.432951] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    2.433040] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor: notif 0x50 (len 4) info.valid=0
+[    2.433146] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    2.433243] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    2.433331] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor: notif 0x50 (len 4) info.valid=0
+[    3.171780] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    3.171922] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    3.174699] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    3.964883] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    3.965070] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    3.965160] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor: notif 0x50 (len 4) info.valid=0
+[    3.965266] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    3.965365] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    3.965446] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor: notif 0x50 (len 4) info.valid=0
+[    4.094770] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.256282] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.256466] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.256576] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.256674] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.256755] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor: notif 0x50 (len 4) info.valid=0
+[    4.256853] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.257196] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.257284] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor: notif 0x50 (len 4) info.valid=0
+[    4.257387] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.257483] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.257577] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.257671] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.257750] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor: notif 0x50 (len 4) info.valid=0
+[    4.257984] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.258198] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.258282] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor: notif 0x50 (len 4) info.valid=0
+[    4.258382] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.654264] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.654454] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.654564] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.654664] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.654745] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor: notif 0x50 (len 4) info.valid=0
+[    4.654842] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.654937] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[    4.655016] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor: notif 0x50 (len 4) info.valid=0
+[   10.240643] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x7 len=16
+[   10.240758] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor: notif 0x50 (len 4) info.valid=0
+[   10.724656] qcom-rpmhpd 17a00000.rsc:power-controller: sync_state() pending due to aaf0000.clock-controller
+[   10.724688] qnoc-sm8450 interconnect-1: sync_state() pending due to 1dfa000.crypto
+[   10.724704] qnoc-sm8450 1700000.interconnect: sync_state() pending due to 1dfa000.crypto
+[   10.834492] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x50 len=40
+[   10.834628] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: unknown message 0x50
+[   15.233547] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: thor-batt: rx opcode=0x50 len=220
+[   15.233661] qcom_battmgr.pmic_glink_power_supply pmic_glink.power-supply.0: unknown message 0x50
+
+
+---- end ----
+
+]
+
+thor> 
+
