@@ -354,6 +354,7 @@ static int qcom_battmgr_request_property(struct qcom_battmgr *battmgr, int opcod
 	return qcom_battmgr_request(battmgr, &request, sizeof(request));
 }
 
+
 static int qcom_battmgr_update_status(struct qcom_battmgr *battmgr)
 {
 	struct qcom_battmgr_update_request request = {
