@@ -65,6 +65,19 @@ enum qcom_battmgr_variant {
 #define BATT_POWER_NOW			22
 #define BATT_POWER_AVG			23
 
+/* thor 本地补丁：本机固件（SM8450，新 ABI）的属性索引与上游不同。
+ * 实测（读 0~39 号索引 + Android 基准对照）：固件在 12 号多了一个属性，
+ *   13 = temp(3300 → 33.0℃)          14 = technology(3)
+ *   15 = charge_full(4800 → 4.8Ah)   16 = cycle_count(516)
+ *   17 = charge_counter(4860000 µAh)
+ * 处理方式：只改请求用的索引 + 在回调里归一化回上游语义，不动共享常量。
+ */
+#define BATT_FW_TEMP			13
+#define BATT_FW_TECHNOLOGY		14
+#define BATT_FW_CHG_FULL		15
+#define BATT_FW_CYCLE_COUNT		16
+#define BATT_FW_CHG_COUNTER		17
+
 #define BATTMGR_USB_PROPERTY_GET	0x32
 #define BATTMGR_USB_PROPERTY_SET	0x33
 #define USB_ONLINE			0
@@ -326,13 +339,11 @@ static int qcom_battmgr_request(struct qcom_battmgr *battmgr, void *data, size_t
 
 	ret = pmic_glink_send(battmgr->client, data, len);
 	if (ret < 0) {
-		dev_info(battmgr->dev, "thor-batt: send failed %d\n", ret);
 		return ret;
 	}
 
 	left = wait_for_completion_timeout(&battmgr->ack, HZ);
 	if (!left) {
-		dev_info(battmgr->dev, "thor-batt: ack timeout (len %zu)\n", len);
 		return -ETIMEDOUT;
 	}
 
@@ -414,12 +425,12 @@ static const u8 sm8350_bat_prop_map[] = {
 	[POWER_SUPPLY_PROP_VOLTAGE_NOW] = BATT_VOLT_NOW,
 	[POWER_SUPPLY_PROP_VOLTAGE_MAX] = BATT_VOLT_MAX,
 	[POWER_SUPPLY_PROP_CURRENT_NOW] = BATT_CURR_NOW,
-	[POWER_SUPPLY_PROP_TEMP] = BATT_TEMP,
-	[POWER_SUPPLY_PROP_TECHNOLOGY] = BATT_TECHNOLOGY,
-	[POWER_SUPPLY_PROP_CHARGE_COUNTER] =  BATT_CHG_COUNTER,
-	[POWER_SUPPLY_PROP_CYCLE_COUNT] = BATT_CYCLE_COUNT,
+	[POWER_SUPPLY_PROP_TEMP] = BATT_FW_TEMP,
+	[POWER_SUPPLY_PROP_TECHNOLOGY] = BATT_FW_TECHNOLOGY,
+	[POWER_SUPPLY_PROP_CHARGE_COUNTER] =  BATT_FW_CHG_COUNTER,
+	[POWER_SUPPLY_PROP_CYCLE_COUNT] = BATT_FW_CYCLE_COUNT,
 	[POWER_SUPPLY_PROP_CHARGE_FULL_DESIGN] =  BATT_CHG_FULL_DESIGN,
-	[POWER_SUPPLY_PROP_CHARGE_FULL] = BATT_CHG_FULL,
+	[POWER_SUPPLY_PROP_CHARGE_FULL] = BATT_FW_CHG_FULL,
 	[POWER_SUPPLY_PROP_MODEL_NAME] = BATT_MODEL_NAME,
 	[POWER_SUPPLY_PROP_TIME_TO_FULL_AVG] = BATT_TTF_AVG,
 	[POWER_SUPPLY_PROP_TIME_TO_EMPTY_AVG] = BATT_TTE_AVG,
@@ -495,7 +506,7 @@ static int qcom_battmgr_bat_get_property(struct power_supply *psy,
 	if (!battmgr->service_up) {
 		static bool swept;
 
-		dev_info_once(battmgr->dev, "thor-batt: service_up=false, trying anyway\n");
+		/* PDR 在 Gunyah 下可能不 UP，仍然直接请求 */
 
 	}
 
@@ -549,9 +560,8 @@ static int qcom_battmgr_bat_get_property(struct power_supply *psy,
 		val->intval = battmgr->info.design_capacity;
 		break;
 	case POWER_SUPPLY_PROP_CHARGE_FULL:
-		if (unit != QCOM_BATTMGR_UNIT_mAh)
-			return -ENODATA;
-		val->intval = battmgr->info.last_full_capacity;
+		/* thor: 本机固件给的是 mAh（如 4800），sysfs 要 µAh；unit 探测不可靠，直接换算 */
+		val->intval = battmgr->info.last_full_capacity * 1000;
 		break;
 	case POWER_SUPPLY_PROP_CHARGE_EMPTY:
 		if (unit != QCOM_BATTMGR_UNIT_mAh)
@@ -697,7 +707,7 @@ static int qcom_battmgr_ac_get_property(struct power_supply *psy,
 	if (!battmgr->service_up) {
 		static bool swept;
 
-		dev_info_once(battmgr->dev, "thor-batt: service_up=false, trying anyway\n");
+		/* PDR 在 Gunyah 下可能不 UP，仍然直接请求 */
 
 	}
 
@@ -767,7 +777,7 @@ static int qcom_battmgr_usb_get_property(struct power_supply *psy,
 	if (!battmgr->service_up) {
 		static bool swept;
 
-		dev_info_once(battmgr->dev, "thor-batt: service_up=false, trying anyway\n");
+		/* PDR 在 Gunyah 下可能不 UP，仍然直接请求 */
 
 	}
 
@@ -894,7 +904,7 @@ static int qcom_battmgr_wls_get_property(struct power_supply *psy,
 	if (!battmgr->service_up) {
 		static bool swept;
 
-		dev_info_once(battmgr->dev, "thor-batt: service_up=false, trying anyway\n");
+		/* PDR 在 Gunyah 下可能不 UP，仍然直接请求 */
 
 	}
 
@@ -1129,6 +1139,17 @@ static void qcom_battmgr_sm8350_callback(struct qcom_battmgr *battmgr,
 	switch (opcode) {
 	case BATTMGR_BAT_PROPERTY_GET:
 		property = le32_to_cpu(resp->intval.property);
+
+		/* thor: 把本机固件的索引归一化回上游语义，后续 switch 不用改 */
+		switch (property) {
+		case BATT_FW_TEMP:		property = BATT_TEMP; break;
+		case BATT_FW_TECHNOLOGY:	property = BATT_TECHNOLOGY; break;
+		case BATT_FW_CHG_FULL:		property = BATT_CHG_FULL; break;
+		case BATT_FW_CYCLE_COUNT:	property = BATT_CYCLE_COUNT; break;
+		case BATT_FW_CHG_COUNTER:	property = BATT_CHG_COUNTER; break;
+		default:
+			break;
+		}
 		if (property == BATT_MODEL_NAME) {
 			if (payload_len != sizeof(resp->strval)) {
 				dev_warn(battmgr->dev,
