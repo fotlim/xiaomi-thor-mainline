@@ -915,3 +915,35 @@
 &pcie1_phy {
 	status = "disabled";
 };
+/* ---------------------------------------------------------------------
+ * 音频（第一步）：LPASS 宏 + SoundWire 总线
+ *   扬声器使能脚有一部分在 tlmm（不可用），所以删掉 swr 的 pinctrl 引用。
+ *   机器驱动（sound card）和 WSA883x codec 节点下一步再加。
+ * --------------------------------------------------------------------- */
+&wsamacro {
+	status = "okay";
+};
+
+&wsa2macro {
+	status = "okay";
+};
+
+&rxmacro {
+	status = "okay";
+};
+
+&txmacro {
+	status = "okay";
+};
+
+&swr4 {
+	status = "okay";
+	/delete-property/ pinctrl-0;
+	/delete-property/ pinctrl-names;
+};
+
+&swr1 {
+	status = "okay";
+	/delete-property/ pinctrl-0;
+	/delete-property/ pinctrl-names;
+};
