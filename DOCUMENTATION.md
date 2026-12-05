@@ -119,12 +119,40 @@ rtc 05:32:17  /dev/dri: card1 renderD128  adsp up=1 gmu loaded=1 deferred=0
 * 两个硬障碍：① 主线 `qcom_geni_serial` **不支持 serdev**，而 `hci_qca` 是 serdev 专用驱动；
   ② BT 的复位/使能/时钟脚（GPIO 80/81/82/204）都在 TLMM（Gunyah 保护）。
 
-### 5.5 Gunyah 能否"破解授权"？
-调查结论：**上游（含 master）根本没有 Gunyah 驱动**（`drivers/virt/gunyah` 全版本 404），
-它只在 Qualcomm 下游 msm 内核里。三条路都不可行：
-* 移植下游 RM 客户端：工程量大，且 RM 通常只借"内存/msgq"，不会把设备 MMIO 借给 secondary guest；
-* 让 Linux 成 primary VM / 关 Gunyah：需替换签名 hyp/ABL，无高通签名；
-* 打 Gunyah 漏洞：真正的 security research，高风险且不建议。
+### 5.5 Gunyah 现状（已核实，修正此前说法）
+
+**核实结果（2026-12-05 复核）**：
+* **Linus 主线（torvalds/linux）master 与 v6.14：确实没有** `drivers/virt/gunyah/`（HTTP 404）。
+* **Android Common Kernel（`kernel/common`）里已有完整实现**：commit `4db95aa` 的
+  `drivers/virt/gunyah/` 含 `rsc_mgr.c`、`rsc_mgr_rpc.c`、`gunyah_qcom.c`、`vm_mgr.c`、
+  `gunyah_vcpu.c` 等（实测可拉取内容）。ACK 基于 mainline，backport 难度远低于厂商 msm-5.10 下游。
+* 本机 6.14 的 `drivers/firmware/qcom/qcom_scm.c` **不含** gunyah watchdog（需 backport，不是现成开关）。
+
+**关于"读 hyp 注入的 DT overlay 拿资源白名单"**：实测本机 `fastboot boot` 的 mainline 内核，
+`/sys/firmware/devicetree/base` 根节点**只有我们自己 DTB 的节点**（`psci`、`reserved-memory`、
+`soc@0`…），**没有 `hypervisor` 节点** ⇒ **该启动方式下 Gunyah 不注入 overlay**，此方法不适用。
+但同 VM 的 Android live-DT（已 dump 到 `out/experiments/` 前的 `/tmp/livedt`）可作为资源参考。
+
+**结论（修正版）**：不应说"上游完全没有"，而应说"**Linus 主线未合入、ACK 已有可 backport 的实现**"。
+但即便移植 ACK 的 RM 客户端，RM 对 guest 通常只借内存/msgq，**设备 MMIO（TLMM/PCIe）是否可借仍未知**，
+需要用最小实验验证，而不是预设结论。
+
+### 5.6 实测资源可用性表（经验白名单）
+
+| 资源 | 我们的 mainline 上 | 现象 |
+|---|---|---|
+| UFS（ufshc/phy） | ✅ 可用 | 正常 |
+| USB（dwc3/qmp phy/eUSB2 repeater） | ✅ 可用 | 正常 |
+| 显示控制器 DPU / DSI / GPU / GPUCC / Adreno SMMU | ✅ 可用 | DPU rev 0x80050000、GPU 绑定、DSI 测试图案正常 |
+| PMIC（SPMI arb / RPMH / regulators / ADC / RTC） | ✅ 可用 | 正常 |
+| tsens / 互连 NoC / cpufreq EPSS / IPCC | ✅ 可用 | 正常 |
+| ADSP 根固件（PAS 加载） | ✅ 可用 | `adsp is now up` |
+| **TLMM（pinctrl@f100000）** | ❌ | probe 即 **SError 复位** |
+| **PCIe1 控制器 + PHY** | ❌ | 同时使能即 **SError 复位**（PHY 单开/控制器单开都 OK） |
+| ADSP 的 APM/FastRPC/servreg 等高层服务 | ❌ | GPR/APM 命令 timeout（ADSP 侧服务未运行，需厂商用户态 PD 启动器） |
+
+> 结论：可用的都是"静态分配给本 VM 的硬件块"；不可用的要么是**未分配给本 VM 的寄存器块（TLMM/PCIe）**，
+> 要么是**依赖 ADSP 内部 PD 的软件服务**。这两类是不同问题，不要混为一谈。
 
 ---
 
