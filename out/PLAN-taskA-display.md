@@ -213,3 +213,46 @@ DPU 的 DSC 输出目前只进 ping-pong；mainline 没有"压缩帧落 DRAM 供
    命令 DMA 指向该缓冲（替换 `msm_framebuffer_paddr0(fb)`），长度按压缩后精确算。
 3. 最终仍需**人眼看屏**确认 `fbbars` 8 条竖条。
 
+## 10. Round4 决定性验证（2026-12-05 傍晚）：nofb 确实不喂帧 + CDM 才是 vendor 正解
+
+### 10.1 加 `DSI_IRQ_CMD_MDP_DONE` 计数器，真机实测
+`DSI` 有两套送帧引擎：**命令 DMA（CMD_DMA，走 DRAM，`DSI_IRQ_CMD_DMA_DONE`）** 与
+**命令 MDP 流（CMD_MDP_STREAM，走 DPU intf，`DSI_IRQ_CMD_MDP_DONE`=0x100）**。Round3 只用
+`cmd_dma_done` 判断是不够的。在 `dsi_host_irq()` 里加了 `thor-mdp: cmd_mdp_done=N` 计数
+（`patches/dsi_host.c`）后，真机（nofb + hack off + bpc10）结果：
+```
+thor-push: cmd_dma_done=1..4        ← 仅 4 次（都是 init 的 PPS/compression 命令）
+（thor-mdp: cmd_mdp_done 完全没有出现）  ← CMD_MDP_DONE 一次都没触发
+```
+⇒ **nofb（清 FROM_FRAME_BUFFER、走主线 DPU→intf→CMD_MDP_STREAM）根本不给 DSI 送帧。**
+主线 DPU 在这颗硬件上不会"持续向 cmd-mode DSI 推帧"。Round3 的"nofb 可能喂帧"疑虑排除。
+
+### 10.2 结论：唯一可行架构 = DPU DSC → DRAM → DSI 命令 DMA
+既然：
+- 默认(hack on)：DSI 命令 DMA 每帧从**原始 fb** 取数（无 DSC 码流）→ 花屏；
+- nofb：DPU 不送帧；
+⇒ 要做到正确显示，必须把 **DSC 压缩后的帧放进一块 DRAM 缓冲**，再让 DSI 的**命令 DMA**
+（也就是 hack 的那套 `set_frame_dma(base,len)+trigger_cmd_frame()` 触发机制，可复用！）
+指向那块缓冲。**触发/送帧的机制是现成的，缺的是"谁来把压缩帧写进 DRAM"。**
+
+### 10.3 谁来写？—— vendor 用的是 CDM（Command DMA Manager）
+vendor `dsi_ctrl_hw_kickoff_non_embedded_mode` 每帧写 DMA base/len → **DSI 从 DRAM 取**；
+而把帧写进这块 DRAM 的，是 DPU 的 **CDM（Command DMA Manager，sde_hw_cdm）**：
+它从 pingpong（已含 DPU DSC 压缩输出）取数据、按 DSC 打包写进内存，DSI 命令 DMA 再读。
+主线现状：
+- `dpu_hw_cdm.c/.h` **有**（当前用于 WB/HDMI 的 YUV 下采样）；
+- 但 `dpu_encoder.c` 里 `needs_cdm` **只对 WB/DP 置位**（注释写"other interfaces cannot handle it"，
+  **排除了 DSI**）；`catalog/dpu_8_1_sm8450.h` **没有 `.cdm` 块**。
+⇒ **正确工程 = 给 sm8450 catalog 补 `.cdm`，并让 cmd-mode 编码器用 CDM 把 DSC 输出写到 DRAM，
+DSI 命令 DMA 指向该缓冲。** 这是 vendor-faithful 的路线，也是本任务真正的攻坚点。
+
+### 10.4 另一条待排除的可能（需人眼）
+若 **SM8475 的 DSI 控制器自带 DSC**（能在 DSI 内部把原始帧压成 DSC 码流），那么"默认(hack on)"
+配置（DSI 读原始 fb + compression EN）本应就能正确——只是此前没人确认过屏上到底是什么。
+**这一点必须人眼看默认配置的屏才能定论。** 若 DSI 内部能压，则几乎大功告成；否则必须走 §10.3 的 CDM。
+
+### 10.5 本轮诊断工具
+- `patches/dsi_host.c`：irq handler 新增 `thor-mdp: cmd_mdp_done=N`（判 CMD_MDP 流是否送帧）。
+- `patches/dpu_encoder_phys_cmd.c`：hack 由 `module_param(thor_framedma)` 门控（默认关）；
+  cmdline 传 `thor_framedma=1` 可开（做"原始帧强推"对照）。
+
