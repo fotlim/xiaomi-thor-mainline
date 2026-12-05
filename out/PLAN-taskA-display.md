@@ -12,25 +12,25 @@
 3. **面板是纯 cmd-mode**：vendor 8 个 timing 全为 cmd；video-mode 会 MDP FIFO underflow，不通。
 4. 之前"蓝屏/紫屏固定不变"时期，`paint` 之后屏幕无变化——曾误判。
 
-## 2. ★关键认知修正（本次通读代码得出，推翻此前"死结"结论）
+## 2. ★数据通路的准确认知（通读 dsi_host.c / dpu_encoder_phys_cmd.c 后修正）
 
-此前 `STATUS-2026-12-04` 的结论是：**"DSI 在 cmd-mode 下从 DRAM 取数，取到的是原始像素，
-所以面板解不对，需要 DPU 把 DSC 压缩帧写进 DRAM"**。**这个结论其实是"本地 hack 造成的假象"**：
+> 说明：先前我一度说"DSI 从 DRAM 取数是本地 hack 的假象"——**该说法不准确，现更正如下。**
 
-* **`dpu_encoder_phys_cmd_trigger_start()` 里被塞了一段 `thor 本地补丁`**（构建树
-  `dpu_encoder_phys_cmd.c` 中段），它每帧调用
-  `msm_dsi_host_set_frame_dma(host, msm_framebuffer_paddr0(fb), fb->width*fb->height)`
-  并 `msm_dsi_host_trigger_cmd_frame()`。
-* **`msm_dsi_host_set_frame_dma` / `msm_dsi_host_trigger_cmd_frame` 是本地新增函数**
-  （`dsi_host.c:2399/2414`），**不在上游 mainline 6.14 里**。它们做的事情就是
-  "把 DSI 的帧 DMA 基址设成用户 framebuffer 的物理地址"。
-* 而 `msm_framebuffer_paddr0(fb)` 指向的是**原始合成帧缓冲（RGB 像素）**，里面**没有 DSC 码流**。
-  于是 DSI 读到原始像素 → 面板按 DSC 解 → 必然花屏/蓝屏。**这正是 v22/v24 实验看到的现象。**
+* 主线 cmd-mode 的 DSI **本来就用"命令 DMA（command DMA）"把一帧从内存取出、按 MIPI DCS
+  长包发给面板**：`dsi_update_dsc_timing()` 配 `COMMAND_COMPRESSION_MODE_CTRL`；
+  `dsi_timing_setup()` 配 `CMD_MDP_STREAM0_CTRL/TOTAL`（WC = slice_chunk_size+1，H/V total）；
+  `REG_DSI_CMD_DMA_CTRL` 的 `FROM_FRAME_BUFFER` 位表示"数据源是内存里的帧缓冲"。
+* 本地补丁 `msm_dsi_host_set_frame_dma()` / `msm_dsi_host_trigger_cmd_frame()`
+  （`dsi_host.c:2399/2414`，非上游 API）做的事＝**每帧把命令 DMA 的 base/len 写死成"用户
+  framebuffer 的物理地址"（`msm_framebuffer_paddr0`）再 SW 触发**。**方向本身没错**（就是
+  "从内存取一帧"），**错在它指向的 buffer 是原始合成帧（RGB 像素），不是 DSC 压缩码流**
+  ⇒ 面板按 DSC 解必然花屏/蓝屏（v22/v24 现象）。
 
-⇒ **主线"正常"的 cmd-mode + DSC 路径并不是"DSI 从 DRAM 取原始帧"，而是
-DPU 的 DSC 编码器（`dpu_hw_dsc`）压缩后经 ping‑pong → DSI 接口发出去。**
-`Pixel 3 的 sw43408 面板`（同样 cmd-mode + DSC，`panel-lg-sw43408.c` 上游已有）就是这样跑的，
-证明主线**存在** cmd-mode+DSC 的可用路径。我们之前被本地 hack 带偏了。
+⇒ **真正的缺口 = "谁把 DSC 压缩后的帧写进一块 DRAM 缓冲，再把 DSI 命令 DMA 指过去"。**
+mainline 里 DPU 的 DSC 输出进的是 ping‑pong 硬件通路，**没有落到 DSI 命令 DMA 读的那块内存**。
+这正是要补的一环（CWB / writeback 或等效的"DPU 写 DRAM"路径）——与用户说的 **CWB** 方向一致。
+也就是说 `STATUS-2026-12-04` 的原始结论（"DPU 要把压缩帧写进 DRAM、DSI 从该缓冲取"）**本质是对的**，
+只是当时把"指针指向原始 fb"当成了"DRAM 路径不可行"。
 
 ## 3. 主线相关积木盘点（6.14 现状）
 
@@ -85,3 +85,40 @@ DPU 的 DSC 编码器（`dpu_hw_dsc`）压缩后经 ping‑pong → DSI 接口�
 
 ## 6. 交付验收
 屏上能稳定显示 `fbbars` 的 8 条黑白竖条（60fps、无花屏、无 underflow），即视为 cmd-mode+DSC 打通。
+
+## 7. 实现清单（精确到文件 / 函数 / 寄存器；供逐项执行）
+
+> 构建树 `/var/tmp/kbuild` 现状：dsi+dpu 里共有 **88 处 `thor` 实验标记**，处于重度实验态。
+> 动手前建议先把这些实验旋钮理清（很多是用 DT 开关的临时调试），再按下面推进。
+
+### 7.1 现状（已核实）
+- `dsi_host.c`：命令 DMA 路径齐全；`dsi_update_dsc_timing()`、`dsi_timing_setup()`（含
+  `CMD_MDP_STREAM0_CTRL/TOTAL`）都在；`FROM_FRAME_BUFFER` 默认置位；`REG_DSI_TRIG_CTRL`
+  为 `MDP_TRIGGER(NONE) + DMA_TRIGGER(SW)`。本地 hack 函数 `msm_dsi_host_set_frame_dma()/
+  trigger_cmd_frame()` 及 `dpu_encoder_phys_cmd_trigger_start()` 里的每帧调用是要点。
+- `dpu_encoder_phys_cmd.c`：`trigger_start` 里那段 `set_frame_dma(fb_paddr, w*h)` 指向原始 fb。
+- 面板：`dpu_hw_dsc.c/.h`（DPU DSC）、`dpu_hw_cwb.c/.h`（CWB mux，含 `struct dpu_hw_cwb`/
+  `config_cwb`）**都在 6.14 树里**；但 `catalog/dpu_8_1_sm8450.h` **只定义了 `pingpong_cwb_0/1`，
+  没有 `.cwb` 数组 / `.cwb_count`** ⇒ CWB 未接线。
+
+### 7.2 待做（按顺序）
+1. **给 `catalog/dpu_8_1_sm8450.h` 接线 CWB**：参照 `catalog/dpu_8_4_sa8775p.h` 的
+   `sm8450_cwb[]` + `.cwb = ...` + `.cwb_count = ARRAY_SIZE(...)`；CWB mux 与 `pingpong_cwb_0/1`
+   对应（`input = CWB_MODE_INPUT_...`）。核对 DPU 8.1 的 CWB 寄存器偏移（`CWB_...`）。
+2. **分配一块 DRAM 输出缓冲（DSC 压缩后大小）**，让 CWB 每帧把（含 DSC 的）帧写进去。
+   *关键待确认*：CWB 的 tap 点是否在 DSC 之后（要出"压缩码流"而不是原始像素）；若 CWB 只能
+   出原始像素，则改走 "DPU DSC → WB(CDM) → DRAM"，或确认 sm8475 DSI 是否支持**DSI 内部 DSC**。
+3. **把 DSI 命令 DMA 指向该缓冲**：改 `dpu_encoder_phys_cmd_trigger_start()` 里的
+   `set_frame_dma(缓冲 paddr, 压缩长度)`（替换 `msm_framebuffer_paddr0(fb)`）；长度按
+   `slice_chunk_size*slice_per_intf*height` 精确算，勿用 `w*h` 粗略值（会超 24 位截断）。
+4. **清理实验旋钮**：把 88 处 `thor` 调试用 DT 开关收敛为默认正确行为（尤其
+   `thor,cmdtrig-wc/0x100/0x104`、`thor,no-from-fb`、`thor,framedma-shift` 等），避免互相干扰。
+5. **寄存器级验证**：`thor-cmdcfg`/`thor-dsc-timing`/`thor-push` 打印确认
+   `S0_CTRL/S0_TOTAL` 非 0、DSC `CCOMP/CCOMP2` 正确、`cmd_dma_done` 心跳在涨、无 DSI ERROR。
+6. **真机闭环**：`fbbars` 看 8 条黑白竖条（需用户看屏）。
+
+### 7.3 风险
+- 改 CWB/DSC 时序写错→花屏/黑，但不会砖机（`fastboot boot` 内存引导，重启回 Android）。
+- CWB 系列在 6.15 才合入完整版；本机 6.14 有 `dpu_hw_cwb.c` 但若需 v6 系列的 `dpu_rm` 重构，
+  要评估 backport 工作量（参考 Jessica Zhang v6 14 patch / Jun Nie quad-pipe v1）。
+
