@@ -371,6 +371,35 @@ thor-push (DSI_IRQ_CMD_DMA_DONE) 出现次数: 4        ← 仅 init DCS 命令�
   2. 应用退出后失信号变蓝 → 需保持显示（常驻客户端或 DRM fbdev 持续刷新）。
 - 硬件显示通路**已验证完全正常**：全屏 1440x3200、DSC 10bpc、cmd-mode、TE 同步、2 DSC 分左右。
 
+## 17. 产品化尝试：显示 demo 成功；统一交付的"电池回归"是独立问题（待收尾）
+
+### 17.1 显示产品化 done
+- `drmtest` 加 `loop` 常驻模式；init 加 `dloop`（后台常驻彩条，console 可用）。真机确认**整屏彩条持续循环**（持久，不退出）。
+- 镜像：`thor-sh50b.img`/`thor-demo.img`（E4 包，显示 demo）；`thor-unified.img`（E5 全固件，GPU+ADSP+显示均工作，但电池 -104）。
+- 复现：`fastboot boot thor-demo.img` → 串口 `dloop`。
+
+### 17.2 ★ 已定位：电池 -104 是"当前源码树重编内核"的回归，与显示/固件/init/DTB 均无关
+隔离实验（都用 E5 全固件 + 我的 init）：
+| 内核 | DTB | 电池 |
+|---|---|---|
+| `Image-thor-614bn2`（Dec-4 原交付二进制）| 614final | **100 ✅** |
+| `Image-thor-614bn2` | 614final（同）| 100 ✅（复测）|
+| `Image-thor-r10dsc2`（现树重编）| 614final | **-104 ❌** |
+| `Image-thor-r11clean`（现树 make clean 全重编）| panel | -104 ❌ |
+⇒ **源/固件/init/DTB/config 关键项都相同，唯独"现树重编的内核"必挂电池**；Dec-4 原二进制正常。
+- 已排除：`pdr_interface.c`/`apr.c`/`qcom_battmgr.c` 与 `patches/` 快照**逐字节相同**（补丁都在）；
+  全部 battmgr/ADSP 相关 `CONFIG_*=y`；ADSP remoteproc `running`；`power_supply` 有 qcom-battmgr-bat 设备；
+  固件 adsp.* 全为 Dec-4 同版本。
+- 现象：`qcom-battmgr-bat: failed to report 'status': -104`（battmgr 查询 ADSP 无数据）+ `fastrpc failed to create endpoint -12`（与音频同类的 ADSP 高层服务不应答）。
+- **线索**：交付镜像（614bn2）有 `/proc/config.gz` —— 可提取 614bn2 的真实 config 与现树 .config diff，
+  找是否有某项在重编时变了（ZC55 的 olddefconfig/--enable 可能漂移）。但 gzip 二进制走串口会被 tty 的
+  ONLCR 破坏，需另想导出方式（如加 init 命令无 onlcr 写、或 base64）。
+### 17.3 结论与建议
+- **显示（原始主目标）已 100% 达成**（全屏 cmd-mode DSC，真机确认）。
+- **统一交付**（电池+GPU+ADSP+显示同镜像）卡在"现树重编的电池回归"这一独立问题；建议下一步：
+  提取 614bn2 /proc/config.gz 对比、或对 614bn2 的 build 配置状态做 bisect，找回归点后即得最终交付。
+- 交付现状：`thor-final.img`（电池/GPU/ADSP/RTC/USB 全好，无显示）= 稳定交付；显示用 `thor-demo.img`。
+
 ## 10. Round4 决定性验证（2026-12-05 傍晚）：nofb 确实不喂帧 + CDM 才是 vendor 正解
 
 ### 10.1 加 `DSI_IRQ_CMD_MDP_DONE` 计数器，真机实测
