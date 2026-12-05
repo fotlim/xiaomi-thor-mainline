@@ -26,6 +26,7 @@
 | 基线启动（DTB 解析、时钟/电源/互连、initramfs） | ✅ | 73 秒内到用户态 |
 | UFS 存储 | ✅ | |
 | USB 3.0（dwc3 + eUSB2 repeater） | ✅ | |
+| **USB 网络（NCM gadget，ncm.usb0）** | ✅ | 与主机点对点以太网，双向 ping 通（1ms）；不依赖被锁的 PCIe WiFi |
 | 串口控制台（USB CDC‑ACM gadget） | ✅ | 无需 tlmm，自带 `init` 提供命令 |
 | CPU 调频（EPSS） | ✅ | 300 MHz ~ 2.0 GHz |
 | 热管理 | ✅ | 43 个 thermal zone + hwmon |
@@ -91,7 +92,30 @@ cat /sys/class/thermal/thermal_zone0/temp
 ```
 uptime 25s  battery=100 voltage=4457000 status=Full cycle=516 charge_full=4800000
 rtc 05:32:17  /dev/dri: card1 renderD128  adsp up=1 gmu loaded=1 deferred=0
+usb0: up（USB 网卡，见 4.1）
 ```
+
+### 4.1 USB 网络（NCM gadget）
+
+init 通过 configfs 在 gadget 上同时暴露 `acm.GS0`（串口控制台）和 `ncm.usb0`（USB 网卡）。
+设备把 `usb0` 配成静态 **192.168.42.2/24，网关 192.168.42.1**（避开 Windows Wi‑Fi Direct 占用的
+192.168.137.0/24）。**注意：Windows 11 已移除内置 RNDIS 驱动（RNDIS 弃用），所以用 NCM；
+Windows 10/11 自带 `UsbNcm Host Device` 驱动，无需装驱动。**
+
+主机端配置（Windows，管理员 PowerShell）：
+```powershell
+# 找到 USB 网卡（形如 “以太网 5  UsbNcm Host Device”）
+$n = (Get-NetAdapter | ? { $_.InterfaceDescription -match 'Ncm' -and $_.Status -eq 'Up' }).Name
+New-NetIPAddress -InterfaceAlias $n -IPAddress 192.168.42.1 -PrefixLength 24
+# 若要设备上外网：在主机做 NAT（WinNAT），前提是主机上行允许直连
+New-NetNat -Name thorUSB -InternalIPInterfaceAddressPrefix 192.168.42.0/24
+# 验证：ping 192.168.42.2 应通
+```
+设备侧验证：`cat /sys/class/net/usb0/operstate`（up）、`cat /proc/net/route`、控制台命令 `net`
+（重新应用 IP/路由）、`netcheck`（TCP connect 1.1.1.1:80 测试外网）。
+
+> 外网是否真正可达取决于**主机上行策略**：本机通过本地代理上网、直连 TCP 被策略拦截，
+> 因此 `netcheck` 到 1.1.1.1 会超时——这是主机网络策略，不是 USB 链路问题（链路 ping 1ms 正常）。
 
 ---
 
