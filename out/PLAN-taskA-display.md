@@ -345,6 +345,32 @@ thor-push (DSI_IRQ_CMD_DMA_DONE) 出现次数: 4        ← 仅 init DCS 命令�
 ### 结论
 **显示前端已通（TE 触发是关键）**，剩余纯粹是 **DSC 多 slice/多 DSC 解码几何** 这一个点。离全屏正确只差最后一两步参数。
 
+## 16. ★★★ 成功！全屏 DSC cmd-mode 显示打通（2026-12-05，真机确认）★★★
+
+用户目视确认：**整屏从顶到底纯色依次轮换（红→绿→蓝→白→黑）、无噪点、正常动画。**
+
+### 16.1 成功配方（缺一不可）
+| 项 | 值 | 改动位置 |
+|---|---|---|
+| **MDP 流触发源 = TE** | `thor,mdp-trigger=2`（TE 以 DSI TE 包回来，能收到）| dsi_host.c（DT 旋钮）|
+| **DSC 拓扑 = 2:2:1** | `num_dsc=2, num_lm=2, num_intf=1` | dpu_encoder.c get_topology |
+| **slice-per-pkt = 2** | 两 slice 合一包 | dsi_host.c（thor,slice-per-pkt）|
+| **slice_height = 50** | **50（不是 25！）** | 面板驱动/DT（thor,slice-height=50）|
+| **bpc = 10 / bpp = 8** | | 面板驱动（thor,bpc=10）|
+| **嵌入式通路** | `thor,no-from-fb`（FROM_FRAME_BUFFER=0）| dsi_host.c |
+| dsc_common_mode | 0x13（SPLIT_PANEL\|MULTIPLEX\|BIT4，2:2:1 默认）| 自动（thor,dsc-mode 可覆盖）|
+| 用户态提交 | drmtest（dumb buffer + SETCRTC + page flip）| scripts/drmtest.c |
+
+- **镜像**：`Image-thor-r10dsc2` + DTB `thor-panel-mt2-dm0x13-sh50.dtb` + `init_p186`(dt命令) + `drmtest` → `thor-sh50b.img`。
+- 关键教训：**slice_height 必须 50**（之前用 25 只出半屏/2 屏；改 50 后整屏正确）。vendor DT 的 `qcom,mdss-dsc-slice-height=0x32(50)` 才是对的（子代理分析的"PPS=25"在这颗面板上不成立/或生成PPS路径不同）。
+
+### 16.2 现状与下一步（显示已通，需产品化）
+- 当前"能显示"依赖 drmtest 这个用户态 DRM 客户端提交帧。真正作为系统显示还需：
+  1. **让内核自己出图**：把上面配置固化进交付内核 + 交付 DTB（打开 mdss/dsi0/phy/panel 节点 + 上述参数），
+     并处理"常驻出图"（fbcon 能否在 msm cmd-mode 上刷新 / 或做一个自启的显示 demo）。
+  2. 应用退出后失信号变蓝 → 需保持显示（常驻客户端或 DRM fbdev 持续刷新）。
+- 硬件显示通路**已验证完全正常**：全屏 1440x3200、DSC 10bpc、cmd-mode、TE 同步、2 DSC 分左右。
+
 ## 10. Round4 决定性验证（2026-12-05 傍晚）：nofb 确实不喂帧 + CDM 才是 vendor 正解
 
 ### 10.1 加 `DSI_IRQ_CMD_MDP_DONE` 计数器，真机实测
