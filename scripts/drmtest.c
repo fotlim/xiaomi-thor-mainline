@@ -71,7 +71,7 @@ static uint32_t make_fb(int w, int h, uint32_t color)
 	return fc.fb_id;
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
 	struct drm_mode_card_res res;
 	uint32_t crtcs[32], conns[32], encs[32], fbs[32];
@@ -79,9 +79,10 @@ int main(void)
 	uint32_t cfb[5], colors[5];
 	struct drm_mode_modeinfo mode;
 	int conn_id = -1, enc_id = -1, i;
+	int loop = (argc > 1 && strcmp(argv[1], "loop") == 0);
 
 	setvbuf(stdout, NULL, _IONBF, 0);
-	alarm(150); /* 安全硬超时：即使卡住也在 120s 后被 SIGALRM 杀掉，避免卡死 init */
+	alarm(loop ? 86400 : 150); /* loop 常驻模式不靠 alarm；有限模式 150s 硬超时保护 init */
 
 	fd = open("/dev/dri/card1", O_RDWR);
 	if (fd < 0) {
@@ -209,7 +210,7 @@ int main(void)
 		struct pollfd pfd;
 		int n;
 		pfd.fd = fd; pfd.events = POLLIN; pfd.revents = 0;
-		for (n = 0; n < 150; n++) {
+		for (n = 0; loop || n < 150; n++) {
 			int ci = n % 5;
 			struct drm_mode_crtc_page_flip pf;
 			memset(&pf, 0, sizeof(pf));

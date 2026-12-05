@@ -1331,6 +1331,25 @@ void _start(void)
 					sc4(SYS_wait4, -1, (s64)&st, 0, 0);
 					put("[drmtest done]\r\n");
 				}
+			} else if (seq(line, "dloop")) {
+				/* 后台常驻显示 demo：fork 后不等，drmtest 以 loop 模式无限循环 */
+				s64 pid = sc5(SYS_clone, 17, 0, 0, 0, 0);
+				if (pid == 0) {
+					char *av[3];
+					char *ep[1];
+					sc3(SYS_dup3, gfd, 1, 0);
+					sc3(SYS_dup3, gfd, 2, 0);
+					av[0] = (char *)"/drmtest";
+					av[1] = (char *)"loop";
+					av[2] = 0;
+					ep[0] = 0;
+					sc3(SYS_execve, (s64)"/drmtest", (s64)av, (s64)ep);
+					sc1(SYS_exit, 127);
+					for (;;)
+						slp_ms(1000);
+				} else {
+					put("[drmtest started in background (loop)]\r\n");
+				}
 			} else if (seq(line, "cat")) {
 				cat_path(arg, 0);
 			} else if (seq(line, "catf")) {
