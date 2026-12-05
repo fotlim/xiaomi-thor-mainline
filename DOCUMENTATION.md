@@ -126,17 +126,25 @@ New-NetNat -Name thorUSB -InternalIPInterfaceAddressPrefix 192.168.42.0/24
 
 ## 5. 未打通功能 —— 根因说明（重点）
 
-### 5.1 显示面板
-* 面板 `xiaomi,l1-38-0c-0a`：**cmd‑mode**，1440×3200，10bit，DSC（slice 720×25 ×2）。
-* 已证明 **DSI→面板 链路正常**（用 DSI 内部测试图案，能看到正确的 2‑slice 几何分界）。
-* 卡点：主线 cmd‑mode 用"命令 DMA 从内存帧缓冲取一帧发给面板"（`FROM_FRAME_BUFFER` +
-  `CMD_MDP_STREAM0`），但**没有任何环节把 DSC 压缩后的码流写进这块 DRAM 缓冲**（DPU 的 DSC 输出
-  进的是 ping‑pong 硬件通路）。本地补丁把命令 DMA 指向了原始 app framebuffer（RGB），所以读到的是
-  未压缩像素 → 面板按 DSC 解必然花屏（v22/v24 现象）。
-* 主线**确有** cmd‑mode+DSC 的代码路径（`dsi_update_dsc_timing`/`CMD_MDP_STREAM0`，且 Pixel 3 的
-  sw43408 就是 cmd‑mode DSC 面板），所以不是"无参考"。真正的缺口是"谁把压缩帧落到 DSI 读的内存"。
-* 出路：让 DPU 把（含 DSC 的）帧写进一块 DRAM 缓冲再让 DSI 命令 DMA 指向它 —— 即 DPU writeback/CWB
-  或等效路径。详见 `out/PLAN-taskA-display.md`。video‑mode 已排除（面板纯 cmd‑mode，MDP FIFO underflow）。
+### 5.1 显示面板（2026-12-05 多轮真机分析，已收敛）
+* 面板 `xiaomi,l1-38-0c-0a`：**cmd‑mode**，1440×3200，10bit，DSC（slice 720×50，slice-per-pkt=2，
+  两 slice 一个包；bpc=10/bpp=8）。
+* **已打通（真机验证）**：DSI/DPU/面板/DSC 整条流水线能初始化 —— `bound ae94000.dsi`、
+  `[drm] fb0: msmdrmfb`、`thor-dsc-final ret=0 bpc=10`、DSI `ctrl_enable CTRL=0x1f1`。
+  （曾因面板 DTB 缺 OF‑graph 端口连线导致 `dsi_bind -19`，已用 `scripts/ZR3_panel_dtb.sh` 修复。）
+* **卡点（唯一）**：cmd‑mode 下 DSI 用"命令 DMA 从内存缓冲取一帧发给面板"。DSI **本身不做 DSC 压缩**，
+  所以那块缓冲里必须是 **DSC 压缩码流**。但主线 DPU 的 DSC 输出只进 ping‑pong 硬件通路，
+  **没有任何环节把压缩帧写进 DSI 读的 DRAM 缓冲**：
+  - 默认配置（本地 hack 把命令 DMA 指向 app framebuffer）→ 读的是**原始像素**→ 按 DSC 解必花屏；
+  - 清 `FROM_FRAME_BUFFER` 走"主线 DPU→intf→CMD_MDP_STREAM"→ 真机实测 `cmd_mdp_done` **恒为 0**，
+    DPU 根本不逐帧喂 DSI。
+* **另一真实 bug（已修，上游对齐）**：vendor 面板 `qcom,mdss-dsc-slice-per-pkt = 2`（两 slice 一包），
+  主线按 `pkt_per_line = slice_per_intf = 2`（每 slice 一包）发 → 包化不匹配。已加 `thor,slice-per-pkt`
+  支持（对应已入 drm-misc-next 的 Koskovich 补丁）。
+* **结论**：这是 mainline 的真实功能缺口 —— 缺"DPU 把 DSC 压缩帧写进 DRAM 供 cmd‑DSI 命令 DMA 读"这一环
+  （vendor 侧由专有 DPU→内存路径完成，/CDM 在当前主线只是 YUV 下采样、并非此用途）。真正打通需补这段
+  DPU 写回工程，且最终必须**人眼看屏**确认。详见 `out/PLAN-taskA-display.md` §8~§10。
+  video‑mode 已排除（面板纯 cmd‑mode，MDP FIFO underflow）。
 
 ### 5.2 音频
 * 已把驱动（q6apm/q6prm、LPASS 宏、SoundWire、WSA883x）全部编入，`apr.c` 还打了"PD 未 UP 也注册"的旁路补丁。

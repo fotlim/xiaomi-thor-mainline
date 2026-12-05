@@ -23,6 +23,7 @@ extra = """
 &mdss { status="okay"; };
 &mdss_dsi0 {
     status = "okay";
+    thor,slice-per-pkt = <2>;
     KNOBS_HERE
     panel@0 {
         compatible = "xiaomi,l1-38-0c-0a";

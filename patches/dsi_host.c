@@ -42,6 +42,8 @@ int thor_dsc_mode = -1;
 static int thor_test_pattern;
 /* thor 调试：清掉 cmd-DMA 的 FROM_FRAME_BUFFER 位（改走 DPU ping-pong 硬件通路）*/
 static bool thor_no_from_fb;
+/* thor: DSC slice-per-packet（vendor qcom,mdss-dsc-slice-per-pkt，默认 1；本面板=2）*/
+static int thor_slice_per_pkt = 1;
 EXPORT_SYMBOL(thor_dsc_mode);
 
 static int dsi_get_version(const void __iomem *base, u32 *major, u32 *minor)
@@ -902,21 +904,20 @@ static void dsi_update_dsc_timing(struct msm_dsi_host *msm_host, bool is_cmd_mod
 	slice_per_intf = msm_dsc_get_slices_per_intf(dsc, hdisplay);
 
 	total_bytes_per_intf = dsc->slice_chunk_size * slice_per_intf;
-	bytes_per_pkt = dsc->slice_chunk_size; /* * slice_per_pkt; */
+	bytes_per_pkt = dsc->slice_chunk_size * thor_slice_per_pkt;
 
 	eol_byte_num = total_bytes_per_intf % 3;
 
 	/*
-	 * Typically, pkt_per_line = slice_per_intf * slice_per_pkt.
-	 *
-	 * Since the current driver only supports slice_per_pkt = 1,
-	 * pkt_per_line will be equal to slice per intf for now.
+	 * pkt_per_line = slice_per_intf / slice_per_pkt
+	 * （thor: vendor qcom,mdss-dsc-slice-per-pkt，本面板=2 => 两个 slice 一个包，pkt_per_line=1）
 	 */
-	pkt_per_line = slice_per_intf;
-	/* thor: 恢复主线默认 —— 每个 slice 一个 packet（pkt_per_line = slice_per_intf） */
+	pkt_per_line = slice_per_intf / thor_slice_per_pkt;
+	if (pkt_per_line < 1)
+		pkt_per_line = 1;
 
-	pr_info("thor-dsc-timing: cmd=%d hdisplay=%u slice_per_intf=%u total_bytes=%u bytes_per_pkt=%u eol=%u pkt_per_line=%u\n",
-		is_cmd_mode, hdisplay, slice_per_intf, total_bytes_per_intf,
+	pr_info("thor-dsc-timing: cmd=%d hdisplay=%u slice_per_intf=%u spp=%d total_bytes=%u bytes_per_pkt=%u eol=%u pkt_per_line=%u\n",
+		is_cmd_mode, hdisplay, slice_per_intf, thor_slice_per_pkt, total_bytes_per_intf,
 		bytes_per_pkt, eol_byte_num, pkt_per_line);
 
 	if (is_cmd_mode) /* packet data type */
@@ -1064,8 +1065,8 @@ static void dsi_timing_setup(struct msm_dsi_host *msm_host, bool is_bonded_dsi)
 		if (!msm_host->dsc)
 			wc = hdisplay * mipi_dsi_pixel_format_to_bpp(msm_host->format) / 8 + 1;
 		else
-			/* thor: 恢复主线默认 —— WC = slice_chunk_size + 1（每 slice 一个包） */
-			wc = msm_host->dsc->slice_chunk_size + 1;
+			/* thor: WC = slice_chunk_size * slice_per_pkt + 1（两 slice 一包 => 1441） */
+			wc = msm_host->dsc->slice_chunk_size * thor_slice_per_pkt + 1;
 
 		dsi_write(msm_host, REG_DSI_CMD_MDP_STREAM0_CTRL,
 			DSI_CMD_MDP_STREAM0_CTRL_WORD_COUNT(wc) |
@@ -1962,6 +1963,12 @@ static int dsi_host_parse_dt(struct msm_dsi_host *msm_host)
 		if (of_property_read_bool(dev->of_node, "thor,no-from-fb")) {
 			thor_no_from_fb = true;
 			pr_info("thor-nofb: FROM_FRAME_BUFFER cleared by DT\n");
+		}
+		if (!of_property_read_u32(dev->of_node, "thor,slice-per-pkt", &tv)) {
+			thor_slice_per_pkt = (int)tv;
+			if (thor_slice_per_pkt < 1)
+				thor_slice_per_pkt = 1;
+			pr_info("thor-spp: slice_per_pkt = %d\n", thor_slice_per_pkt);
 		}
 		if (of_property_read_bool(dev->of_node, "thor,test-pattern")) {
 			thor_test_pattern = 1;
