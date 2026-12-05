@@ -31,6 +31,9 @@ du -sh "$W/root/lib/firmware/ath11k"
 mkdir -p "$W/root/lib/firmware/qcom"
 cp -f /mnt/f/thor/work/dts-mainline/firmware/qcom/sm8450/a730_zap.* /mnt/f/thor/work/dts-mainline/firmware/qcom/sm8450/a730_sqe.fw /mnt/f/thor/work/dts-mainline/firmware/qcom/sm8450/gmu_gen70000.bin "$W/root/lib/firmware/qcom/" || exit 1
 ls "$W/root/lib/firmware/qcom/" | head
+# BT 固件：hci_qca 用 firmware-name 指定，放到 /lib/firmware/qcom/qca6490/
+mkdir -p "$W/root/lib/firmware/qcom/qca6490"
+cp -f /mnt/f/thor/work/dts-mainline/firmware/qcom/sm8450/hpbtfw20.tlv /mnt/f/thor/work/dts-mainline/firmware/qcom/sm8450/hpnv20.bin "$W/root/lib/firmware/qcom/qca6490/" || exit 1
 
 echo "=== ① init: $INIT_SRC ==="
 $CC -nostdlib -static -O2 -fno-stack-protector -fno-builtin -o "$W/root/init" "$INIT_SRC" || exit 1

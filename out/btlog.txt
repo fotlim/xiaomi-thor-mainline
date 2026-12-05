@@ -1,0 +1,273 @@
+gadget port = COM5
+ramlog
+
+
+ramlog: mem=4 mmap=281473408851968
+
+magic=1313817426 pos=55509 dsize=262128
+
+---- log ----
+
+new interface driver usb-storage
+[    0.331220] rtc-pm8xxx c400000.spmi:pmic@0:rtc@6100: registered as rtc0
+[    0.331277] rtc-pm8xxx c400000.spmi:pmic@0:rtc@6100: setting system clock to 1970-04-11T05:06:08 UTC (8658368)
+[    0.332194] i2c_dev: i2c /dev entries driver
+[    0.348540] power_supply qcom-battmgr-usb: driver failed to report `online' property: -104
+[    0.348582] power_supply qcom-battmgr-bat: driver failed to report `status' property: -104
+[    0.352520] power_supply qcom-battmgr-wls: driver failed to report `online' property: -104
+[    0.354392] Bluetooth: HCI UART driver ver 2.3
+[    0.354419] Bluetooth: HCI UART protocol H4 registered
+[    0.354444] Bluetooth: HCI UART protocol LL registered
+[    0.354556] Bluetooth: HCI UART protocol Broadcom registered
+[    0.354581] Bluetooth: HCI UART protocol QCA registered
+[    0.354604] Bluetooth: HCI UART protocol Marvell registered
+[    0.357165] sdhci: Secure Digital Host Controller Interface driver
+[    0.357182] sdhci: Copyright(c) Pierre Ossman
+[    0.358298] Synopsys Designware Multimedia Card Interface Driver
+[    0.359718] sdhci-pltfm: SDHCI platform and OF driver helper
+[    0.364374] usbcore: registered new interface driver usbhid
+[    0.364392] usbhid: USB HID core driver
+[    0.371488] hw perfevents: enabled with armv8_pmuv3 PMU driver, 7 (0,8000003f) counters available
+[    0.381746] NET: Registered PF_PACKET protocol family
+[    0.381814] 9pnet: Installing 9P2000 support
+[    0.381865] Key type dns_resolver registered
+[    0.388613] registered taskstats version 1
+[    0.388734] Loading compiled-in X.509 certificates
+[    0.393878] Demotion targets for Node 0: null
+[    0.429049] qcom_scm: convention: smc arm 64
+[    0.429900] qcom_scm firmware:scm: qseecom: found qseecom with version 0x1402000
+[    0.429921] qcom_scm firmware:scm: qseecom: untested machine, skipping
+[    0.436256] arm-smmu 3da0000.iommu: probing hardware configuration...
+[    0.436270] arm-smmu 3da0000.iommu: SMMUv2 with:
+[    0.436295] arm-smmu 3da0000.iommu:  stage 1 translation
+[    0.436300] arm-smmu 3da0000.iommu:  coherent table walk
+[    0.436304] arm-smmu 3da0000.iommu:  stream matching with 24 register groups
+[    0.436320] arm-smmu 3da0000.iommu:  22 context banks (0 stage-2 only)
+[    0.436337] arm-smmu 3da0000.iommu:  Supported page sizes: 0x61311000
+[    0.436341] arm-smmu 3da0000.iommu:  Stage-1: 48-bit VA -> 36-bit IPA
+[    0.436384] arm-smmu 3da0000.iommu:  preserved 0 boot mappings
+[    0.438796] arm-smmu 15000000.iommu: probing hardware configuration...
+[    0.438803] arm-smmu 15000000.iommu: SMMUv2 with:
+[    0.438812] arm-smmu 15000000.iommu:  stage 1 translation
+[    0.438816] arm-smmu 15000000.iommu:  coherent table walk
+[    0.438820] arm-smmu 15000000.iommu:  stream matching with 113 register groups
+[    0.438828] arm-smmu 15000000.iommu:  75 context banks (0 stage-2 only)
+[    0.439109] arm-smmu 15000000.iommu:  Supported page sizes: 0x61311000
+[    0.439113] arm-smmu 15000000.iommu:  Stage-1: 36-bit VA -> 36-bit IPA
+[    0.439133] arm-smmu 15000000.iommu:  preserved 0 boot mappings
+[    0.443104] adreno 3d00000.gpu: Adding to iommu group 0
+[    0.444275] msm-mdss ae00000.display-subsystem: Adding to iommu group 1
+[    0.444409] Freeing initrd memory: 14660K
+[    0.485741] ufshcd-qcom 1d84000.ufshc: Adding to iommu group 2
+[    0.487160] ufshcd-qcom 1d84000.ufshc: ufshcd_populate_vreg: Unable to find vdd-hba-supply regulator, assuming enabled
+[    0.487172] ufshcd-qcom 1d84000.ufshc: ufshcd_populate_vreg: Unable to find vccq2-supply regulator, assuming enabled
+[    0.498994] ufshcd-qcom 1d84000.ufshc: UNIPRO clk freq 850 MHz not supported
+[    0.499004] ufshcd-qcom 1d84000.ufshc: cfg core clk ctrl failed
+[    0.585265] scsi host0: ufshcd
+[    0.589204] remoteproc remoteproc0: adsp is available
+[    0.589264] remoteproc remoteproc0: powering up adsp
+[    0.589269] remoteproc remoteproc0: Booting fw image qcom/sm8450/adsp.mdt, size 5404
+[    0.590437] bam-dma-engine 1dc4000.dma-controller: Adding to iommu group 3
+[    0.590765] bam-dma-engine 1dc4000.dma-controller: num-channels unspecified in dt
+[    0.590797] bam-dma-engine 1dc4000.dma-controller: num-ees unspecified in dt
+[    0.593551] scsi 0:0:0:49488: Well-known LUN    WDC      SDINFDO4-512G    1126 PQ: 0 ANSI: 6
+[    0.594040] geni_se_qup 8c0000.geniqup: Adding to iommu group 4
+[    0.596419] qcom_geni_serial 894000.serial: Invalid line -19
+[    0.597527] scsi 0:0:0:49476: Well-known LUN    WDC      SDINFDO4-512G    1126 PQ: 0 ANSI: 6
+[    0.597690] geni_se_qup 9c0000.geniqup: Adding to iommu group 5
+[    0.600184] scsi 0:0:0:49456: Well-known LUN    WDC      SDINFDO4-512G    1126 PQ: 0 ANSI: 6
+[    0.600211] qcom-i2c-eusb2-repeater 0-004f: Registered Qcom-I2C-eUSB2 repeater
+[    0.601473] 99c000.serial: ttyMSM0 at MMIO 0x99c000 (irq = 175, base_baud = 0) is a MSM
+[    0.602142] scsi 0:0:0:0: Direct-Access     WDC      SDINFDO4-512G    1126 PQ: 0 ANSI: 6
+[    0.602804] geni_se_qup ac0000.geniqup: Adding to iommu group 6
+[    0.603998] scsi 0:0:0:1: Direct-Access     WDC      SDINFDO4-512G    1126 PQ: 0 ANSI: 6
+[    0.604000] sd 0:0:0:0: [sda] 124271616 4096-byte logical blocks: (509 GB/474 GiB)
+[    0.604086] sd 0:0:0:0: [sda] Write Protect is off
+[    0.604099] sd 0:0:0:0: [sda] Mode Sense: 00 32 00 10
+[    0.604211] adreno 3d00000.gpu: supply vdd not found, using dummy regulator
+[    0.604229] sd 0:0:0:0: [sda] Write cache: enabled, read cache: enabled, supports DPO and FUA
+[    0.604247] adreno 3d00000.gpu: supply vddcx not found, using dummy regulator
+[    0.604750] sd 0:0:0:0: [sda] Preferred minimum I/O size 8192 bytes
+[    0.605975] scsi 0:0:0:2: Direct-Access     WDC      SDINFDO4-512G    1126 PQ: 0 ANSI: 6
+[    0.605995] sd 0:0:0:1: [sdb] 4096 4096-byte logical blocks: (16.8 MB/16.0 MiB)
+[    0.606078] sd 0:0:0:1: [sdb] Write Protect is off
+[    0.606094] sd 0:0:0:1: [sdb] Mode Sense: 00 32 00 10
+[    0.606263] sd 0:0:0:1: [sdb] Write cache: enabled, read cache: enabled, supports DPO and FUA
+[    0.606386] sd 0:0:0:1: [sdb] Preferred minimum I/O size 8192 bytes
+[    0.607552] sd 0:0:0:2: [sdc] 4096 4096-byte logical blocks: (16.8 MB/16.0 MiB)
+[    0.607605] sd 0:0:0:2: [sdc] Write Protect is off
+[    0.607609] sd 0:0:0:2: [sdc] Mode Sense: 00 32 00 10
+[    0.607692] sd 0:0:0:2: [sdc] Write cache: enabled, read cache: enabled, supports DPO and FUA
+[    0.607705] scsi 0:0:0:3: Direct-Access     WDC      SDINFDO4-512G    1126 PQ: 0 ANSI: 6
+[    0.607798] sd 0:0:0:2: [sdc] Preferred minimum I/O size 8192 bytes
+[    0.609472] platform 3d6a000.gmu: Adding to iommu group 7
+[    0.609543] sd 0:0:0:3: [sdd] 8192 4096-byte logical blocks: (33.6 MB/32.0 MiB)
+[    0.609606] sd 0:0:0:3: [sdd] Write Protect is off
+[    0.609612] sd 0:0:0:3: [sdd] Mode Sense: 00 32 00 10
+[    0.609617] scsi 0:0:0:4: Direct-Access     WDC      SDINFDO4-512G    1126 PQ: 0 ANSI: 6
+[    0.609708] sd 0:0:0:3: [sdd] Write cache: enabled, read cache: enabled, supports DPO and FUA
+[    0.609815] sd 0:0:0:3: [sdd] Preferred minimum I/O size 8192 bytes
+[    0.611558] sd 0:0:0:4: [sde] 713728 4096-byte logical blocks: (2.92 GB/2.72 GiB)
+[    0.611617] sd 0:0:0:4: [sde] Write Protect is off
+[    0.611618] scsi 0:0:0:5: Direct-Access     WDC      SDINFDO4-512G    1126 PQ: 0 ANSI: 6
+[    0.611621] sd 0:0:0:4: [sde] Mode Sense: 00 32 00 10
+[    0.611717] sd 0:0:0:4: [sde] Write cache: enabled, read cache: enabled, supports DPO and FUA
+[    0.611940] sd 0:0:0:4: [sde] Preferred minimum I/O size 8192 bytes
+[    0.612529] thermal thermal_zone0: Temperature check failed (-104)
+[    0.613022] sd 0:0:0:5: [sdf] 8192 4096-byte logical blocks: (33.6 MB/32.0 MiB)
+[    0.613065] sd 0:0:0:5: [sdf] Write Protect is off
+[    0.613069] sd 0:0:0:5: [sdf] Mode Sense: 00 32 00 10
+[    0.613142] sd 0:0:0:5: [sdf] Write cache: enabled, read cache: enabled, supports DPO and FUA
+[    0.613255] sd 0:0:0:5: [sdf] Preferred minimum I/O size 8192 bytes
+[    0.619068] ------------[ cut here ]------------
+[    0.619084] The GMU frequency table is being truncated
+[    0.619109] WARNING: CPU: 2 PID: 74 at drivers/gpu/drm/msm/adreno/a6xx_gmu.c:1574 a6xx_gmu_build_freq_table+0xec/0x100
+[    0.619133] Modules linked in:
+[    0.619142] 
+[    0.619154] CPU: 2 UID: 0 PID: 74 Comm: kworker/u32:5 Tainted: G S      W          6.14.0 #49
+[    0.619171] Tainted: [S]=CPU_OUT_OF_SPEC, [W]=WARN
+[    0.619181] Hardware name: Xiaomi 12S Ultra (DT)
+[    0.619192] Workqueue: events_unbound deferred_probe_work_func
+[    0.619208] 
+[    0.619217] pstate: 61400005 (nZCv daif +PAN -UAO -TCO +DIT -SSBS BTYPE=--)
+[    0.619230] pc : a6xx_gmu_build_freq_table+0xec/0x100
+[    0.619241] lr : a6xx_gmu_build_freq_table+0xec/0x100
+[    0.619252] sp : ffff800083feb660
+[    0.619260] x29: ffff800083feb670
+[    0.619269]  x28: ffff0007816a35c8
+[    0.619278]  x27: ffff0007816a3710
+[    0.619287] 
+[    0.619295] x26: ffff0007816a3920
+[    0.619303]  x25: ffff800081f73e30
+[    0.619312]  x24: 00000000000000b3
+[    0.619320] 
+[    0.619327] x23: ffff000781070010
+[    0.619335]  x22: 0000000000000017
+[    0.619343]  x21: ffff0007816a3710
+[    0.619351] 
+[    0.619358] x20: 0000000000000001
+[    0.619366]  x19: 0000000000000010
+[    0.619374]  x18: 00000000ffffffff
+[    0.619383] 
+[    0.619390] x17: ffff00078570f600
+[    0.619398]  x16: ffff00078570f400
+[    0.619408]  x15: ffff800103feb247
+[    0.619416] 
+[    0.619423] x14: 0000000000000000
+[    0.619432]  x13: ffff800082c50620
+[    0.619440]  x12: 00000000000007ef
+[    0.619449] 
+[    0.619456] x11: 00000000000002a5
+[    0.619465]  x10: ffff800082ca8620
+[    0.619473]  x9 : ffff800082c50620
+[    0.619482] 
+[    0.619489] x8 : 00000000ffffefff
+[    0.619497]  x7 : ffff800082ca8620
+[    0.619506]  x6 : 0000000000000000
+[    0.619514] 
+[    0.619522] x5 : 80000000fffff000
+[    0.619530]  x4 : 0000000000000fff
+[    0.619539]  x3 : 0000000000000000
+[    0.619547] 
+[    0.619554] x2 : 0000000000000000
+[    0.619563]  x1 : 0000000000000000
+[    0.619571]  x0 : ffff000781171140
+[    0.619580] 
+[    0.619587] Call trace:
+[    0.619596]  a6xx_gmu_build_freq_table+0xec/0x100 (P)
+[    0.619609]  a6xx_gmu_init+0x47c/0x1114
+[    0.619620]  a6xx_gpu_init+0x21c/0x98c
+[    0.619631]  adreno_bind+0x274/0x334
+[    0.619644]  component_bind_all+0x118/0x248
+[    0.619658]  msm_drm_bind+0x1c4/0x3e4
+[    0.619673]  try_to_bring_up_aggregate_device+0x168/0x1d4
+[    0.619688]  component_master_add_with_match+0xb4/0xfc
+[    0.619701]  msm_drv_probe+0x1e0/0x1fc
+[    0.619713]  dpu_dev_probe+0x22c/0x400
+[    0.619727]  platform_probe+0x68/0xdc
+[    0.619739]  really_probe+0xbc/0x298
+[    0.619751]  __driver_probe_device+0x78/0x12c
+[    0.619763]  driver_probe_device+0x40/0x160
+[    0.619775]  __device_attach_driver+0xb8/0x134
+[    0.619787]  bus_for_each_drv+0x84/0xe4
+[    0.619799]  __device_attach+0xac/0x1b8
+[    0.619812]  device_initial_probe+0x14/0x20
+[    0.619825]  bus_probe_device+0xa8/0xac
+[    0.619837]  deferred_probe_work_func+0x88/0xc0
+[    0.619849]  process_one_work+0x150/0x294
+[    0.619863]  worker_thread+0x2dc/0x3dc
+[    0.619874]  kthread+0x134/0x208
+[    0.619884]  ret_from_fork+0x10/0x20
+[    0.619898] ---[ end trace 0000000000000000 ]---
+[    0.627023] msm_dpu ae01000.display-controller: bound 3d00000.gpu (ops a3xx_ops)
+[    0.629983] [drm:dpu_kms_hw_init:1156] dpu hardware revision:0x80050000
+[    0.630653] [drm] Initialized msm 1.12.0 for ae01000.display-controller on minor 1
+[    0.630712] msm_dpu ae01000.display-controller: [drm:adreno_request_fw] loaded qcom/a730_sqe.fw from new location
+[    0.630746] msm_dpu ae01000.display-controller: [drm:adreno_request_fw] loaded qcom/gmu_gen70000.bin from new location
+[    0.632749] [drm] Loaded GMU firmware v4.0.7
+[    0.642130]  sdd: sdd1 sdd2 sdd3 sdd4 sdd5
+[    0.642442] sd 0:0:0:3: [sdd] Attached SCSI disk
+[    0.642570]  sdb: sdb1 sdb2 sdb3 sdb4 sdb5
+[    0.642611]  sdc: sdc1 sdc2 sdc3 sdc4 sdc5
+[    0.642711] sd 0:0:0:1: [sdb] Attached SCSI disk
+[    0.642726]  sde: sde1 sde2 sde3 sde4 sde5 sde6 sde7 sde8 sde9 sde10 sde11 sde12 sde13 sde14 sde15 sde16 sde17 sde18 sde19 sde20 sde21 sde22 sde23 sde24 sde25 sde26 sde27 sde28 sde29 sde30 sde31 sde32 sde33 sde34 sde35 sde36 sde37 sde38 sde39 sde40 sde41 sde42 sde43 sde44 sde45 sde46 sde47 sde48 sde49 sde50 sde51 sde52 sde53 sde54 sde55 sde56 sde57 sde58 sde59 sde60 sde61 sde62 sde63 sde64 sde65 sde66 sde67 sde68 sde69 sde70 sde71 sde72 sde73 sde74 sde75 sde76
+[    0.642924]  sda: sda1 sda2 sda3 sda4 sda5 sda6 sda7 sda8 sda9 sda10 sda11 sda12 sda13 sda14 sda15 sda16 sda17 sda18 sda19 sda20 sda21 sda22 sda23 sda24 sda25 sda26 sda27 sda28 sda29 sda30 sda31 sda32 sda33 sda34 sda35 sda36
+[    0.643018] sd 0:0:0:2: [sdc] Attached SCSI disk
+[    0.643822] sd 0:0:0:0: [sda] Attached SCSI disk
+[    0.646685] sd 0:0:0:4: [sde] Attached SCSI disk
+[    0.706432] msm_dpu ae01000.display-controller: [drm:adreno_request_fw] loaded qcom/a730_zap.mdt from new location
+[    0.715716]  sdf: sdf1 sdf2 sdf3 sdf4 sdf5 sdf6
+[    0.719901] sd 0:0:0:5: [sdf] Attached SCSI disk
+[    0.724543] msm_dpu ae01000.display-controller: [drm] Cannot find any crtc or sizes
+[    0.730235] qcom-snps-eusb2-hsphy 88e3000.phy: Registered Qcom-eUSB2 phy
+[    0.730943] dwc3 a600000.usb: Adding to iommu group 8
+[    0.732446] qcom-i2c-eusb2-repeater 0-004f: eUSB2 repeater version = 0xa1
+[    0.732461] qcom-i2c-eusb2-repeater 0-004f: eUSB2 repeater init
+[    0.732575] remoteproc remoteproc0: remote processor adsp is now up
+[    0.741821] qcom,apr 3000000.remoteproc:glink-edge.adsp_apps.-1.-1: Adding APR/GPR dev: gprsvc:service:2:1
+[    0.757680] qcom-i2c-eusb2-repeater 0-004f: Set phy mode to usb device
+[    0.766730] input: gpio-keys as /devices/platform/gpio-keys/input/input0
+[    0.767512] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[    0.770128] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[    0.770703] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[    0.770762] clk: Disabling unused clocks
+[    0.771300] PM: genpd: Disabling unused power domains
+[    0.771345] ALSA device list:
+[    0.771356]   No soundcards found.
+[    0.772605] platform regulatory.0: Direct firmware load for regulatory.db failed with error -2
+[    0.772627] cfg80211: failed to load regulatory.db
+[    0.777819] Freeing unused kernel memory: 11328K
+[    0.777883] Run /init as init process
+[    0.777896]   with arguments:
+[    0.777905]     /init
+[    0.777915]   with environment:
+[    0.777924]     HOME=/
+[    0.777934]     TERM=linux
+[    0.777944]     fbcon=font:TER16x32
+[    0.807646] udc a600000.usb: UDC had already started
+[    5.857194] qcom-apm gprsvc:service:2:1: CMD timeout for [1001021] opcode
+[    5.862337] q6apm-dai 3000000.remoteproc:glink-edge:gpr:service@1:dais: Adding to iommu group 9
+[    5.869367] qcom,apr 3000000.remoteproc:glink-edge.adsp_apps.-1.-1: Adding APR/GPR dev: gprsvc:service:2:2
+[   10.977878] qcom-apm gprsvc:service:2:1: CMD timeout for [1001021] opcode
+[   16.097216] qcom,fastrpc 3000000.remoteproc:glink-edge.fastrpcglink-apps-dsp.-1.-1: failed to create endpoint
+[   16.097321] qcom,fastrpc 3000000.remoteproc:glink-edge.fastrpcglink-apps-dsp.-1.-1: probe with driver qcom,fastrpc failed with error -12
+[   16.097861] qcom-apm gprsvc:service:2:1: CMD timeout for [1001021] opcode
+[   16.098344] platform 3220000.codec: deferred probe pending: tx_macro: unable to get macro clock
+[   16.098379] platform 31e0000.codec: deferred probe pending: wsa_macro: unable to get macro clock
+[   16.098395] platform 3240000.codec: deferred probe pending: wsa_macro: unable to get macro clock
+[   16.098414] platform 3200000.codec: deferred probe pending: rx_macro: unable to get macro clock
+[   16.098427] aprbus gprsvc:service:2:2: deferred probe pending: (reason unknown)
+[   16.098464] qcom-rpmhpd 17a00000.rsc:power-controller: sync_state() pending due to aaf0000.clock-controller
+[   16.098478] qnoc-sm8450 interconnect-1: sync_state() pending due to 1dfa000.crypto
+[   16.098489] qnoc-sm8450 1700000.interconnect: sync_state() pending due to 1dfa000.crypto
+[   16.098511] qnoc-sm8450 1500000.interconnect: sync_state() pending due to 894000.serial
+[   16.098523] qnoc-sm8450 19100000.interconnect: sync_state() pending due to 894000.serial
+[   16.098534] qnoc-sm8450 interconnect-0: sync_state() pending due to 894000.serial
+
+
+---- end ----
+
+]
+
+thor> 
+
