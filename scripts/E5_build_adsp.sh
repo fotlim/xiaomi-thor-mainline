@@ -27,6 +27,10 @@ du -sh "$W/root/lib/firmware/qcom/sm8450"
 mkdir -p "$W/root/lib/firmware/ath11k/WCN6855/hw2.0"
 cp -f /mnt/f/thor/work/dts-mainline/firmware/ath11k/WCN6855/hw2.0/* "$W/root/lib/firmware/ath11k/WCN6855/hw2.0/" || exit 1
 du -sh "$W/root/lib/firmware/ath11k"
+# GPU 固件：驱动按 qcom/<name> 查找，放到扁平 /lib/firmware/qcom/
+mkdir -p "$W/root/lib/firmware/qcom"
+cp -f /mnt/f/thor/work/dts-mainline/firmware/qcom/sm8450/a730_zap.* /mnt/f/thor/work/dts-mainline/firmware/qcom/sm8450/a730_sqe.fw /mnt/f/thor/work/dts-mainline/firmware/qcom/sm8450/gmu_gen70000.bin "$W/root/lib/firmware/qcom/" || exit 1
+ls "$W/root/lib/firmware/qcom/" | head
 
 echo "=== ① init: $INIT_SRC ==="
 $CC -nostdlib -static -O2 -fno-stack-protector -fno-builtin -o "$W/root/init" "$INIT_SRC" || exit 1

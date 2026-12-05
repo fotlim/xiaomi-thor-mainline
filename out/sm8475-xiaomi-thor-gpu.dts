@@ -1,0 +1,959 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * Xiaomi 12S Ultra (thor) - Qualcomm SM8475 "cape"
+ *
+ * Hardware facts in this file were taken from the vendor device tree that
+ * ships in the stock boot stack (dtbo partition, fragment for "thor"),
+ * decompiled and merged against the stock "cape" base DT, then translated
+ * to the upstream bindings.  Each non-obvious value carries a comment with
+ * its origin; anything that could not be confirmed is marked TODO instead
+ * of being guessed.
+ *
+ * Bring-up order for this board:
+ *   1. reserved-memory + UART + USB      (this revision)
+ *   2. UFS + RPMH regulators             (this revision)
+ *   3. display / panel                   (TODO)
+ *   4. touchscreen                       (TODO)
+ *   5. WiFi/BT (WCN6856 / QCA6490)       (TODO)
+ *
+ * Kernel note: this DTB is verified on the 6.14.0 tree.  Do NOT run it on the
+ * linux-next 20241220 (6.13.0-rc3-next) snapshot: that kernel freezes the
+ * whole board after 30~120 s of uninterrupted idle (reproduced 10/10 there,
+ * 0/13 on 6.14.0 with the same probes and the same DTBs).  This is a kernel
+ * bug, not a device-tree problem - nothing here needs to change for it.
+ */
+
+/dts-v1/;
+
+#include <dt-bindings/arm/qcom,ids.h>
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/input/input.h>
+#include <dt-bindings/pinctrl/qcom,pmic-gpio.h>
+#include <dt-bindings/regulator/qcom,rpmh-regulator.h>
+
+#include "sm8475.dtsi"
+#include "pm8350.dtsi"
+#include "pm8350b.dtsi"
+#include "pm8350c.dtsi"
+#include "pm8450.dtsi"
+#include "pmk8350.dtsi"
+#include "pmr735a.dtsi"
+
+/*
+ * thor keeps the XBL crash/SC regions next to the 0xa6xxxxxx bank instead of
+ * at the stock SM8450 addresses, and its ADSP image lives at 0x9fd00000
+ * (waipio keeps it at 0x85e00000).  The platform defaults would either
+ * reserve the wrong memory or collide with the ADSP region.
+ * xbl_sc is already covered by the platform's xbl_sc_mem2@a6e00000 node.
+ */
+/delete-node/ &adsp_mem;
+/delete-node/ &rmtfs_mem;
+/delete-node/ &xbl_ramdump_mem;
+/delete-node/ &xbl_sc_mem;
+
+/ {
+	model = "Xiaomi 12S Ultra";
+	compatible = "xiaomi,thor", "qcom,sm8475";
+	chassis-type = "handset";
+
+	/* Debug UART is uart7 @0x99c000 (vendor: /soc/qcom,qup_uart@99c000). */
+	aliases {
+		serial0 = &uart7;
+	};
+
+	chosen {
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+
+		bootargs = "PMOS_NOSPLASH console=tty0";
+
+		/*
+		 * The bootloader leaves the splash framebuffer at 0xb8000000,
+		 * see the vendor reserved-memory node splash_region
+		 * (reg = <0x00 0xb8000000 0x00 0x2b00000>).
+		 * Panel is a 1440x3200 AMOLED (vendor timing node
+		 * qcom,mdss_dsi_l1_38_0c_0a_dsc_cmd, touch controller reports
+		 * x-max = 14400 / y-max = 32000 in 0.1 mm units).
+		 */
+		framebuffer: framebuffer@b8000000 {
+			compatible = "simple-framebuffer";
+			reg = <0x0 0xb8000000 0x0 0x2b00000>;
+			width = <1440>;
+			height = <3200>;
+			stride = <(1440 * 4)>;
+			format = "a8r8g8b8";
+
+			clocks = <&gcc GCC_DISP_HF_AXI_CLK>;
+		};
+	};
+
+	/*
+	 * Vendor uses a gpio-keys node with a single "vol_up" key on
+	 * PM8350 gpio6 (active low, 32 ms debounce).  Power and volume down
+	 * are wired to the PMK8350 PON block (pwrkey / resin), see below.
+	 */
+	gpio-keys {
+		compatible = "gpio-keys";
+		pinctrl-0 = <&key_vol_up_default>;
+		pinctrl-names = "default";
+
+		key-volume-up {
+			label = "Volume Up";
+			gpios = <&pm8350_gpios 6 GPIO_ACTIVE_LOW>;
+			linux,code = <KEY_VOLUMEUP>;
+			debounce-interval = <32>;
+			wakeup-source;
+		};
+	};
+
+	reserved-memory {
+		/* vendor: xbl_ramdump_region@a6b80000 */
+		xbl_ramdump_mem: memory@a6b80000 {
+			reg = <0x0 0xa6b80000 0x0 0x280000>;
+			no-map;
+		};
+
+		/* vendor: adsp_region@9fd00000 */
+		adsp_mem: memory@9fd00000 {
+			reg = <0x0 0x9fd00000 0x0 0x3100000>;
+			no-map;
+		};
+
+		/* vendor: ramoops@0xa7000000 + mtdoops_pmsg@0xa7000000 */
+		/*
+		 * thor 本地补丁：给 ramcon（RAM console）用的 256 KiB 保留区。
+		 * 内核会把 console 输出额外镜像到这里，用户态 mmap 0xa7400000 就能
+		 * 回读启动日志（这块板子没有可用串口，printk 环又容易卡死）。
+		 * 注意：不要加 no-map，否则 /dev/mem 映射不到。
+		 */
+		logmem@a7400000 {
+			reg = <0x0 0xa7400000 0x0 0x40000>;
+		};
+		ramoops@a7000000 {
+			compatible = "ramoops";
+			reg = <0x0 0xa7000000 0x0 0x400000>;
+
+			/*
+			 * 注意：各个 size 之和必须 <= reg 的大小。
+			 * 原来 record 2M + pmsg 2M + console 2M = 6M > 4M，
+			 * ramoops 初始化直接失败（完全没有 pstore 记录）。
+			 * 这里去掉 pmsg，用 record 2M + console 2M 正好 4M。
+			 * console 记录会持续保存控制台输出，下一次开机可读回来。
+			 */
+			/*
+			 * 不能加 no-map：
+			 *   - no-map 会把这块从线性映射里摘掉，/dev/mem 就映射不了，
+			 *     用户态（我们的调试 init）没法直接往 framebuffer 画字；
+			 *   - ramoops 用 memremap 访问时也会因此出问题（pstore 一直为空）。
+			 * 保留为普通 reserved（会被 memblock 保留，不会被分配）。
+			 */
+			record-size = <0x200000>;
+			console-size = <0x200000>;
+		};
+
+		/*
+		 * vendor: splash_region, label "cont_splash_region"
+		 *
+		 * no-map 必须加。实测：
+		 *   - 不加 no-map 时这块会留在 memblock/iomem 里，
+		 *     simple-framebuffer 的 request_mem_region() 直接失败：
+		 *     "simpledrm ... could not acquire memory region [mem 0xb8000000-0xbaafffff]"
+		 *     → 没有 fb0 → 没有 simpledrm → console 也起不来；
+		 *   - 加 no-map 后 simpledrm 正常接管，fb0/simpledrmdrmfb 正常注册。
+		 * 代价是用户态不能再用 /dev/mem 直接画屏，但正常显示走 DRM 就够了。
+		 */
+		splash_region@b8000000 {
+			reg = <0x0 0xb8000000 0x0 0x2b00000>;
+			no-map;
+		};
+
+		/*
+		 * TODO: qcom,rmtfs-mem is not described by the vendor DT
+		 * (it only exposes the legacy qcom,sharedmem-uio node), so its
+		 * real placement is unknown.  Add it together with the modem
+		 * remoteproc once the region can be confirmed on hardware.
+		 */
+	};
+
+	vph_pwr: vph-pwr-regulator {
+		compatible = "regulator-fixed";
+		regulator-name = "vph_pwr";
+		regulator-min-microvolt = <3700000>;
+		regulator-max-microvolt = <3700000>;
+
+		regulator-always-on;
+		regulator-boot-on;
+	};
+};
+
+&apps_rsc {
+	regulators-0 {
+		compatible = "qcom,pm8350-rpmh-regulators";
+		qcom,pmic-id = "b";
+
+		/*
+		 * Supply topology (vendor PMIC description):
+		 *   vdd-l1-l4-supply = <&pm8350_s11>;
+		 *   vdd-l2-l7-supply = <&vreg_bob>;
+		 *   vdd-l3-l5-supply = <&pm8350_s11>;
+		 *   vdd-l6-l9-l10-supply = <&pm8350_s12>;
+		 *
+		 * ARC regulators:
+		 *   s5 - gfx.lvl
+		 *   l8 - lcx.lvl
+		 */
+
+		pm8350_s10: smps10 {
+			regulator-name = "pm8350_s10";
+			regulator-min-microvolt = <1800000>;
+			regulator-max-microvolt = <1800000>;
+		};
+
+		pm8350_s11: smps11 {
+			regulator-name = "pm8350_s11";
+			regulator-min-microvolt = <382000>;
+			regulator-max-microvolt = <1170000>;
+		};
+
+		pm8350_s12: smps12 {
+			regulator-name = "pm8350_s12";
+			regulator-min-microvolt = <1224000>;
+			regulator-max-microvolt = <2040000>;
+		};
+
+		pm8350_l2: ldo2 {
+			regulator-name = "pm8350_l2";
+			regulator-min-microvolt = <2700000>;
+			regulator-max-microvolt = <3300000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		pm8350_l5: ldo5 {
+			regulator-name = "pm8350_l5";
+			regulator-min-microvolt = <720000>;
+			regulator-max-microvolt = <958000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		pm8350_l7: ldo7 {
+			regulator-name = "pm8350_l7";
+			regulator-min-microvolt = <2400000>;
+			regulator-max-microvolt = <3544000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		pm8350_l9: ldo9 {
+			regulator-name = "pm8350_l9";
+			regulator-min-microvolt = <1200000>;
+			regulator-max-microvolt = <1304000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+	};
+
+	regulators-1 {
+		compatible = "qcom,pm8350c-rpmh-regulators";
+		qcom,pmic-id = "c";
+
+		/*
+		 * Supply topology (vendor PMIC description):
+		 *   vdd-l1-l12-supply = <&pm8350c_s1>;
+		 *   vdd-l2-l8-supply = <&pm8350c_s1>;
+		 *   vdd-l3-l4-l5-l7-l13-supply = <&vreg_bob>;
+		 *   vdd-l6-l9-l11-supply = <&vreg_bob>;
+		 *   vdd-l10-supply = <&pm8350_s12>;
+		 *   vdd-bob-supply = <&vph_pwr>;
+		 *
+		 * ARC regulators:
+		 *   s2 - mxc.lvl
+		 *   s4 - mss.lvl
+		 *   s6 - cx.lvl
+		 */
+
+		pm8350c_s1: smps1 {
+			regulator-name = "pm8350c_s1";
+			regulator-min-microvolt = <1800000>;
+			regulator-max-microvolt = <2024000>;
+		};
+
+		vreg_bob: bob {
+			regulator-name = "vreg_bob";
+			regulator-min-microvolt = <3008000>;
+			regulator-max-microvolt = <3960000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_AUTO>;
+		};
+
+		pm8350c_l2: ldo2 {
+			regulator-name = "pm8350c_l2";
+			regulator-min-microvolt = <1800000>;
+			regulator-max-microvolt = <1980000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		pm8350c_l9: ldo9 {
+			regulator-name = "pm8350c_l9";
+			regulator-min-microvolt = <3304000>;
+			regulator-max-microvolt = <3304000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		pm8350c_l10: ldo10 {
+			regulator-name = "pm8350c_l10";
+			regulator-min-microvolt = <1200000>;
+			regulator-max-microvolt = <1304000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+	};
+};
+
+&gpi_dma0 {
+	status = "okay";
+};
+
+&gpi_dma1 {
+	status = "okay";
+};
+
+&gpi_dma2 {
+	status = "okay";
+};
+
+&qupv3_id_0 {
+	status = "okay";
+};
+
+&qupv3_id_1 {
+	status = "okay";
+};
+
+&qupv3_id_2 {
+	status = "okay";
+};
+
+/* Voltage rails only. QUP ports other than i2c5 are still to be described. */
+
+/*
+ * NXP eUSB2 repeater (i2c0 on the vendor numbering, i2c5 upstream):
+ *   vendor: /soc/i2c@994000/eusb2_repeater@4f
+ *   3.0 V rail is pm8350_l2, 1.8 V rail is pm8350_s10,
+ *   reset line is PM8350C gpio7.
+ */
+&i2c5 {
+	clock-frequency = <100000>;
+	status = "okay";
+
+	/*
+	 * sm8450.dtsi 给这个 i2c 节点写了
+	 *   pinctrl-names = "default";  pinctrl-0 = <&qup_i2c5_data_clk>;
+	 * 而 qup_i2c5_data_clk 是 tlmm 的 pin 状态。tlmm 一 enable 就 SError
+	 * （Gunyah stage-2 保护，见 pinctrl@f100000 节点处的说明），所以
+	 * devm_pinctrl_get() 永远 -EPROBE_DEFER，于是 i2c5 一直不 probe，
+	 * 依赖它的 eUSB2 repeater / USB PHY / dwc3 全部跟着卡死。
+	 *
+	 * 实测日志（2026-11-28 19:26，去掉 console 后拿到的完整启动日志）：
+	 *   platform 994000.i2c: deferred probe pending: (reason unknown)
+	 *   platform 88e3000.phy: deferred probe pending: wait for supplier .../repeater@4f
+	 *   platform a600000.usb: deferred probe pending: supplier 88e3000.phy not ready
+	 * 删掉这两个属性后 i2c5 正常 probe（日志里不再出现 defer）——引脚用 ABL
+	 * 留在硬件上的 mux 状态，内核不去动它。
+	 */
+	/delete-property/ pinctrl-0;
+	/delete-property/ pinctrl-names;
+
+	nxp_eusb2_repeater: repeater@4f {
+		compatible = "nxp,eusb2-repeater";
+		reg = <0x4f>;
+
+		vdd18-supply = <&pm8350_s10>;
+		vdd3-supply = <&pm8350_l2>;
+
+		/*
+		 * 主线 6.14 自带的 phy-qcom-eusb2-repeater.c 只认
+		 * qcom,pm8550b/smb2360-eusb2-repeater（PMIC 内置那种）。
+		 * 这颗是 NXP 的独立片子（i2c 0x4f），驱动用
+		 * drivers/phy/qualcomm/phy-qcom-i2c-eusb2-repeater.c
+		 * （来自 sm8450-mainline，CONFIG_PHY_QCOM_I2C_EUSB2_REPEATER）。
+		 *
+		 * reset 线的极性：**必须是 GPIO_ACTIVE_HIGH**（和 vendor DT 完全一致：
+		 * fragment@23 里是 reset-gpio = <&pm8350c_gpios 7 GPIO_ACTIVE_HIGH>，
+		 * 即 flags=0）。
+		 *
+		 * 2026-11-29 实测：如果写成 ACTIVE_LOW（= 驱动 GPIOD_OUT_HIGH 变成物理低电平），
+		 * repeater 的 USB2 侧完全不工作：i2c 能读到版本号、控制器 SESSVLD=1、
+		 * 但主机永远枚举不到设备（repeater LINK_STATUS(0x10)=0）；
+		 * 改成 ACTIVE_HIGH（物理高）后，PC 上立刻出现 COM5、
+		 * /sys/class/udc/a600000.usb/state = "configured"，USB gadget 串口可用。
+		 * 也就是说这颗 NXP repeater 的 nRST 是低有效，DT 里必须给 ACTIVE_HIGH
+		 * 才能让驱动把它拉高（= 不复位）。
+		 *
+		 * pinctrl 同样不能引用（理由见上面的 i2c5 注释）。
+		 */
+		reset-gpios = <&pm8350c_gpios 7 GPIO_ACTIVE_HIGH>;
+
+		#phy-cells = <0>;
+
+		/* vendor: qcom,param-override-seq / -host */
+		qcom,param-override-seq = <0x62 0x08 0x00 0x07>;
+		qcom,param-override-seq-host = <0x63 0x08 0x22 0x07>;
+	};
+};
+
+/* vendor: pm8350c pinctrl eusb2_reset_ctrl, pins "gpio7" */
+&pm8350c_gpios {
+	eusb2_reset_ctrl_default: eusb2-reset-ctrl-default-state {
+		pins = "gpio7";
+		function = PMIC_GPIO_FUNC_NORMAL;
+		input-enable;
+		output-enable;
+		bias-disable;
+		power-source = <1>;	/* 1.8 V */
+		qcom,drive-strength = <PMIC_GPIO_STRENGTH_MED>;
+	};
+};
+
+/* vendor: pm8350 pinctrl key_vol_up, pins "gpio6", pull up, input */
+&pm8350_gpios {
+	key_vol_up_default: key-vol-up-default-state {
+		pins = "gpio6";
+		function = PMIC_GPIO_FUNC_NORMAL;
+		bias-pull-up;
+		input-enable;
+		power-source = <1>;	/* 1.8 V */
+	};
+};
+
+&pon_pwrkey {
+	status = "okay";
+};
+
+/* vendor: resin is reported as KEY_VOLUMEDOWN (linux,code = <114>) */
+&pon_resin {
+	linux,code = <KEY_VOLUMEDOWN>;
+	status = "okay";
+};
+
+/* Debug console, matches the pin mux of the vendor 2-wire UART (gpio26/27) */
+&uart7 {
+	status = "okay";
+	/* tlmm 不可用：删掉 pinctrl 引用，免得 uart 一直 -EPROBE_DEFER */
+	/delete-property/ pinctrl-0;
+	/delete-property/ pinctrl-names;
+};
+
+&ufs_mem_hc {
+	status = "okay";
+
+	/*
+	 * 注意：不能用 reset-gpios = <&tlmm 210 GPIO_ACTIVE_LOW>。
+	 * 本机 tlmm（pinctrl@f100000）一旦真的 probe 起来就会触发 SError
+	 * 把整机复位（sm8475-tlmm / sm8450-tlmm 两种驱动都一样），所以
+	 * 主线这边暂时让 tlmm 不 probe（sm8475-tlmm 没有驱动时它不会 probe），
+	 * 于是任何依赖 tlmm 的属性都必须去掉，否则 ufshc 会一直 -EPROBE_DEFER。
+	 * /delete-property/ reset-gpios; 之后 UFS 就能正常起来了。
+	 */
+	/delete-property/ reset-gpios;
+
+	vcc-supply = <&pm8350_l7>;
+	vcc-max-microamp = <1100000>;
+	vccq-supply = <&pm8350_l9>;
+	vccq-max-microamp = <1200000>;
+};
+
+&ufs_mem_phy {
+	status = "okay";
+
+	/*
+	 * 上游 sm8475.dtsi 让 PHY 用 UFS HC 提供的 "ufsphy" 复位控制器
+	 * （resets = <&ufs_mem_hc 0>），而 HC 又要用 PHY，于是形成
+	 * phy <-> ufshc 的依赖环（内核打 "Fixed dependency cycle(s)"）。
+	 * 实测 HC 的 ufshcd_pltfrm_init() 一直 -EPROBE_DEFER。
+	 * 这里去掉这个环：PHY 不再依赖 HC 的复位控制器。
+	 * （PHY 自身在 probe 里还有别的复位/初始化，不靠这一条。）
+	 */
+	/delete-property/ resets;
+	/delete-property/ reset-names;
+
+	vdda-phy-supply = <&pm8350_l5>;
+	vdda-pll-supply = <&pm8350c_l10>;
+};
+
+/* USB-C port is USB 2.0 only, eUSB2 PHY + external repeater */
+&usb_1 {
+	qcom,select-utmi-as-pipe-clk;
+	/* tlmm 不可用 -> 不能向 pinctrl 要 pin 状态（否则永远 -EPROBE_DEFER） */
+	/delete-property/ pinctrl-0;
+	/delete-property/ pinctrl-names;
+	status = "okay";
+};
+
+&usb_1_dwc3 {
+	/* peripheral mode keeps the gadget stack available for early debugging */
+	dr_mode = "peripheral";
+	maximum-speed = "high-speed";
+	phys = <&usb_1_hsphy>;
+	phy-names = "usb2-phy";
+	/delete-property/ pinctrl-0;
+	/delete-property/ pinctrl-names;
+};
+
+&usb_1_hsphy {
+	vdd-supply = <&pm8350_l5>;
+	vdda12-supply = <&pm8350c_l10>;
+
+	/*
+	 * 这颗 PHY 是 eUSB2（驱动 phy-qcom-snps-eusb2），init 时必须拿到
+	 * "repeater" 这个 phy，否则直接 -ENODEV：
+	 *   qcom-snps-eusb2-hsphy 88e3000.phy: error -ENODEV: failed to get repeater
+	 * 所以这一行不能删（早期实验删过，结果 PHY 根本不 probe）。
+	 */
+	phys = <&nxp_eusb2_repeater>;
+
+	/delete-property/ pinctrl-0;
+	/delete-property/ pinctrl-names;
+
+	status = "okay";
+};
+
+/*
+ * TODO(display): panel is a 1440x3200 AMOLED driven over 4-lane DSI with
+ * DSC; vendor node qcom,mdss_dsi_l1_38_0c_0a_dsc_cmd.  Enable &mdss,
+ * &mdss_dsi0 and &mdss_dsi0_phy once a panel driver exists, together with:
+ *   display_panel_vci   - fixed 3.0 V, enable on tlmm gpio75
+ *   display_panel_vddio - fixed 1.8 V, enable on tlmm gpio74
+ *   display_panel_vddd  - fixed 1.5 V, enable on tlmm gpio64
+ /*
+ * TLMM —— 必须保持 disabled。
+ *
+ * 三个实验都做过，全部在 boot 早期触发 SError 复位整机（delay ≈ 34 s）：
+ *   1) reg 改成 vendor 的 <0xf000000 0x1000000> + sm8450 驱动 fallback
+ *   2) 保持 sm8450.dtsi 的 <0xf100000 0x300000>，删掉
+ *      interrupt-controller / #interrupt-cells / wakeup-parent，只留 GPIO
+ *   3) 上述两者组合
+ *
+ * 驱动本身完全不碰时钟（pinctrl-msm.c 里没有任何 clk 操作），两个地址也都
+ * 不可访问，说明不是寄存器布局问题。本机运行在 **Gunyah hypervisor** 下
+ * （vendor DT: qcom,gunyah-hypervisor + tlmm-vm-mem-access + guestvm_loader），
+ * TLMM 被 hypervisor 的 stage-2 映射保护，EL1 直接读写即 fault。
+ * vendor 侧是靠 qcom,tlmm-vm-mem-access / SCM 走特殊通道的，mainline 没有
+ * 这套机制，所以在实现之前 tlmm 一律 disable。
+ *
+ * 代价：UART7（console）、触摸、电源键之外的 GPIO、SD 卡检测等依赖 pinctrl
+ * 的设备会停在 -EPROBE_DEFER；但 UFS、PMIC、显示（simpledrm）、串口驱动本身
+ * 都正常。
+ */
+&tlmm {
+	status = "disabled";
+};
+
+/*
+ * TODO(display): panel driver (mdss/dsi) not started yet.
+ * (vendor regulators display_panel_vci/vddio/vddd, all "regulator-boot-on").
+ *
+ * TODO(touch): FTS-type controller over SPI4 (vendor /soc/spi@990000/fts@0,
+ * vendor compatible is the odd "st,spi", firmware st_fts_l1.ftb; the vendor
+ * string suggests FocalTech, worth confirming on the hardware):
+ *   interrupt-parent = <&tlmm>, interrupts = <21 IRQ_TYPE_EDGE_FALLING>
+ *   reset-gpios = <&tlmm 20 GPIO_ACTIVE_LOW>
+ *   vdd-supply = <&pm8350c_l2> (1.8 V)
+ *   avdd-supply = <&pm8350c_l9> (3.3 V)
+ * No mainline driver exists for it yet.
+ *
+ * TODO(WiFi/BT): WCN6856 (QCA6490) on PCIe0
+ * (vendor /soc/qcom,cnss-qca6490@b0000000):
+ *   wlan-en on tlmm gpio80, bt-en on gpio81, sw-ctrl on gpio82
+ *   PMU rails: pmr735a_s2 (aon), pm8350_s11 (dig), pm8350_s10 (io),
+ *              pm8350c_s1 (rfa1), pm8350_s12 (rfa2), pmr735a_s3 (ipa),
+ *              pmr735a_l7 (ant switch)
+ * Needs the WCN6856 PMU description plus the actual firmware from the
+ * vendor partition.
+ */
+/*
+ * PMIC ADC（ADC7，vadc@3100）通道定义 —— 全部照抄 vendor thor DT
+ * （dt/device/thor-fdt.dts 里 vadc@3100 的 39 个通道，这里取有用的 19 个）。
+ *
+ * 之前内核日志里一直有：
+ *   qcom-spmi-adc5 c400000.spmi:pmic@0:adc@3100: error -EINVAL: no channels defined
+ *   qcom-spmi-adc5 ...: probe with driver qcom-spmi-adc5 failed with error -22
+ * 就是因为它一点通道都没定义 —— 于是电池电压/电流、PMIC die 温度、板级热敏电阻
+ * 全都读不到（SoC 侧的 tsens thermal zone 是另一套，那部分本来就正常）。
+ *
+ * 说明：
+ *   - reg 的值就是 vendor 的原始值：高字节是 PMIC SID（0=PMK8350, 1=PM8350,
+ *     3=PM8350B, 4=PMR735A），低字节是 ADC7 通道号
+ *   - 热敏电阻类通道用 ratiometric + hw-settle-time = 200 us（vendor 用的 0xc8）
+ *   - vph_pwr / vbat_sns / usb_in 用 pre-scaling <1 3> 或 <1 16>（vendor 原值）
+ */
+&pmk8350_vadc {
+	status = "okay";
+
+	channel@3 {
+		reg = <0x03>;
+		qcom,pre-scaling = <1 1>;
+		label = "pmk8350_die_temp";
+	};
+
+	channel@103 {
+		reg = <0x103>;
+		qcom,pre-scaling = <1 1>;
+		label = "pm8350_die_temp";
+	};
+
+	channel@18e {
+		reg = <0x18e>;
+		qcom,pre-scaling = <1 3>;
+		label = "pm8350_vph_pwr";
+	};
+
+	channel@303 {
+		reg = <0x303>;
+		qcom,pre-scaling = <1 1>;
+		label = "pm8350b_die_temp";
+	};
+
+	channel@310 {
+		reg = <0x310>;
+		qcom,pre-scaling = <1 1>;
+		label = "pm8350b_chg_temp";
+	};
+
+	channel@311 {
+		reg = <0x311>;
+		qcom,pre-scaling = <1 16>;
+		label = "pm8350b_usb_in_v_div_16";
+	};
+
+	channel@38e {
+		reg = <0x38e>;
+		qcom,pre-scaling = <1 3>;
+		label = "pm8350b_vph_pwr";
+	};
+
+	channel@38f {
+		reg = <0x38f>;
+		qcom,pre-scaling = <1 3>;
+		label = "pm8350b_vbat_sns";
+	};
+
+	channel@403 {
+		reg = <0x403>;
+		qcom,pre-scaling = <1 1>;
+		label = "pmr735a_die_temp";
+	};
+
+	/* ---- 板级热敏电阻（100K pull-up，ratiometric）---- */
+	channel@44 {
+		reg = <0x44>;
+		qcom,ratiometric;
+		qcom,hw-settle-time = <200>;
+		qcom,pre-scaling = <1 1>;
+		label = "pmk8350_xo_therm";
+	};
+
+	channel@144 {
+		reg = <0x144>;
+		qcom,ratiometric;
+		qcom,hw-settle-time = <200>;
+		qcom,pre-scaling = <1 1>;
+		label = "pm8350_msm_therm";
+	};
+
+	channel@145 {
+		reg = <0x145>;
+		qcom,ratiometric;
+		qcom,hw-settle-time = <200>;
+		qcom,pre-scaling = <1 1>;
+		label = "pm8350_cam_flash_therm";
+	};
+
+	channel@146 {
+		reg = <0x146>;
+		qcom,ratiometric;
+		qcom,hw-settle-time = <200>;
+		qcom,pre-scaling = <1 1>;
+		label = "pm8350_hot_pocket_therm";
+	};
+
+	channel@147 {
+		reg = <0x147>;
+		qcom,ratiometric;
+		qcom,hw-settle-time = <200>;
+		qcom,pre-scaling = <1 1>;
+		label = "pm8350_wide_rfc_therm";
+	};
+
+	channel@34b {
+		reg = <0x34b>;
+		qcom,ratiometric;
+		qcom,hw-settle-time = <200>;
+		qcom,pre-scaling = <1 1>;
+		label = "pm8350b_rear_tof_therm";
+	};
+
+	channel@34d {
+		reg = <0x34d>;
+		qcom,ratiometric;
+		qcom,hw-settle-time = <200>;
+		qcom,pre-scaling = <1 1>;
+		label = "pm8350b_cam_therm";
+	};
+
+	channel@44a {
+		reg = <0x44a>;
+		qcom,ratiometric;
+		qcom,hw-settle-time = <200>;
+		qcom,pre-scaling = <1 1>;
+		label = "pm8350b_usb_conn_therm";
+	};
+
+	channel@44b {
+		reg = <0x44b>;
+		qcom,ratiometric;
+		qcom,hw-settle-time = <200>;
+		qcom,pre-scaling = <1 1>;
+		label = "pm8350b_wl_chg_therm";
+	};
+};
+/*
+ * PMIC ADC-TM（adc-tm@3400，ADC7 的硬件阈值监测单元）+ 对外的 thermal zone。
+ *
+ * 作用：把 PMIC 上的板级热敏电阻接成标准 thermal zone，这样 /sys/class/thermal
+ * 里就能直接看到 xo/主板/摄像头/口袋/USB 口的温度（之前只有 SoC 侧 tsens 的 32 个 zone，
+ * 电池和板级温度是看不到的）。
+ *
+ * 通道定义沿用 vendor thor FDT 的 vadc 通道（reg 值见上面的 &pmk8350_vadc），
+ * 语法照抄主线 qcm6490-fairphone-fp5.dts 的写法。adc-tm5-gen2 最多 8 个通道，
+ * 这里挑 6 个最有用的。
+ */
+&pmk8350_adc_tm {
+	status = "okay";
+
+	xo-therm@0 {
+		reg = <0>;
+		io-channels = <&pmk8350_vadc 0x44>;
+		qcom,ratiometric;
+		qcom,hw-settle-time-us = <200>;
+	};
+
+	msm-therm@1 {
+		reg = <1>;
+		io-channels = <&pmk8350_vadc 0x144>;
+		qcom,ratiometric;
+		qcom,hw-settle-time-us = <200>;
+	};
+
+	hot-pocket-therm@2 {
+		reg = <2>;
+		io-channels = <&pmk8350_vadc 0x146>;
+		qcom,ratiometric;
+		qcom,hw-settle-time-us = <200>;
+	};
+
+	cam-flash-therm@3 {
+		reg = <3>;
+		io-channels = <&pmk8350_vadc 0x145>;
+		qcom,ratiometric;
+		qcom,hw-settle-time-us = <200>;
+	};
+
+	usb-conn-therm@4 {
+		reg = <4>;
+		io-channels = <&pmk8350_vadc 0x44a>;
+		qcom,ratiometric;
+		qcom,hw-settle-time-us = <200>;
+	};
+
+	wide-rfc-therm@5 {
+		reg = <5>;
+		io-channels = <&pmk8350_vadc 0x147>;
+		qcom,ratiometric;
+		qcom,hw-settle-time-us = <200>;
+	};
+};
+
+/ {
+	thermal-zones {
+		xo-board-thermal {
+			polling-delay-passive = <0>;
+			thermal-sensors = <&pmk8350_adc_tm 0>;
+
+			trips {
+				active-config0 {
+					temperature = <125000>;
+					hysteresis = <1000>;
+					type = "passive";
+				};
+			};
+		};
+
+		msm-board-thermal {
+			polling-delay-passive = <0>;
+			thermal-sensors = <&pmk8350_adc_tm 1>;
+
+			trips {
+				active-config0 {
+					temperature = <125000>;
+					hysteresis = <1000>;
+					type = "passive";
+				};
+			};
+		};
+
+		hot-pocket-thermal {
+			polling-delay-passive = <0>;
+			thermal-sensors = <&pmk8350_adc_tm 2>;
+
+			trips {
+				active-config0 {
+					temperature = <125000>;
+					hysteresis = <1000>;
+					type = "passive";
+				};
+			};
+		};
+
+		cam-flash-thermal {
+			polling-delay-passive = <0>;
+			thermal-sensors = <&pmk8350_adc_tm 3>;
+
+			trips {
+				active-config0 {
+					temperature = <125000>;
+					hysteresis = <1000>;
+					type = "passive";
+				};
+			};
+		};
+
+		usb-conn-thermal {
+			polling-delay-passive = <0>;
+			thermal-sensors = <&pmk8350_adc_tm 4>;
+
+			trips {
+				active-config0 {
+					temperature = <125000>;
+					hysteresis = <1000>;
+					type = "passive";
+				};
+			};
+		};
+
+		wide-rfc-thermal {
+			polling-delay-passive = <0>;
+			thermal-sensors = <&pmk8350_adc_tm 5>;
+
+			trips {
+				active-config0 {
+					temperature = <125000>;
+					hysteresis = <1000>;
+					type = "passive";
+				};
+			};
+		};
+	};
+};
+/* ---------------------------------------------------------------------
+ * PMK8350 RTC：掉电保持的系统时钟（简单、不依赖 tlmm / 固件）
+ * --------------------------------------------------------------------- */
+&pmk8350_rtc {
+	status = "okay";
+};
+/* ---------------------------------------------------------------------
+ * ADSP（remoteproc / PAS）：解锁 充电/电池(pmic_glink)、Wi-Fi、音频、传感器
+ *   - 内存区域用 vendor 的值（0x9fd00000 + 49MB），主线默认的 0x85e00000 不对
+ *   - 固件从 initramfs 的 /lib/firmware/qcom/sm8450/ 加载（拆分格式 .mdt + .bNN）
+ * --------------------------------------------------------------------- */
+&adsp_mem {
+	reg = <0x0 0x9fd00000 0x0 0x3100000>;
+};
+
+&remoteproc_adsp {
+	status = "okay";
+	firmware-name = "qcom/sm8450/adsp.mdt";
+};
+/* ---------------------------------------------------------------------
+ * PMIC GLINK：充电/电池（qcom_battmgr）的上层节点
+ *   顶层节点，配合 ADSP 的 PMIC_RTR_ADSP_APPS 通道；pmic_glink 核心驱动
+ *   会据此创建 pmic_glink.power_supply 等辅助设备。
+ * --------------------------------------------------------------------- */
+/ {
+	pmic-glink {
+		compatible = "qcom,pmic-glink";
+		#address-cells = <1>;
+		#size-cells = <0>;
+	};
+};
+/* ---------------------------------------------------------------------
+ * Wi-Fi：PCIe1 + WCN6855 (qca6490)
+ *   perst/wake/pinctrl 都指向 tlmm（本机 tlmm 不可用，会永久 defer），用
+ *   /delete-property/ 删掉；供电轨由 ABL 保持常开，这里给固定 regulator。
+ *   固件在 initramfs 的 /lib/firmware/ath11k/WCN6855/hw2.0/
+ * --------------------------------------------------------------------- */
+/ {
+	wifi_3v3: regulator-wifi-3v3 {
+		compatible = "regulator-fixed";
+		regulator-name = "wifi-3v3";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		regulator-boot-on;
+		regulator-always-on;
+	};
+};
+
+/*
+ * 注意：本机一使能 pcie1 就会 panic（同一内核去掉这两个节点可正常启动，
+ * 现象与 tlmm 被 Gunyah 保护时一致）。所以默认保持 disabled，
+ * 需要研究 Wi-Fi 时再把 status 改成 okay 做实验。
+ */
+&pcie1 {
+	status = "disabled";
+	/delete-property/ perst-gpios;
+	/delete-property/ wake-gpios;
+	/delete-property/ pinctrl-0;
+	/delete-property/ pinctrl-names;
+};
+
+&pcie1_phy {
+	status = "disabled";
+};
+/* ---------------------------------------------------------------------
+ * 音频（第一步）：LPASS 宏 + SoundWire 总线
+ *   扬声器使能脚有一部分在 tlmm（不可用），所以删掉 swr 的 pinctrl 引用。
+ *   机器驱动（sound card）和 WSA883x codec 节点下一步再加。
+ * --------------------------------------------------------------------- */
+&wsamacro {
+	status = "okay";
+};
+
+&wsa2macro {
+	status = "okay";
+};
+
+&rxmacro {
+	status = "okay";
+};
+
+&txmacro {
+	status = "okay";
+};
+
+&swr4 {
+	status = "okay";
+	/delete-property/ pinctrl-0;
+	/delete-property/ pinctrl-names;
+};
+
+&swr1 {
+	status = "okay";
+	/delete-property/ pinctrl-0;
+	/delete-property/ pinctrl-names;
+};
+/* GPU 测试变体：启用 Adreno 730 + GMU + 显示控制器(仅为了 component 主设备) */
+&gpu { status = "okay"; };
+&gmu { status = "okay"; };
+&gpucc { status = "okay"; };
+&adreno_smmu { status = "okay"; };
+&mdss { status = "okay"; };
+&mdss_mdp { status = "okay"; };
+&dispcc { status = "okay"; };
+&mdss_dsi0 { status = "okay"; };
+&mdss_dsi0_phy { status = "okay"; };

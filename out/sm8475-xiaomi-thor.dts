@@ -947,3 +947,40 @@
 	/delete-property/ pinctrl-0;
 	/delete-property/ pinctrl-names;
 };
+/* ---------------------------------------------------------------------
+ * GPU：Adreno 730 (A730) + GMU
+ *   - 显示控制器（mdss/mdp/dispcc）必须启用：它是 msm DRM 的 component 主设备，
+ *     GPU 作为 component 绑定到它（否则 adreno 一直 defer）
+ *   - 不启用 DSI/面板（面板问题另说），GPU 仍可作为 render node 用于离屏渲染/计算
+ *   - 固件：qcom/a730_sqe.fw / qcom/gmu_gen70000.bin / qcom/a730_zap.mdt
+ *     （从手机 /vendor/firmware 拉取，见 scripts/pull_gpu_fw.sh）
+ *   - 注：a730_gmu_build_freq_table 会打印 "GMU frequency table is being truncated"
+ *     的 warning，属于 OPP 表条目数与 GMU 带宽表不一致，不影响使用
+ * --------------------------------------------------------------------- */
+&gpu {
+	status = "okay";
+};
+
+&gmu {
+	status = "okay";
+};
+
+&gpucc {
+	status = "okay";
+};
+
+&adreno_smmu {
+	status = "okay";
+};
+
+&mdss {
+	status = "okay";
+};
+
+&mdss_mdp {
+	status = "okay";
+};
+
+&dispcc {
+	status = "okay";
+};
