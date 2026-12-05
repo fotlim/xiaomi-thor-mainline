@@ -1,0 +1,389 @@
+gadget port = COM5
+ramlog
+
+
+ramlog: mem=4 mmap=281473091649536
+
+magic=1313817426 pos=66335 dsize=262128
+
+---- log ----
+
+0xec/0x100
+[    0.584198] Modules linked in:
+[    0.584202] 
+[    0.584210] CPU: 5 UID: 0 PID: 71 Comm: kworker/u32:3 Tainted: G S      W          6.14.0 #46
+[    0.584219] Tainted: [S]=CPU_OUT_OF_SPEC, [W]=WARN
+[    0.584225] Hardware name: Xiaomi 12S Ultra (DT)
+[    0.584231] Workqueue: events_unbound deferred_probe_work_func
+[    0.584241] 
+[    0.584246] pstate: 61400005 (nZCv daif +PAN -UAO -TCO +DIT -SSBS BTYPE=--)
+[    0.584253] pc : a6xx_gmu_build_freq_table+0xec/0x100
+[    0.584263] lr : a6xx_gmu_build_freq_table+0xec/0x100
+[    0.584271] sp : ffff800083f2b280
+[    0.584276] x29: ffff800083f2b290
+[    0.584280]  x28: ffff0007816d95c8
+[    0.584286]  x27: ffff0007816d9710
+[    0.584291] 
+[    0.584295] x26: ffff0007816d9920
+[    0.584300]  x25: ffff800081ef1568
+[    0.584305]  x24: 00000000000000b7
+[    0.584310] 
+[    0.584314] x23: ffff000781037810
+[    0.584320]  x22: 0000000000000017
+[    0.584325]  x21: ffff0007816d9710
+[    0.584330] 
+[    0.584334] x20: 0000000000000001
+[    0.584339]  x19: 0000000000000010
+[    0.584343]  x18: 00000000ffffffff
+[    0.584348] 
+[    0.584352] x17: ffff800083f2a910
+[    0.584357]  x16: ffff800083f2a92d
+[    0.584362]  x15: ffff800103f2ae67
+[    0.584366] 
+[    0.584370] x14: 0000000000000000
+[    0.584375]  x13: ffff800082bb0620
+[    0.584379]  x12: 0000000000000816
+[    0.584384] 
+[    0.584388] x11: 00000000000002b2
+[    0.584393]  x10: ffff800082c08620
+[    0.584398]  x9 : ffff800082bb0620
+[    0.584403] 
+[    0.584407] x8 : 00000000ffffefff
+[    0.584412]  x7 : ffff800082c08620
+[    0.584416]  x6 : 0000000000000000
+[    0.584421] 
+[    0.584425] x5 : 80000000fffff000
+[    0.584430]  x4 : 0000000000000fff
+[    0.584435]  x3 : 0000000000000000
+[    0.584440] 
+[    0.584444] x2 : 0000000000000000
+[    0.584449]  x1 : 0000000000000000
+[    0.584453]  x0 : ffff000781139140
+[    0.584458] 
+[    0.584462] Call trace:
+[    0.584468]  a6xx_gmu_build_freq_table+0xec/0x100 (P)
+[    0.584478]  a6xx_gmu_init+0x47c/0x1114
+[    0.584484]  a6xx_gpu_init+0x21c/0x98c
+[    0.584492]  adreno_bind+0x274/0x334
+[    0.584499]  component_bind_all+0x118/0x248
+[    0.584508]  msm_drm_bind+0x1c4/0x3e4
+[    0.584516]  try_to_bring_up_aggregate_device+0x168/0x1d4
+[    0.584524]  __component_add+0xa4/0x170
+[    0.584531]  component_add+0x14/0x20
+[    0.584538]  dsi_dev_attach+0x20/0x2c
+[    0.584546]  dsi_host_attach+0x58/0x98
+[    0.584553]  mipi_dsi_attach+0x30/0x54
+[    0.584561]  l138_probe+0x16c/0x244
+[    0.584568]  mipi_dsi_drv_probe+0x20/0x2c
+[    0.584575]  really_probe+0xbc/0x298
+[    0.584583]  __driver_probe_device+0x78/0x12c
+[    0.584591]  driver_probe_device+0x40/0x160
+[    0.584598]  __device_attach_driver+0xb8/0x134
+[    0.584605]  bus_for_each_drv+0x84/0xe4
+[    0.584611]  __device_attach+0xac/0x1b8
+[    0.584618]  device_initial_probe+0x14/0x20
+[    0.584625]  bus_probe_device+0xa8/0xac
+[    0.584632]  device_add+0x598/0x758
+[    0.584638]  mipi_dsi_device_register_full+0x108/0x1c8
+[    0.584646]  mipi_dsi_host_register+0xa8/0x1b0
+[    0.584654]  msm_dsi_host_register+0x40/0x5c
+[    0.584663]  msm_dsi_manager_register+0x130/0x244
+[    0.584670]  dsi_dev_probe+0x178/0x210
+[    0.584678]  platform_probe+0x68/0xdc
+[    0.584686]  really_probe+0xbc/0x298
+[    0.584693]  __driver_probe_device+0x78/0x12c
+[    0.584701]  driver_probe_device+0x40/0x160
+[    0.584708]  __device_attach_driver+0xb8/0x134
+[    0.584715]  bus_for_each_drv+0x84/0xe4
+[    0.584721]  __device_attach+0xac/0x1b8
+[    0.584728]  device_initial_probe+0x14/0x20
+[    0.584735]  bus_probe_device+0xa8/0xac
+[    0.584742]  deferred_probe_work_func+0x88/0xc0
+[    0.584749]  process_one_work+0x150/0x294
+[    0.584758]  worker_thread+0x2dc/0x3dc
+[    0.584765]  kthread+0x134/0x208
+[    0.584773]  ret_from_fork+0x10/0x20
+[    0.584780] ---[ end trace 0000000000000000 ]---
+[    0.588540] msm_dpu ae01000.display-controller: bound 3d00000.gpu (ops a3xx_ops)
+[    0.598988]  sdc: sdc1 sdc2 sdc3 sdc4 sdc5
+[    0.599249]  sdd: sdd1 sdd2 sdd3 sdd4 sdd5
+[    0.599380]  sdb: sdb1 sdb2 sdb3 sdb4 sdb5
+[    0.599601] sd 0:0:0:3: [sdd] Attached SCSI disk
+[    0.599657] sd 0:0:0:2: [sdc] Attached SCSI disk
+[    0.599832] sd 0:0:0:1: [sdb] Attached SCSI disk
+[    0.599880]  sda: sda1 sda2 sda3 sda4 sda5 sda6 sda7 sda8 sda9 sda10 sda11 sda12 sda13 sda14 sda15 sda16 sda17 sda18 sda19 sda20 sda21 sda22 sda23 sda24 sda25 sda26 sda27 sda28 sda29 sda30 sda31 sda32 sda33 sda34 sda35 sda36
+[    0.601553] [drm:dpu_kms_hw_init:1156] dpu hardware revision:0x80050000
+[    0.604526] [drm] Initialized msm 1.12.0 for ae01000.display-controller on minor 1
+[    0.604597] msm_dpu ae01000.display-controller: [drm:adreno_request_fw] loaded qcom/a730_sqe.fw from new location
+[    0.604643] msm_dpu ae01000.display-controller: [drm:adreno_request_fw] loaded qcom/gmu_gen70000.bin from new location
+[    0.606148] [drm] Loaded GMU firmware v4.0.7
+[    0.608676] sd 0:0:0:0: [sda] Attached SCSI disk
+[    0.612514]  sde: sde1 sde2 sde3 sde4 sde5 sde6 sde7 sde8 sde9 sde10 sde11 sde12 sde13 sde14 sde15 sde16 sde17 sde18 sde19 sde20 sde21 sde22 sde23 sde24 sde25 sde26 sde27 sde28 sde29 sde30 sde31 sde32 sde33 sde34 sde35 sde36 sde37 sde38 sde39 sde40 sde41 sde42 sde43 sde44 sde45 sde46 sde47 sde48 sde49 sde50 sde51 sde52 sde53 sde54 sde55 sde56 sde57 sde58 sde59 sde60 sde61 sde62 sde63 sde64 sde65 sde66 sde67 sde68 sde69 sde70 sde71 sde72 sde73 sde74 sde75 sde76
+[    0.613192]  sdf: sdf1 sdf2 sdf3 sdf4 sdf5 sdf6
+[    0.616159] sd 0:0:0:5: [sdf] Attached SCSI disk
+[    0.630259] sd 0:0:0:4: [sde] Attached SCSI disk
+[    0.669558] msm_dpu ae01000.display-controller: [drm:adreno_request_fw] loaded qcom/a730_zap.mdt from new location
+[    0.694498] msm_dpu ae01000.display-controller: [drm] fb0: msmdrmfb frame buffer device
+[    0.694834] panel-xiaomi-l138-v4 ae94000.dsi.0: xiaomi l138 panel probed (1440x3200, DSC 10bpc/8bpp)
+[    0.695383] thor-dsi-mgr: bridge_pre_enable
+[    0.695402] thor-dsi-mgr: bridge_power_on
+[    0.695870] remoteproc remoteproc0: remote processor adsp is now up
+[    0.697331] thor-phy: T1=14 T2=05 T3=06 T4=1f T5=1f T6=05 T7=05 T8=03 T9=02 T10=04 T11=00 T12=13 T13=15 LANE_CTRL0=1f GLBL=00
+[    0.697413] thor-dsi: power_on enter (power_on=0)
+[    0.697931] thor-pps-bytes:
+[    0.697934]  11
+[    0.697937]  00
+[    0.697940]  00
+[    0.697943]  ab
+[    0.697945]  30
+[    0.697948]  80
+[    0.697951]  0c
+[    0.697953]  80
+[    0.697956]  05
+[    0.697959]  a0
+[    0.697961]  00
+[    0.697964]  19
+[    0.697967]  02
+[    0.697969]  d0
+[    0.697972]  02
+[    0.697974]  d0
+[    0.697977]  02
+[    0.697987]  00
+[    0.697990]  02
+[    0.697993]  68
+[    0.697995]  00
+[    0.697998]  20
+[    0.698000]  02
+[    0.698003]  be
+[    0.698006]  00
+[    0.698008]  0a
+[    0.698011]  00
+[    0.698013]  0c
+[    0.698016]  04
+[    0.698019]  00
+[    0.698021]  03
+[    0.698024]  0d
+[    0.698026]  18
+[    0.698029]  00
+[    0.698032]  10
+[    0.698035]  f0
+[    0.698037]  07
+[    0.698042]  10
+[    0.698049]  20
+[    0.698055]  00
+[    0.698062]  06
+[    0.698068]  0f
+[    0.698077]  0f
+[    0.698091]  33
+[    0.698102]  0e
+[    0.698113]  1c
+[    0.698125]  2a
+[    0.698133]  38
+[    0.698143]  46
+[    0.698154]  54
+[    0.698165]  62
+[    0.698176]  69
+[    0.698183]  70
+[    0.698189]  77
+[    0.698195]  79
+[    0.698202]  7b
+[    0.698208]  7d
+[    0.698214]  7e
+[    0.698220]  01
+[    0.698226]  02
+[    0.698233]  22
+[    0.698239]  00
+[    0.698247]  2a
+[    0.698258]  40
+[    0.698269]  2a
+[    0.698280]  be
+[    0.698291]  3a
+[    0.698302]  fc
+[    0.698313]  3a
+[    0.698323]  fa
+[    0.698335]  3a
+[    0.698345]  f8
+[    0.698357]  3b
+[    0.698368]  38
+[    0.698379]  3b
+[    0.698390]  78
+[    0.698401]  3b
+[    0.698411]  b6
+[    0.698422]  4b
+[    0.698433]  f6
+[    0.698444]  4c
+[    0.698454]  34
+[    0.698464]  4c
+[    0.698470]  74
+[    0.698476]  5c
+[    0.698482]  74
+[    0.698488]  8c
+[    0.698494]  f4
+[    0.698500]  00
+[    0.698506]  00
+[    0.698512]  00
+[    0.698518]  00
+[    0.698525]  00
+[    0.698531]  00
+[    0.698537]  00
+[    0.698543]  00
+[    0.698548]  00
+[    0.698555]  00
+[    0.698561]  00
+[    0.698567]  00
+[    0.698573]  00
+[    0.698578]  00
+[    0.698584]  00
+[    0.698590]  00
+[    0.698596]  00
+[    0.698602]  00
+[    0.698608]  00
+[    0.698614]  00
+[    0.698620]  00
+[    0.698626]  00
+[    0.698632]  00
+[    0.698639]  00
+[    0.698644]  00
+[    0.698650]  00
+[    0.698656]  00
+[    0.698662]  00
+[    0.698668]  00
+[    0.698674]  00
+[    0.698680]  00
+[    0.698686]  00
+[    0.698692]  00
+[    0.698698]  00
+[    0.698704]  00
+[    0.698710]  00
+[    0.698717]  00
+[    0.698723]  00
+[    0.698729]  00
+[    0.698735]  00
+[    0.698740] 
+[    0.698747] thor-dsc-final: slice=720x25 chunk=720 bpc=10 bpp=128 lbd=11 xmit=512 dec=616 scale_init=32 incr=702 decr=10 flbpg=12 nflbpg=1024 slbpg=781 init_off=6144 final_off=4336 rc_model=8192 ret=0
+[    0.698766] thor-dsc-timing: cmd=0 hdisplay=1440 slice_per_intf=2 total_bytes=1440 bytes_per_pkt=720 eol=0 pkt_per_line=2
+[    0.701468] qcom-snps-eusb2-hsphy 88e3000.phy: Registered Qcom-eUSB2 phy
+[    0.702306] dwc3 a600000.usb: Adding to iommu group 8
+[    0.704314] qcom-i2c-eusb2-repeater 0-004f: eUSB2 repeater version = 0xa1
+[    0.704321] qcom-i2c-eusb2-repeater 0-004f: eUSB2 repeater init
+[    0.706791] qcom,apr 3000000.remoteproc:glink-edge.adsp_apps.-1.-1: Adding APR/GPR dev: gprsvc:service:2:1
+[    0.726007] thor-dsi: ctrl_enable CTRL=000001f1 LANE_STATUS=00001f0f
+[    0.731504] qcom-i2c-eusb2-repeater 0-004f: Set phy mode to usb device
+[    0.732221] thor-push: cmd_dma_done=1
+[    0.732409] thor-push: cmd_dma_done=2
+[    0.732585] thor-push: cmd_dma_done=3
+[    0.732758] thor-push: cmd_dma_done=4
+[    0.736376] input: gpio-keys as /devices/platform/gpio-keys/input/input0
+[    0.738081] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[    0.739578] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[    0.740279] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[    0.740357] clk: Disabling unused clocks
+[    0.740931] PM: genpd: Disabling unused power domains
+[    0.740988] ALSA device list:
+[    0.741005]   No soundcards found.
+[    0.742079] platform regulatory.0: Direct firmware load for regulatory.db failed with error -2
+[    0.742109] cfg80211: failed to load regulatory.db
+[    0.750826] Freeing unused kernel memory: 11264K
+[    0.750909] Run /init as init process
+[    0.750926]   with arguments:
+[    0.750940]     /init
+[    0.750953]   with environment:
+[    0.750967]     HOME=/
+[    0.750980]     TERM=linux
+[    0.750993]     fbcon=font:TER16x32
+[    0.777288] udc a600000.usb: UDC had already started
+[    0.889572] [drm:dpu_encoder_prep_dsc:2084] thor-dpu-dsc: slices_this_frame=2 intf_ip_w=1440 enc_ip_w=1440 initial_lines=2 mode=0x6 slice=720x25
+[    0.890004] thor-dsi-err: isr=ab20aa00 CTRL=000001f3 STATUS0=00000008 LANE_STATUS=00001f0f SWAP=00000000 TRIG=00001004 DMA_CTRL=14000000 STREAM0_CTRL=00000000 STREAM0_TOTAL=00000000 TIMEOUT=00000000 CLK_STATUS=008047c3
+[    0.890402] dsi_err_worker: status=4
+[    0.891071] dsi_err_worker: status=4
+[    0.891740] dsi_err_worker: status=4
+[    0.892421] dsi_err_worker: status=4
+[    0.893134] dsi_err_worker: status=4
+[    0.893830] dsi_err_worker: status=4
+[    0.894140] dsi_err_worker: status=4
+[    0.895137] dsi_err_worker: status=4
+[    0.896412] dsi_err_worker: status=4
+[    0.897677] dsi_err_worker: status=4
+[    1.554237] random: crng init done
+[    5.854126] qcom-apm gprsvc:service:2:1: CMD timeout for [1001021] opcode
+[    5.873423] q6apm-dai 3000000.remoteproc:glink-edge:gpr:service@1:dais: Adding to iommu group 9
+[    5.893999] dsi_err_worker: 89637 callbacks suppressed
+[    5.894009] dsi_err_worker: status=4
+[    5.894073] dsi_err_worker: status=4
+[    5.894118] dsi_err_worker: status=4
+[    5.894173] dsi_err_worker: status=4
+[    5.894214] dsi_err_worker: status=4
+[    5.894258] dsi_err_worker: status=4
+[    5.894299] dsi_err_worker: status=4
+[    5.894341] dsi_err_worker: status=4
+[    5.894383] dsi_err_worker: status=4
+[    5.894425] dsi_err_worker: status=4
+[    5.903220] qcom,apr 3000000.remoteproc:glink-edge.adsp_apps.-1.-1: Adding APR/GPR dev: gprsvc:service:2:2
+[   10.898084] dsi_err_worker: 58335 callbacks suppressed
+[   10.898107] dsi_err_worker: status=4
+[   10.898727] dsi_err_worker: status=4
+[   10.899409] dsi_err_worker: status=4
+[   10.900083] dsi_err_worker: status=4
+[   10.900756] dsi_err_worker: status=4
+[   10.901425] dsi_err_worker: status=4
+[   10.902104] dsi_err_worker: status=4
+[   10.902776] dsi_err_worker: status=4
+[   10.903452] dsi_err_worker: status=4
+[   10.904139] dsi_err_worker: status=4
+[   10.974274] qcom-apm gprsvc:service:2:1: CMD timeout for [1001021] opcode
+[   15.902040] dsi_err_worker: 173778 callbacks suppressed
+[   15.902048] dsi_err_worker: status=4
+[   15.902108] dsi_err_worker: status=4
+[   15.902150] dsi_err_worker: status=4
+[   15.902190] dsi_err_worker: status=4
+[   15.902229] dsi_err_worker: status=4
+[   15.902268] dsi_err_worker: status=4
+[   15.902307] dsi_err_worker: status=4
+[   15.902347] dsi_err_worker: status=4
+[   15.902386] dsi_err_worker: status=4
+[   15.902425] dsi_err_worker: status=4
+[   16.094357] qcom-apm gprsvc:service:2:1: CMD timeout for [1001021] opcode
+[   16.094786] platform 31e0000.codec: deferred probe pending: wsa_macro: unable to get macro clock
+[   16.094837] platform 3240000.codec: deferred probe pending: wsa_macro: unable to get macro clock
+[   16.094873] platform 3200000.codec: deferred probe pending: rx_macro: unable to get macro clock
+[   16.094907] platform 3220000.codec: deferred probe pending: tx_macro: unable to get macro clock
+[   16.094941] aprbus gprsvc:service:2:2: deferred probe pending: (rworker: status=4
+[   30.914289] dsi_err_worker: status=4
+[   30.914413] dsi_err_worker: status=4
+[   30.914599] dsi_err_worker: status=4
+[   30.915331] dsi_err_worker: status=4
+[   30.916017] dsi_err_worker: status=4
+[   30.916711] dsi_err_worker: status=4
+[   30.917394] dsi_err_worker: status=4
+[   30.918085] dsi_err_worker: status=4
+[   30.918771] dsi_err_worker: status=4
+[   35.918059] dsi_err_worker: 50449 callbacks suppressed
+[   35.918087] dsi_err_worker: status=4
+[   35.918276] dsi_err_worker: status=4
+[   35.918399] dsi_err_worker: status=4
+[   35.918588] dsi_err_worker: status=4
+[   35.919379] dsi_err_worker: status=4
+[   35.920051] dsi_err_worker: status=4
+[   35.920728] dsi_err_worker: status=4
+[   35.921399] dsi_err_worker: status=4
+[   35.922083] dsi_err_worker: status=4
+[   35.922740] dsi_err_worker: status=4
+[   40.922048] dsi_err_worker: 68603 callbacks suppressed
+[   40.922074] dsi_err_worker: status=4
+[   40.922259] dsi_err_worker: status=4
+[   40.922383] dsi_err_worker: status=4
+[   40.922584] dsi_err_worker: status=4
+[   40.923402] dsi_err_worker: status=4
+[   40.924105] dsi_err_worker: status=4
+[   40.924798] dsi_err_worker: status=4
+[   40.925493] dsi_err_worker: status=4
+[   40.926177] dsi_err_worker: status=4
+[   40.926863] dsi_err_worker: status=4
+
+
+---- end ----
+
+]
+
+thor> 
+
