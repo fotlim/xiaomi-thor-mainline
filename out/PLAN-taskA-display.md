@@ -99,7 +99,14 @@ mainline 里 DPU 的 DSC 输出进的是 ping‑pong 硬件通路，**没有落�
 - `dpu_encoder_phys_cmd.c`：`trigger_start` 里那段 `set_frame_dma(fb_paddr, w*h)` 指向原始 fb。
 - 面板：`dpu_hw_dsc.c/.h`（DPU DSC）、`dpu_hw_cwb.c/.h`（CWB mux，含 `struct dpu_hw_cwb`/
   `config_cwb`）**都在 6.14 树里**；但 `catalog/dpu_8_1_sm8450.h` **只定义了 `pingpong_cwb_0/1`，
-  没有 `.cwb` 数组 / `.cwb_count`** ⇒ CWB 未接线。
+  没有 `.cwb` 数组 / `.cwb_count`** ⇒ CWB 未接线。（**补充**：连 `sa8775p` 的 6.14 catalog 也没有
+  `.cwb`——完整 CWB 是 6.15 才接线的，且用途是"clone/录屏到 WB 连接器"，**不是**喂 cmd‑DSI 的源，
+  所以不能指望"rebase CWB 系列"直接解决本问题。）
+- **交付镜像现状（真机实测）**：`/dev/dri` 有 `card1`+`renderD128`；`/sys/class/drm` 有
+  **`card1-Writeback-1`（DPU 写回连接器可用）**，但 `/proc/fb` 为空、**无 DSI/面板连接器**。
+  ⇒ 交付镜像只开 GPU+写回、未开面板。**做显示实验需另用"面板已启用"的镜像/DTB（见 `out/experiments/`
+  的 `thor-panel*.dtb` / `Image-thor-614v*`）**；好消息是可用 Writeback 连接器在"不看屏"的情况下
+  验证 DPU→DRAM 写回。
 
 ### 7.2 待做（按顺序）
 1. **给 `catalog/dpu_8_1_sm8450.h` 接线 CWB**：参照 `catalog/dpu_8_4_sa8775p.h` 的

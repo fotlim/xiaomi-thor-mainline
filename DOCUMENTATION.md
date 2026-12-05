@@ -129,9 +129,14 @@ New-NetNat -Name thorUSB -InternalIPInterfaceAddressPrefix 192.168.42.0/24
 ### 5.1 显示面板
 * 面板 `xiaomi,l1-38-0c-0a`：**cmd‑mode**，1440×3200，10bit，DSC（slice 720×25 ×2）。
 * 已证明 **DSI→面板 链路正常**（用 DSI 内部测试图案，能看到正确的 2‑slice 几何分界）。
-* 卡点：cmd‑mode 下 DSC 压缩帧需要 **DPU 写进 DRAM、DSI 再从该缓冲取**，而主线**没有这条
-  "压缩帧落内存"的路径**，也没有任何 cmd‑mode + DSC 的参考实现（主线只有 video‑mode DSC，
-  如 sc8280xp 笔记本）。video‑mode 试过：面板是纯 cmd‑mode，会 MDP FIFO underflow，不通。
+* 卡点：主线 cmd‑mode 用"命令 DMA 从内存帧缓冲取一帧发给面板"（`FROM_FRAME_BUFFER` +
+  `CMD_MDP_STREAM0`），但**没有任何环节把 DSC 压缩后的码流写进这块 DRAM 缓冲**（DPU 的 DSC 输出
+  进的是 ping‑pong 硬件通路）。本地补丁把命令 DMA 指向了原始 app framebuffer（RGB），所以读到的是
+  未压缩像素 → 面板按 DSC 解必然花屏（v22/v24 现象）。
+* 主线**确有** cmd‑mode+DSC 的代码路径（`dsi_update_dsc_timing`/`CMD_MDP_STREAM0`，且 Pixel 3 的
+  sw43408 就是 cmd‑mode DSC 面板），所以不是"无参考"。真正的缺口是"谁把压缩帧落到 DSI 读的内存"。
+* 出路：让 DPU 把（含 DSC 的）帧写进一块 DRAM 缓冲再让 DSI 命令 DMA 指向它 —— 即 DPU writeback/CWB
+  或等效路径。详见 `out/PLAN-taskA-display.md`。video‑mode 已排除（面板纯 cmd‑mode，MDP FIFO underflow）。
 
 ### 5.2 音频
 * 已把驱动（q6apm/q6prm、LPASS 宏、SoundWire、WSA883x）全部编入，`apr.c` 还打了"PD 未 UP 也注册"的旁路补丁。
