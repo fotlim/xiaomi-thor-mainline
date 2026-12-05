@@ -86,6 +86,8 @@ static inline s64 sc6(s64 n, s64 a, s64 b, s64 c, s64 d, s64 e, s64 f)
 }
 
 #define SYS_clone      220
+#define SYS_execve     221
+#define SYS_dup3       24
 #define SYS_mmap       222
 #define SYS_wait4      260
 #define SYS_exit       93
@@ -1309,6 +1311,26 @@ void _start(void)
 				putn(cr);
 				put("\r\n");
 				sc1(SYS_close, fd);
+			} else if (seq(line, "dt")) {
+				s64 pid = sc5(SYS_clone, 17, 0, 0, 0, 0);
+				if (pid == 0) {
+					char *av[2];
+					char *ep[1];
+					sc3(SYS_dup3, gfd, 1, 0);
+					sc3(SYS_dup3, gfd, 2, 0);
+					av[0] = (char *)"/drmtest";
+					av[1] = 0;
+					ep[0] = 0;
+					sc3(SYS_execve, (s64)"/drmtest", (s64)av, (s64)ep);
+					put("[execve fail]\r\n");
+					sc1(SYS_exit, 127);
+					for (;;)
+						slp_ms(1000);
+				} else {
+					long st = 0;
+					sc4(SYS_wait4, -1, (s64)&st, 0, 0);
+					put("[drmtest done]\r\n");
+				}
 			} else if (seq(line, "cat")) {
 				cat_path(arg, 0);
 			} else if (seq(line, "catf")) {

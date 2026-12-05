@@ -246,6 +246,35 @@ msm 的 fbdev 不做 deferred-IO 刷新。所以：
 2. 若彩色内容能正确上屏 → 基本大功告成（embedded 路可走）；若花屏 → 回到 DSC 数据源问题。
 3. 这一步是人眼可判定的最小闭环，值得先做。
 
+## 12. Round7 突破：DRM 提交工具打通，DPU 真实出帧（33 帧 / 0 underrun）
+
+写了 `scripts/drmtest.c`（libdrm-free，裸 DRM uapi ioctl）：open card1 → set_master →
+GETRESOURCES/GETCONNECTOR/GETENCODER → 建两块 dumb buffer 填 8 色彩条（相位错开）→ ADDFB →
+SETCRTC → 30 次 PAGE_FLIP 交替。编译成静态 aarch64，由 E4 打进 initramfs 根 `/drmtest`；
+init_p186 新增 `dt` 命令（fork→dup gfd→execve /drmtest）。
+
+真机（`thor-r7b.img` = Image-thor-r5sp + nofb-dtb(spp2,bpc10) + drmtest）：
+```
+res: crtc=2 conn=1 enc=2 ; conn 33 connected mode=1440x3200 clock=296832
+encoder 32 crtc=88 ; fb92/fb93 pitch=5760 ; SETCRTC ok ; 30 flips issued
+encoder-0: frame_done_cnt: 34 (起始 1)   underrun: 0   fps:25
+crtc-0:    total_framecount: 34
+```
+⇒ **SETCRTC + 30 次 page-flip 被 DPU 真正消化成 ~33 帧，全程 underrun=0、无 DSI 错误。**
+DPU→DSI→面板送帧通路**已经按需工作**（此前只是没有 DRM 客户端去 commit）。
+**唯一未定＝屏上内容是否正确（需人眼）**：现在工具会往面板推"8 条相位交错的彩色竖条并移动"，
+人眼一看即知——**移动彩条=成功；花屏/黑=还需查 DSC 解码**。
+
+### 结论
+- 显示"能送帧"已客观证实（33 帧/0 underrun）。之前所有"打不通"的根因其实是**缺一个能提交 DRM 帧的
+  用户态客户端**（msm fbdev 不 refresh，fb 写入不进 commit），而不是 DPU 完全不出帧。
+- 下一步就差**人眼确认** + 若花屏再查 DSC 编码/包化（spp/widebus 等已在位）。
+
+### 复现/验收
+1. `fastboot boot thor-r7b.img`（nofb+spp2+bpc10+drmtest）
+2. 串口发 `dt`
+3. 看屏：8 条彩色竖条（随 flip 移动）＝显示打通；否则看 `thor-dsi-err`/underrun。
+
 ## 10. Round4 决定性验证（2026-12-05 傍晚）：nofb 确实不喂帧 + CDM 才是 vendor 正解
 
 ### 10.1 加 `DSI_IRQ_CMD_MDP_DONE` 计数器，真机实测
