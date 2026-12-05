@@ -124,8 +124,51 @@ mainline 里 DPU 的 DSC 输出进的是 ping‑pong 硬件通路，**没有落�
    `S0_CTRL/S0_TOTAL` 非 0、DSC `CCOMP/CCOMP2` 正确、`cmd_dma_done` 心跳在涨、无 DSI ERROR。
 6. **真机闭环**：`fbbars` 看 8 条黑白竖条（需用户看屏）。
 
-### 7.3 风险
+## 7.3 风险
 - 改 CWB/DSC 时序写错→花屏/黑，但不会砖机（`fastboot boot` 内存引导，重启回 Android）。
 - CWB 系列在 6.15 才合入完整版；本机 6.14 有 `dpu_hw_cwb.c` 但若需 v6 系列的 `dpu_rm` 重构，
   要评估 backport 工作量（参考 Jessica Zhang v6 14 patch / Jun Nie quad-pipe v1）。
+
+## 8. ★★ 本轮重大进展：显示 bring-up 已修复（2026-12-05，真机验证）
+
+### 8.1 根因：DTB 缺 OF-graph 端口连线 → `dsi_bind` 返回 -19
+用 `ZE7` 造的面板 DTB（往 `&mdss_dsi0` 下塞 `panel@0`）虽然面板能 probe，但日志报：
+```
+msm_dpu ae01000.display-controller: failed to bind ae94000.dsi (ops dsi_ops): -19
+msm_dpu ae01000.display-controller: adev bind failed: -19
+```
+定位：`dsi.c:dsi_bind()` 里 `devm_drm_of_get_bridge(dev, of_node, 1, 0)` 取 **DSI 的输出端口
+port@1** 对应的 bridge；如果 DTB 里没有把 panel 连到 DSI 的 `mdss_dsi0_out`（endpoint 无
+remote-endpoint），就返回 `-ENODEV(-19)` → 整个 DRM 不初始化（只剩 bootloader 的 simpledrm）。
+`sm8450.dtsi` 的 `mdss_dsi0` 已定义 `port@0→dpu_intf1_out`、`port@1(mdss_dsi0_out 空)`；
+**只要在 board DTS 里补 `panel@0 { port { panel_in: endpoint { remote-endpoint=<&mdss_dsi0_out>; }; }; };`
+和 `&mdss_dsi0_out { remote-endpoint=<&panel_in>; };` 即可**（`scripts/ZR3_panel_dtb.sh` 已实现）。
+
+### 8.2 修复后实测（`Image-thor-r2diag` + `thor-panel.dtb`，真机）
+```
+panel-xiaomi-l138 ae94000.dsi.0: thor-dsc-cfg: slice=720x25 count=2 bpc=8 bpp=128 pic=1440x3200
+msm_dpu ae01000.display-controller: bound ae94000.dsi (ops dsi_ops)     ← dsi_bind 成功
+msm_dpu ae01000.display-controller: bound 3d00000.gpu (ops a3xx_ops)
+[drm] Initialized msm 1.12.0 ... minor 1
+[drm] fb0: msmdrmfb frame buffer device                                 ← 真 DRM 显示起来
+panel-xiaomi-l138 ae94000.dsi.0: xiaomi l138 panel probed (1440x3200, DSC 10bpc/8bpp)
+thor-dsc-final: slice=720x25 chunk=720 bpc=8 bpp=128 lbd=9 ... ret=0
+thor-dsc-timing: cmd=1 hdisplay=1440 slice_per_intf=2 total_bytes=1440 bytes_per_pkt=720 eol=0 pkt_per_line=2
+thor-cmdcfg: CTRL=.. DMA_CTRL=.. S0_CTRL=02d10039 S0_TOTAL=0c8000f0 CCOMP=39003941 CCOMP2=000002d0
+thor-push: cmd_dma_done=1..4                                           ← 命令 DMA 每帧完成
+thor-dpu-dsc: slices_this_frame=2 intf_ip_w=1440 enc_ip_w=1440 initial_lines=2 mode=0x2 slice=720x25
+```
+`no-from-fb`（清 FROM_FRAME_BUFFER）变体同样 `bound ae94000.dsi` + fb0 msmdrmfb + cmd_dma 心跳。
+⇒ **整条 DSI/DPU/面板/DSC 流水线已完整初始化并运行。**
+
+### 8.3 仍待解决 / 待确认
+- **屏幕内容是否正确未知（需人看屏）**：默认配置下命令 DMA 读的是 `msm_framebuffer_paddr0(fb)`
+  的**原始像素**，而面板要 DSC 码流 → 很可能仍花屏。需用 `fbbars`/`fbmap` + 人眼确认，
+  或按 §7 把「DSC 压缩帧落 DRAM」接上。
+- **bpc 默认 8，但面板是 10bit**：`thor-dsc-cfg` 显示 `bpc=8`，需用 DT 旋钮改成 10（此前实验用
+  `thor,dsc-*` 覆盖）以匹配 vendor。
+- `Image-thor-r2diag` 是显示实验镜像（含 BT 配置，体积 51.6MB），**不作为交付镜像**；交付仍用
+  `thor-final.img`（= Image-thor-614bn2 + 614final.dtb，GPU/电池/ADSP 正常、无面板）。
+- 复现脚本：`scripts/ZR3_panel_dtb.sh`（造带端口图的面板 DTB）、
+  `scripts/ZB2_serial.ps1`+手动 fastboot boot，或 `ZFQ_quickshow.ps1 -Image Image-thor-r2diag -Dtb thor-panel.dtb`。
 
