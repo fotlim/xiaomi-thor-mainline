@@ -40,7 +40,7 @@
 | **ADSP remoteproc** | ✅ | 加载 `adsp.mdt`，`remote processor adsp is now up` |
 | **电池 / 充电**（`qcom_battmgr`） | ✅ | capacity / voltage / status / health / temp / cycle_count / charge_full / charge_counter / technology |
 | **GPU（Adreno 730 + GMU）** | ✅ | `Loaded GMU firmware v4.0.7`，`/dev/dri/card1` + `renderD128` |
-| 显示（面板点亮） | ⛔ | 面板是 cmd‑mode + DSC，需 DPU 把压缩帧写进 DRAM，主线无此路径 |
+| 显示（面板点亮） | ✅ | **cmd-mode+DSC 全屏正常显示**（TE 触发 + 2:2:1 + slice_height=50），真机目视确认整屏纯色轮换无噪点；详见 §5.1 |
 | 音频（扬声器/耳机） | ⛔ | ADSP 音频 PD 由厂商用户态 `audioadsprpcd` 经 FastRPC 拉起，主线没有 |
 | Wi‑Fi（WCN6855，PCIe） | ⛔ | PCIe 寄存器区对本 VM 无 stage‑2 映射，一使能即 SError 复位（§5.3） |
 | 蓝牙（WCN6855，UART） | ⛔ | geni_serial 无 serdev + BT 脚在 TLMM 白名单外（§5.4/§5.5） |
@@ -126,25 +126,22 @@ New-NetNat -Name thorUSB -InternalIPInterfaceAddressPrefix 192.168.42.0/24
 
 ## 5. 未打通功能 —— 根因说明（重点）
 
-### 5.1 显示面板（2026-12-05 多轮真机分析，已收敛）
-* 面板 `xiaomi,l1-38-0c-0a`：**cmd‑mode**，1440×3200，10bit，DSC（slice 720×50，slice-per-pkt=2，
-  两 slice 一个包；bpc=10/bpp=8）。
-* **已打通（真机验证）**：DSI/DPU/面板/DSC 整条流水线能初始化 —— `bound ae94000.dsi`、
-  `[drm] fb0: msmdrmfb`、`thor-dsc-final ret=0 bpc=10`、DSI `ctrl_enable CTRL=0x1f1`。
-  （曾因面板 DTB 缺 OF‑graph 端口连线导致 `dsi_bind -19`，已用 `scripts/ZR3_panel_dtb.sh` 修复。）
-* **卡点（唯一）**：cmd‑mode 下 DSI 用"命令 DMA 从内存缓冲取一帧发给面板"。DSI **本身不做 DSC 压缩**，
-  所以那块缓冲里必须是 **DSC 压缩码流**。但主线 DPU 的 DSC 输出只进 ping‑pong 硬件通路，
-  **没有任何环节把压缩帧写进 DSI 读的 DRAM 缓冲**：
-  - 默认配置（本地 hack 把命令 DMA 指向 app framebuffer）→ 读的是**原始像素**→ 按 DSC 解必花屏；
-  - 清 `FROM_FRAME_BUFFER` 走"主线 DPU→intf→CMD_MDP_STREAM"→ 真机实测 `cmd_mdp_done` **恒为 0**，
-    DPU 根本不逐帧喂 DSI。
-* **另一真实 bug（已修，上游对齐）**：vendor 面板 `qcom,mdss-dsc-slice-per-pkt = 2`（两 slice 一包），
-  主线按 `pkt_per_line = slice_per_intf = 2`（每 slice 一包）发 → 包化不匹配。已加 `thor,slice-per-pkt`
-  支持（对应已入 drm-misc-next 的 Koskovich 补丁）。
-* **结论**：这是 mainline 的真实功能缺口 —— 缺"DPU 把 DSC 压缩帧写进 DRAM 供 cmd‑DSI 命令 DMA 读"这一环
-  （vendor 侧由专有 DPU→内存路径完成，/CDM 在当前主线只是 YUV 下采样、并非此用途）。真正打通需补这段
-  DPU 写回工程，且最终必须**人眼看屏**确认。详见 `out/PLAN-taskA-display.md` §8~§10。
-  video‑mode 已排除（面板纯 cmd‑mode，MDP FIFO underflow）。
+### 5.1 显示面板（★ 2026-12-05 已完全打通，真机全屏验证）
+* 面板 `xiaomi,l1-38-0c-0a`：**cmd‑mode**，1440×3200，10bit，DSC（slice 720×50、slice-per-pkt=2、bpc=10/bpp=8）。
+* **状态：✅ 全屏正常显示**（用户目视确认：整屏纯色依次轮换、持续循环、无噪点）。**这是整个移植最难的一块，已攻克。**
+* **成功配方（缺一不可）**：
+  1. **MDP 流触发源 = TE**（`thor,mdp-trigger=2`）：之前误以为面板 TE 在 TLMM 拿不到便设了 `TRIGGER_NONE`，
+     导致嵌入式 DPU→DSI 流**根本不触发**（这是"一直蓝屏"的主因）。其实 TE 是以 DSI TE 包回来的、能收到。
+  2. **DSC 拓扑 = 2:2:1**（`num_dsc=2 / num_lm=2`，`dpu_encoder.c get_topology`）：单 DSC 只能压半幅 1440。
+  3. **slice_height = 50**（不是 25）：最后一块拼图；用 25 只出半屏/2 屏。
+  4. slice-per-pkt=2、bpc=10/bpp=8、DSC_MODE=0x13、`thor,no-from-fb`（嵌入式通路）。
+  5. 用户态最小 DRM 客户端 `scripts/drmtest.c`（dumb buffer+SETCRTC+page-flip）提交帧；init 的 `dloop` 可后台常驻。
+* 曾因面板 DTB 缺 OF‑graph 端口连线导致 `dsi_bind -19`（`scripts/ZR3_panel_dtb.sh` 修复）。
+* **产物**：`thor-sh50b.img`/`thor-demo.img`（E4 包，显示 demo）、`thor-unified.img`（E5 带全固件，GPU+ADSP+显示均工作）。
+  配方：`Image-thor-r10dsc2`(2:2:1 内核) + `thor-panel-mt2-dm0x13-sh50.dtb` + drmtest。
+* **待收尾（产品化）**：新内核 `Image-thor-r10dsc2` 存在 **battmgr 查询回归（capacity -104）**；原交付内核
+  `Image-thor-614bn2` 电池正常（100）。二者源码/配置/固件相同但运行态有差异，需单独 debug 才能把"电池+显示"
+  合并进同一交付镜像。**全屏显示本身已验证完全正常。** 详细推导见 `out/PLAN-taskA-display.md` §1~§16。
 
 ### 5.2 音频
 * 已把驱动（q6apm/q6prm、LPASS 宏、SoundWire、WSA883x）全部编入，`apr.c` 还打了"PD 未 UP 也注册"的旁路补丁。

@@ -39,6 +39,12 @@ echo "=== ① init: $INIT_SRC ==="
 $CC -nostdlib -static -O2 -fno-stack-protector -fno-builtin -o "$W/root/init" "$INIT_SRC" || exit 1
 chmod +x "$W/root/init"
 ls -l "$W/root/init"
+if [ -f "$S/drmtest.c" ]; then
+  echo "=== ①b drmtest ==="
+  if $CC -static -O2 -o "$W/root/drmtest" "$S/drmtest.c" -I/var/tmp/kbuild/include/uapi -I/var/tmp/kbuild/include 2>/dev/null; then
+    chmod +x "$W/root/drmtest"; ls -l "$W/root/drmtest"
+  else echo "  drmtest build FAILED"; fi
+fi
 python3 "$S/mkcpio.py" "$W/root" "$W/ir.cpio" || exit 1
 gzip -9 -f "$W/ir.cpio"
 ISZ=$(stat -c%s "$W/ir.cpio.gz")
