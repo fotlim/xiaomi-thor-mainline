@@ -916,37 +916,12 @@
 	status = "disabled";
 };
 /* ---------------------------------------------------------------------
- * 音频（第一步）：LPASS 宏 + SoundWire 总线
- *   扬声器使能脚有一部分在 tlmm（不可用），所以删掉 swr 的 pinctrl 引用。
- *   机器驱动（sound card）和 WSA883x codec 节点下一步再加。
+ * 音频：已调研但未打通，默认全部保持 disabled（不在此启用）。
+ *   原因：LPASS 宏/SoundWire 能 probe，但 q6apm 要等 ADSP 的音频保护域
+ *   （msm/adsp/audio_pd），而该 PD 由用户态 audioadsprpcd 通过 FastRPC 拉起，
+ *   主线没有这个 daemon；ADSP 的 APM 服务因此始终 CMD timeout。
+ *   需要音频时参考 out/STATUS-2026-12-04.md 的第 13~17 节自行继续。
  * --------------------------------------------------------------------- */
-&wsamacro {
-	status = "okay";
-};
-
-&wsa2macro {
-	status = "okay";
-};
-
-&rxmacro {
-	status = "okay";
-};
-
-&txmacro {
-	status = "okay";
-};
-
-&swr4 {
-	status = "okay";
-	/delete-property/ pinctrl-0;
-	/delete-property/ pinctrl-names;
-};
-
-&swr1 {
-	status = "okay";
-	/delete-property/ pinctrl-0;
-	/delete-property/ pinctrl-names;
-};
 /* ---------------------------------------------------------------------
  * GPU：Adreno 730 (A730) + GMU
  *   - 显示控制器（mdss/mdp/dispcc）必须启用：它是 msm DRM 的 component 主设备，
