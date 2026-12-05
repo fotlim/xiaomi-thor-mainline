@@ -21,30 +21,17 @@
 
 static int fd;
 
-static void fill_bars(uint8_t *buf, int w, int h, int pitch, int phase)
+static void fill_solid(uint8_t *buf, int w, int h, int pitch, uint32_t c)
 {
 	int x, y;
 	for (y = 0; y < h; y++) {
 		uint32_t *row = (uint32_t *)(buf + (size_t)y * pitch);
-		for (x = 0; x < w; x++) {
-			int bar = (((x + phase) & 0x7fffffff) * 8) / w;
-			uint32_t c;
-			switch (bar & 7) {
-			case 0: c = 0xFFFF0000; break;
-			case 1: c = 0xFF00FF00; break;
-			case 2: c = 0xFF0000FF; break;
-			case 3: c = 0xFFFFFFFF; break;
-			case 4: c = 0xFF000000; break;
-			case 5: c = 0xFFFFFF00; break;
-			case 6: c = 0xFF00FFFF; break;
-			default: c = 0xFFFF00FF; break;
-			}
+		for (x = 0; x < w; x++)
 			row[x] = c;
-		}
 	}
 }
 
-static uint32_t make_fb(int w, int h, int phase)
+static uint32_t make_fb(int w, int h, uint32_t color)
 {
 	struct drm_mode_create_dumb cd;
 	struct drm_mode_map_dumb md;
@@ -70,17 +57,17 @@ static uint32_t make_fb(int w, int h, int phase)
 		return 0;
 	}
 	buf = (uint8_t *)m;
-	fill_bars(buf, w, h, cd.pitch, phase);
+	fill_solid(buf, w, h, cd.pitch, color);
 
 	memset(&fc, 0, sizeof(fc));
 	fc.width = w; fc.height = h; fc.pitch = cd.pitch;
-	fc.bpp = 32; fc.depth = 24; fc.handle = cd.handle;
+	fc.bpp = 32; fc.depth = 32; fc.handle = cd.handle;
 	if (ioctl(fd, DRM_IOCTL_MODE_ADDFB, &fc)) {
 		printf("addfb fail: %s\n", strerror(errno));
 		return 0;
 	}
-	printf("fb ok handle=%u fb=%u pitch=%u size=%u\n",
-	       cd.handle, fc.fb_id, cd.pitch, cd.size);
+	printf("fb ok handle=%u fb=%u pitch=%u color=%08x\n",
+	       cd.handle, fc.fb_id, cd.pitch, color);
 	return fc.fb_id;
 }
 
@@ -88,11 +75,13 @@ int main(void)
 {
 	struct drm_mode_card_res res;
 	uint32_t crtcs[32], conns[32], encs[32], fbs[32];
-	uint32_t crtc_id = 0, fb0, fb1;
+	uint32_t crtc_id = 0;
+	uint32_t cfb[5], colors[5];
 	struct drm_mode_modeinfo mode;
 	int conn_id = -1, enc_id = -1, i;
 
 	setvbuf(stdout, NULL, _IONBF, 0);
+	alarm(120); /* 安全硬超时：即使卡住也在 120s 后被 SIGALRM 杀掉，避免卡死 init */
 
 	fd = open("/dev/dri/card1", O_RDWR);
 	if (fd < 0) {
@@ -188,17 +177,23 @@ int main(void)
 	}
 	printf("using crtc %u\n", crtc_id);
 
-	fb0 = make_fb(mode.hdisplay, mode.vdisplay, 0);
-	fb1 = make_fb(mode.hdisplay, mode.vdisplay, mode.hdisplay / 4);
-	if (!fb0 || !fb1)
-		return 1;
+	colors[0] = 0xFFFF0000; /* red */
+	colors[1] = 0xFF00FF00; /* green */
+	colors[2] = 0xFF0000FF; /* blue */
+	colors[3] = 0xFFFFFFFF; /* white */
+	colors[4] = 0xFF000000; /* black */
+	for (i = 0; i < 5; i++) {
+		cfb[i] = make_fb(mode.hdisplay, mode.vdisplay, colors[i]);
+		if (!cfb[i])
+			return 1;
+	}
 
 	{
 		struct drm_mode_crtc sc;
 		uint32_t conn_ptr[1];
 		conn_ptr[0] = conn_id;
 		memset(&sc, 0, sizeof(sc));
-		sc.crtc_id = crtc_id; sc.fb_id = fb0;
+		sc.crtc_id = crtc_id; sc.fb_id = cfb[0];
 		sc.set_connectors_ptr = (uint64_t)(uintptr_t)conn_ptr;
 		sc.count_connectors = 1;
 		sc.mode = mode; sc.mode_valid = 1;
@@ -206,30 +201,35 @@ int main(void)
 			printf("setcrtc fail: %s\n", strerror(errno));
 			return 1;
 		}
-		printf("SETCRTC ok fb=%u\n", fb0);
+		printf("SETCRTC ok fb=%u (RED)\n", cfb[0]);
 	}
 
 	{
+		static const char *cname[5] = {"RED", "GREEN", "BLUE", "WHITE", "BLACK"};
 		struct pollfd pfd;
+		int n;
 		pfd.fd = fd; pfd.events = POLLIN; pfd.revents = 0;
-		for (i = 0; i < 30; i++) {
+		for (n = 0; n < 60; n++) {
+			int ci = n % 5;
 			struct drm_mode_crtc_page_flip pf;
 			memset(&pf, 0, sizeof(pf));
 			pf.crtc_id = crtc_id;
-			pf.fb_id = (i & 1) ? fb1 : fb0;
+			pf.fb_id = cfb[ci];
 			pf.flags = DRM_MODE_PAGE_FLIP_EVENT;
-			pf.user_data = i;
+			pf.user_data = ci;
 			if (ioctl(fd, DRM_IOCTL_MODE_PAGE_FLIP, &pf)) {
-				printf("pageflip %d fail: %s\n", i, strerror(errno));
+				printf("pageflip %d fail: %s\n", n, strerror(errno));
 				break;
 			}
 			if (poll(&pfd, 1, 500) > 0) {
 				char evb[64];
 				if (read(fd, evb, sizeof(evb)) < 0) { /* ignore */ }
 			}
-			usleep(200000);
+			if ((n % 5) == 0)
+				printf("flip %d -> %s\n", n, cname[ci]);
+			usleep(600000);
 		}
-		printf("drmtest done (%d flips issued)\n", i);
+		printf("drmtest done (%d flips issued)\n", n);
 	}
 	return 0;
 }

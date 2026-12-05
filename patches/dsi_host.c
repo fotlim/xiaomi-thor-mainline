@@ -44,6 +44,8 @@ static int thor_test_pattern;
 static bool thor_no_from_fb;
 /* thor: DSC slice-per-packet（vendor qcom,mdss-dsc-slice-per-pkt，默认 1；本面板=2）*/
 static int thor_slice_per_pkt = 1;
+/* thor: MDP stream 触发源（0=NONE,2=TE,4=SW,5=SW_SEOF,6=SW_TE），默认 0 */
+static int thor_mdp_trigger;
 EXPORT_SYMBOL(thor_dsc_mode);
 
 static int dsi_get_version(const void __iomem *base, u32 *major, u32 *minor)
@@ -818,7 +820,7 @@ static void dsi_ctrl_enable(struct msm_dsi_host *msm_host,
 	 * 只有固定蓝"的原因。改用纯 SW 触发：由 DPU 的 CTL start 踢。
 	 */
 	/* data |= DSI_TRIG_CTRL_TE; */
-	data |= DSI_TRIG_CTRL_MDP_TRIGGER(TRIGGER_NONE);
+	data |= DSI_TRIG_CTRL_MDP_TRIGGER(thor_mdp_trigger & 0x7);
 	data |= DSI_TRIG_CTRL_DMA_TRIGGER(TRIGGER_SW);
 	data |= DSI_TRIG_CTRL_STREAM(msm_host->channel);
 	if ((cfg_hnd->major == MSM_DSI_VER_MAJOR_6G) &&
@@ -1969,6 +1971,10 @@ static int dsi_host_parse_dt(struct msm_dsi_host *msm_host)
 			if (thor_slice_per_pkt < 1)
 				thor_slice_per_pkt = 1;
 			pr_info("thor-spp: slice_per_pkt = %d\n", thor_slice_per_pkt);
+		}
+		if (!of_property_read_u32(dev->of_node, "thor,mdp-trigger", &tv)) {
+			thor_mdp_trigger = (int)tv;
+			pr_info("thor-mdp-trig: mdp_trigger = %d\n", thor_mdp_trigger);
 		}
 		if (of_property_read_bool(dev->of_node, "thor,test-pattern")) {
 			thor_test_pattern = 1;

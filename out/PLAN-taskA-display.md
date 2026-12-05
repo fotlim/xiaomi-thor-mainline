@@ -275,6 +275,53 @@ DPU→DSI→面板送帧通路**已经按需工作**（此前只是没有 DRM �
 2. 串口发 `dt`
 3. 看屏：8 条彩色竖条（随 flip 移动）＝显示打通；否则看 `thor-dsi-err`/underrun。
 
+## 13. Round8 决定性：nofb(嵌入式)彻底不送帧；只余"命令 DMA 读 DRAM"一条路
+
+用 drmtest 有限 60 次彩条 flip（nofb, sh50, 真机）后读计数：
+```
+encoder-0: frame_done_cnt: 64   underrun: 0     ← DPU 把 60 次提交全消化成帧
+thor-mdp (DSI_IRQ_CMD_MDP_DONE) 出现次数: 0        ← 嵌入式 MDP 流 一次都没发
+thor-push (DSI_IRQ_CMD_DMA_DONE) 出现次数: 4        ← 仅 init DCS 命令，无逐帧
+```
+⇒ **结论钉死**：
+1. nofb/嵌入式(DPU→intf→CMD_MDP_STREAM) **完全不把帧送给面板**（DPU 出了帧，DSI 不发）。
+2. 唯一真正把帧送到面板的是**命令 DMA（FROM_FRAME_BUFFER，从 DRAM 读）**通路（hack 每帧 set_frame_dma+trigger 时 cmd_dma_done 逐帧涨）。
+3. 该缓冲当前被 hack 指向"原始 fb"（RGB 像素）→ 面板按 DSC 解 → **纯蓝**（用户实测）。
+⇒ **必须让 DPU 把 DSC 压缩后的帧写进一块 DRAM 缓冲，再让 DSI 命令 DMA 指过去。** 这是主线缺失的那一环，也是唯一出路。
+
+### 用户实测记录
+- 默认(hack, 原始 fb)+彩条 → **纯蓝、颜色不变**（面板点亮但解不出图）。
+- 说明：链路/面板是好的（能点亮成蓝），差的是"压缩码流内容"。
+
+### 工具安全教训
+- drmtest 若无限循环会占死 init(wait4)→ 无法远程重启。已给 drmtest 加 `alarm(120)` 硬超时 +
+  改有限循环；以后所有 init 子进程都必须有超时自退。
+
+## 14. ★★ Round8 突破：TE 触发让 cmd-mode DSC 真正上屏（半屏）
+
+### 14.1 关键改动：MDP stream 触发源 = TE（不再 NONE）
+之前 `dsi_host.c` 把 `DSI_TRIG_CTRL_MDP_TRIGGER(TRIGGER_NONE)`（因 TE 在 TLMM 拿不到而关掉），
+只剩命令 DMA 的 SW 触发 → **嵌入式 MDP 流根本没触发**（cmd_mdp_done=0）。
+面板的 TE 实际是以 **DSI TE 包**回来的（能收到），所以把 **MDP 触发源改成 TE** 后，
+嵌入式 DPU→DSI 通路被 TE 逐帧触发 → **面板真的开始显示彩条动画了（用户实测看到颜色在变）**。
+- 实现：`dsi_host.c` 加 DT 旋钮 `thor,mdp-trigger`（0=NONE,2=TE,4=SW,5=SW_SEOF,6=SW_TE），
+  `DSI_TRIG_CTRL_MDP_TRIGGER(thor_mdp_trigger)`；`scripts/ZR9_panel_mt.sh` 参数化生成 DTB。
+
+### 14.2 用户实测（mt2 = TE 触发 + nofb + spp2 + bpc10 + slice25）
+- **"半屏颜色逐次变化，最后停在全蓝不动"** ⇒ DSC 解码**成功但只解出半个屏幕**；应用退出(drmtest 60 帧跑完)后失信号变蓝。
+- 证明：**TE 触发 + 嵌入式 MDP 通路 = 方向正确，DSC 解码真的在工作**。
+
+### 14.3 "半屏"根因：DSC 拓扑被写死 1:1:1（单 DSC 只压半幅 1440 的宽度）
+`dpu_encoder.c: dpu_encoder_get_topology()` 里 `if (dsc){ num_dsc=1; num_lm=1; num_intf=1; }`
+（代码与注释"2 DSC/2 LM"矛盾，是之前作者改成 1:1:1 的）。1440 宽的 LM 只配 1 个 DSC →
+只能压缩一半宽度 → **半屏**。vendor 是 `display-topology=<2 2 1>`（2 LM、2 DSC）。
+- 改为 `num_dsc=2, num_lm=2, num_intf=1`（2:2:1）重建，验证是否变全屏。
+
+### 14.4 下一步
+1. 2:2:1 重建后真机测试（TE 触发）：看是否**全屏**彩色动画。
+2. 若全屏 OK：解决"应用退出后保持画面"（让 demtest 常驻/保持最后一帧，或做成正常 fbcon）。
+3. 若仍半屏或花：查 2 DSC 的 slice 分配 / DSC_MULTIPLEX / CMD_MGR 配对（DSC_0/1 与 LM0/1）。
+
 ## 10. Round4 决定性验证（2026-12-05 傍晚）：nofb 确实不喂帧 + CDM 才是 vendor 正解
 
 ### 10.1 加 `DSI_IRQ_CMD_MDP_DONE` 计数器，真机实测
