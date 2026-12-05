@@ -502,6 +502,22 @@ static void do_state(void)
 	put("\r\n");
 }
 
+static int khas(const char *s, s64 n, const char *nd)
+{
+	s64 nl = 0, i, j;
+
+	while (nd[nl])
+		nl++;
+	for (i = 0; i + nl <= n; i++) {
+		j = 0;
+		while (j < nl && s[i + j] == nd[j])
+			j++;
+		if (j == nl)
+			return 1;
+	}
+	return 0;
+}
+
 static void do_kmsg(void)
 {
 	static char b[1024];
@@ -517,12 +533,18 @@ static void do_kmsg(void)
 		if (n <= 0)
 			break;
 		total += n;
-		sc3(SYS_write, gfd, (s64)b, n);
-		if (total > 200000)
+		if (khas(b, n, "thor-") || khas(b, n, "panel-xiaomi") ||
+		    khas(b, n, "msm_dpu") || khas(b, n, "msm_dsi") ||
+		    khas(b, n, "underrun") || khas(b, n, "dsi-err") ||
+		    khas(b, n, "bound ae94000"))
+			sc3(SYS_write, gfd, (s64)b, n);
+		if (total > 4000000)
 			break;
 	}
 	sc1(SYS_close, fd);
-	put("\r\n");
+	put("\r\n[kmag done total=");
+	putn(total);
+	put("]\r\n");
 }
 
 static void do_ring(void)

@@ -172,3 +172,44 @@ thor-dpu-dsc: slices_this_frame=2 intf_ip_w=1440 enc_ip_w=1440 initial_lines=2 m
 - 复现脚本：`scripts/ZR3_panel_dtb.sh`（造带端口图的面板 DTB）、
   `scripts/ZB2_serial.ps1`+手动 fastboot boot，或 `ZFQ_quickshow.ps1 -Image Image-thor-r2diag -Dtb thor-panel.dtb`。
 
+## 9. Round3 进展（2026-12-05 下午）：bpc=10 + 两条数据通路定性
+
+### 9.1 bpc 8→10 已生效（对齐 vendor）
+面板驱动支持 `thor,bpc` DT 覆盖；`ZR3_panel_dtb.sh` 里加 `thor,bpc=<10>` 后实测：
+```
+thor-dsc-cfg:   slice=720x25 count=2 bpc=10 bpp=128 lbd=11 pic=1440x3200
+thor-dsc-final: slice=720x25 chunk=720 bpc=10 bpp=128 lbd=11 ... ret=0
+```
+DSC 编码参数现在和 vendor（10bpc / 8bpp）一致。
+
+### 9.2 把 hack 做成 module_param（`thor_framedma`，默认关）
+为区分两条数据通路，把 `dpu_encoder_phys_cmd_trigger_start()` 里那段"每帧把 DSI 命令 DMA
+指向原始 fb"的 hack 用 `module_param(thor_framedma, bool)` gate 掉（默认关，见
+`patches/dpu_encoder_phys_cmd.c`）。默认关时走主线正统路径。
+
+### 9.3 两条通路的真机定性（决定性）
+| 配置 | 每帧命令 DMA | 结果 |
+|---|---|---|
+| **默认（hack on，FROM_FRAME_BUFFER）** | `cmd_dma_done` **持续涨**（每帧） | DSI 每帧读的是**原始 fb 像素**（无 DSC 码流）→ 面板按 DSC 解必花屏 |
+| **nofb + hack off**（主线 DPU 路径） | `cmd_dma_done` **只有 4 次**（全是发 PPS/compression 初始化命令） | **DPU→intf→CMD_MDP_STREAM 并不会每帧喂 DSI** → 无逐帧画面 |
+
+⇒ **两条现成通路都出不了正确 DSC 画面**。缺口最终确认且唯一：
+**必须有"DPU 把 DSC 压缩后的帧写进一块 DRAM 缓冲，再把 DSI 命令 DMA 指过去"这一环。**
+DPU 的 DSC 输出目前只进 ping-pong；mainline 没有"压缩帧落 DRAM 供 cmd-DSI 读"的实现。
+
+### 9.4 诊断工具（本轮新增，可复用）
+- `init_p186.c` 的 `k` 在 4M 日志下会因 dev_printk 每记录带 `DEVICE=/SUBSYSTEM=` 后缀而
+  体积巨大、读不到 600ms 之后的显示打印。已加 **`khas()` 过滤**：`k` 扫完整个 ring 但只把含
+  `thor-`/`panel-xiaomi`/`msm_dpu`/`msm_dsi`/`underrun` 的 chunk 写串口（`[kmag done total=N]`
+  打印总读取量）。这样一次 `k`（WaitSec~40）就能拿到全部显示相关打印，无需长传输。
+- 关键数据（nohack+nofb+bpc10，真机）：
+  `S0_CTRL=02d10039 S0_TOTAL=0c8000f0 CCOMP=39003941 CCOMP2=000002d0`，
+  `ctrl_enable CTRL=000001f1 LANE_STATUS=00001f0f`。
+
+### 9.5 下一步（真正攻坚）
+1. 先排查：为何 nofb 时 DPU 不逐帧喂 DSI（CTL/intf/pingpong cmd-mode 配置是否有 bug）——
+   若能修好，则无需 DRAM 写回、直接 DPU-DSC→DSI，最省。
+2. 否则做"DPU DSC→DRAM→DSI 命令 DMA"：用 writeback/CWB 把（含 DSC 的）帧写 DRAM，
+   命令 DMA 指向该缓冲（替换 `msm_framebuffer_paddr0(fb)`），长度按压缩后精确算。
+3. 最终仍需**人眼看屏**确认 `fbbars` 8 条竖条。
+

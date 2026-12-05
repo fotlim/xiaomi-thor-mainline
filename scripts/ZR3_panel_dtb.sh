@@ -30,6 +30,7 @@ extra = """
         vci-supply = <&panel_vci>;
         vddio-supply = <&panel_vddio>;
         vddd-supply = <&panel_vddd>;
+        thor,bpc = <10>;
         port {
             panel_in: endpoint {
                 remote-endpoint = <&mdss_dsi0_out>;
