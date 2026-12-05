@@ -322,6 +322,29 @@ thor-push (DSI_IRQ_CMD_DMA_DONE) 出现次数: 4        ← 仅 init DCS 命令�
 2. 若全屏 OK：解决"应用退出后保持画面"（让 demtest 常驻/保持最后一帧，或做成正常 fbcon）。
 3. 若仍半屏或花：查 2 DSC 的 slice 分配 / DSC_MULTIPLEX / CMD_MGR 配对（DSC_0/1 与 LM0/1）。
 
+## 15. round8 结果：TE 触发让显示"通"了；2:2:1 铺满整屏但 DSC 双pipe有竖缝+条纹
+
+### 用户实拍（2:2:1 + TE, Image-thor-r10dsc2 + mt2）
+照片：**整屏横向黑白条纹，中间有一道淡竖缝（左右两半接缝）**。
+- 说明 **2:2:1 已把画面铺满整幅**（不像 1:1:1 只半屏）→ 拓扑方向对；`thor-dpu-dsc enc_ip_w=720 mode=0x13`（双 DSC 各 720）。
+- 但**双 DSC 的 slice 交织/解码不正确** → 横向条纹 + 中缝（历史"slice 交织坏"复现）。
+- `thor-mdp: cmd_mdp_done` 在 2:2:1 下**开始触发**（嵌入式 MDP 流确实在发）。
+
+### 对比矩阵（都是 TE 触发 + nofb + spp2 + bpc10 + slice25）
+| 拓扑 | DPU 覆盖 | cmd_mdp_done | 用户看到 |
+|---|---|---|---|
+| **1:1:1**（单DSC，2slice multiplex）| enc_ip_w=1440（但只出半幅）| ~0（未计数到）| **半屏彩色正确、动画** |
+| **2:2:1**（双DSC，各1 slice）| enc_ip_w=720×2，铺满整幅 | 触发 | **整屏横向条纹+中缝（解码错）** |
+
+### 下一步候选（按优先级，DTB 可调优先于改内核）
+1. **2:2:1 但关 DSC_MULTIPLEX**（每 DSC 只编 1 个 slice，不该 multiplex；当前 mode=0x13 含 MULTIPLEX 位可能多余）→ 改 dpu_encoder `if(use_dsc_merge||slice_count>1)` 逻辑。
+2. **slice_height=50**（DT `thor,slice-height`）：若面板真实 PPS 其实要 50 而非 25，会正好出现"每 slice 行错位→条纹"。快速 DTB 试。
+3. **1:1:1 但双 LM**（num_lm=2, num_dsc=1）：单 DSC 编 2 slice + 2 LM 分左右，可能既全幅又正确。
+4. 把 num_dsc/num_lm/multiplex 做成 DT 可调，扫参数矩阵（配合人眼）。
+
+### 结论
+**显示前端已通（TE 触发是关键）**，剩余纯粹是 **DSC 多 slice/多 DSC 解码几何** 这一个点。离全屏正确只差最后一两步参数。
+
 ## 10. Round4 决定性验证（2026-12-05 傍晚）：nofb 确实不喂帧 + CDM 才是 vendor 正解
 
 ### 10.1 加 `DSI_IRQ_CMD_MDP_DONE` 计数器，真机实测

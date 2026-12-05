@@ -81,7 +81,7 @@ int main(void)
 	int conn_id = -1, enc_id = -1, i;
 
 	setvbuf(stdout, NULL, _IONBF, 0);
-	alarm(120); /* 安全硬超时：即使卡住也在 120s 后被 SIGALRM 杀掉，避免卡死 init */
+	alarm(150); /* 安全硬超时：即使卡住也在 120s 后被 SIGALRM 杀掉，避免卡死 init */
 
 	fd = open("/dev/dri/card1", O_RDWR);
 	if (fd < 0) {
@@ -209,7 +209,7 @@ int main(void)
 		struct pollfd pfd;
 		int n;
 		pfd.fd = fd; pfd.events = POLLIN; pfd.revents = 0;
-		for (n = 0; n < 60; n++) {
+		for (n = 0; n < 150; n++) {
 			int ci = n % 5;
 			struct drm_mode_crtc_page_flip pf;
 			memset(&pf, 0, sizeof(pf));
