@@ -213,6 +213,39 @@ DPU 的 DSC 输出目前只进 ping-pong；mainline 没有"压缩帧落 DRAM 供
    命令 DMA 指向该缓冲（替换 `msm_framebuffer_paddr0(fb)`），长度按压缩后精确算。
 3. 最终仍需**人眼看屏**确认 `fbbars` 8 条竖条。
 
+## 11. Round6 关键新发现：embedded 通路其实是"干净跑起来"的 + 视觉验证瓶颈
+
+### 11.1 nofb(embedded, hack off) 真机状态 —— 比 prior 好得多
+真机读 DPU debugfs（`thor-r4/r6.img` = nofb + hack off + bpc10 + [spp2]）：
+```
+encoder-0: intf:1 wb:-1 vsync:<递增> underrun:0 frame_done_cnt:1 mode:INTF_MODE_CMD
+crtc-0:    vblank fps:60 count:<递增> total_framecount:1
+thor-dsc-timing: spp=2 pkt_per_line=1
+```
+⇒ **underrun=0、fps=60、vsync 递增、DSI 使能、DSC(spp2/bpc10) 全对、无任何 DSI 错误。**
+这和 prior "video 模式 fps:0 + MDP FIFO underflow" 是**完全不同**的健康状态。
+之前 Round4 的"nofb 不喂帧(cmd_mdp_done=0)"可能只是 `CMD_MDP_DONE` 中断没计数/没开，
+并不代表 embedded 通路坏了 —— DPU 侧明确 `frame_done_cnt=1`（开机那帧已发）。
+
+### 11.2 视觉验证瓶颈（关键）
+`fbmap`/写 /dev/fb0 **不会触发 DRM atomic commit**（实测 frame_done_cnt 仍=1、total_framecount=1），
+msm 的 fbdev 不做 deferred-IO 刷新。所以：
+- 开机只有**一帧**（内容＝fbcon 初始空白），对静态 cmd 面板足够"点亮"，但看屏只能看到"黑",
+  **无法区分"正常黑底"还是"没出图"**。
+- 要做有意义的视觉验证，**需要一个能让 DRM 提交彩色内容（page-flip / modeset）的用户态工具**
+  （init 目前没有 DRM 客户端，只有裸 syscall + fbmap）。
+
+### 11.3 候选镜像
+`thor-r6.img` = `Image-thor-r5sp` + `thor-panel-nofb.dtb`(spp2/bpc10, 正确端口图) + init_p186。
+真机：`bound ae94000.dsi / fb0 msmdrmfb / DSC spp=2 bpc=10 / underrun 0 / fps 60`。
+
+### 11.4 下一步（真正的收尾）
+1. **做一个最小 DRM 提交工具**（打开 /dev/dri/card1 → GETRESOURCES → 创建 dumb buffer 填纯色/竖条 →
+   SETCRTC/page-flip），触发真实帧提交。这样每次提交都能让 DPU 出帧、并把彩色内容送到面板，
+   **人眼一看即知成败**（黑底=不通、纯色/竖条=通）。
+2. 若彩色内容能正确上屏 → 基本大功告成（embedded 路可走）；若花屏 → 回到 DSC 数据源问题。
+3. 这一步是人眼可判定的最小闭环，值得先做。
+
 ## 10. Round4 决定性验证（2026-12-05 傍晚）：nofb 确实不喂帧 + CDM 才是 vendor 正解
 
 ### 10.1 加 `DSI_IRQ_CMD_MDP_DONE` 计数器，真机实测
