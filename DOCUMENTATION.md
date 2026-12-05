@@ -11,11 +11,16 @@
 ## 1. 平台关键事实（先读这段）
 
 * **SM8475 这台机器的 Android 内核运行在 Qualcomm Gunyah 虚拟机里**，我们的 Linux 是
-  **3 号 guest VM**（`/hypervisor/qcom,gunyah-vm` 的 `qcom,vmid = 3`）。
-* Gunyah 是 Type‑1 hypervisor，很多硬件资源（**TLMM GPIO 控制器、PCIe 控制器/PHY、
-  ADSP 的高层服务**）由 **资源管理器（RM）虚拟机** 静态分配，**没有分配给我们的 VM**。
-* 因此对这些资源做寄存器访问会触发 **stage‑2 地址翻译失败 → SError → 整机复位**
-  （不是普通 kernel panic，`panic=0` 也拦不住）。**这是本移植绝大多数"打不通"的根本原因。**
+  **3 号 guest VM**（Android live-DT 的 `/hypervisor/qcom,gunyah-vm` 里 `qcom,vmid = 3`）。
+  注意：`fastboot boot` 下 XBL **不会**把 `hypervisor` 节点注入我们自己编译的 DTB，所以我们
+  内核的 `/proc/device-tree` 里看不到它，但确实跑在同一颗 hypervisor 的 vmid3 上。
+* Gunyah 是 Type‑1 hypervisor。关键资源（**TLMM 引脚控制器、PCIe 控制器/PHY、ADSP 内部
+  服务**）不是"分给某个 VM 就完事"，而是由 hypervisor + 资源管理器（RM）做 **stage‑2 访问
+  控制**：只映射"被明确允许"的页 / GPIO。
+* 因此对**未被映射**的寄存器 / GPIO 做访问 → **stage‑2 翻译失败 → SError → 整机复位**
+  （不是普通 kernel panic，`panic=0` 也拦不住）。**这是绝大多数"打不通"的根因。**
+* 但这**不等于"整块硬件都不可用"**——Android 自己能用 TLMM/PCIe，是因为它走了 Qualcomm 的
+  **受控通道**（`tlmm-vm-mem-access` + 白名单，见 §5.5）。主线缺的正是这套通道，而不是硬件被物理拆掉。
 
 ---
 
@@ -37,8 +42,8 @@
 | **GPU（Adreno 730 + GMU）** | ✅ | `Loaded GMU firmware v4.0.7`，`/dev/dri/card1` + `renderD128` |
 | 显示（面板点亮） | ⛔ | 面板是 cmd‑mode + DSC，需 DPU 把压缩帧写进 DRAM，主线无此路径 |
 | 音频（扬声器/耳机） | ⛔ | ADSP 音频 PD 由厂商用户态 `audioadsprpcd` 经 FastRPC 拉起，主线没有 |
-| Wi‑Fi（WCN6855，PCIe） | ⛔ | PCIe 寄存器被 Gunyah 保护，一使能即 SError 复位 |
-| 蓝牙（WCN6855，UART） | ⛔ | geni_serial 无 serdev + BT 复位/使能脚在 TLMM |
+| Wi‑Fi（WCN6855，PCIe） | ⛔ | PCIe 寄存器区对本 VM 无 stage‑2 映射，一使能即 SError 复位（§5.3） |
+| 蓝牙（WCN6855，UART） | ⛔ | geni_serial 无 serdev + BT 脚在 TLMM 白名单外（§5.4/§5.5） |
 | 触摸（FTS，SPI） | ⛔ | 中断/复位在 TLMM + 主线无 SPI 版 FTS 驱动 |
 | 看门狗 | ⛔ | 归 Gunyah 管理 |
 
@@ -135,31 +140,65 @@ New-NetNat -Name thorUSB -InternalIPInterfaceAddressPrefix 192.168.42.0/24
 * FastRPC 本身也已编入，但 ADSP 连 fastrpc 通道都不应答（`failed to create endpoint`）。
 
 ### 5.3 Wi‑Fi（PCIe）
-* 做了严格三组对照：PHY 单独 OK、控制器单独 OK（等 PHY 未碰寄存器）、**两者同时 → SError 复位**。
-* ⇒ PCIe 控制器/PHY 寄存器被 Gunyah 保护，mainline 无法使用 PCIe。
+* 三组对照：PHY 单独 OK、控制器单独 OK（等 PHY 未碰寄存器）、**两者同时 → SError 复位**。
+* 2026‑12‑05 复测：直接 `/dev/mem` `peek 0x1c00000`（PCIe0 PARF）→ **读一下就整机瞬时复位**。
+  ⇒ PCIe 寄存器区对本 VM **没有 stage‑2 映射**（或该电源域未上电，访问即总线 abort）。两种
+  解释殊途同归：**在补齐电源域 + 受控映射通道之前，mainline 一碰 PCIe 就会挂。**
 
 ### 5.4 蓝牙
 * 固件齐全（`hpbtfw20.tlv` + `hpnv20.bin`），uart20 也能起来（补 `serial1` alias 后成 `ttyHS1`）。
 * 两个硬障碍：① 主线 `qcom_geni_serial` **不支持 serdev**，而 `hci_qca` 是 serdev 专用驱动；
-  ② BT 的复位/使能/时钟脚（GPIO 80/81/82/204）都在 TLMM（Gunyah 保护）。
+  ② BT 的复位/使能/时钟脚（GPIO 80/81/82/204）在 TLMM，且**不在本 VM 的 TLMM 白名单内**
+  （§5.5 的 14 个引脚）⇒ 这些脚由 hypervisor/其它 VM 管，客机不能直接控制。
 
-### 5.5 Gunyah 现状（已核实，修正此前说法）
+### 5.5 Gunyah 资源模型 —— guest 能否"申请设备 MMIO"（C/D 结论，2026-12-05 通读源码与真机验证）
 
-**核实结果（2026-12-05 复核）**：
-* **Linus 主线（torvalds/linux）master 与 v6.14：确实没有** `drivers/virt/gunyah/`（HTTP 404）。
-* **Android Common Kernel（`kernel/common`）里已有完整实现**：commit `4db95aa` 的
-  `drivers/virt/gunyah/` 含 `rsc_mgr.c`、`rsc_mgr_rpc.c`、`gunyah_qcom.c`、`vm_mgr.c`、
-  `gunyah_vcpu.c` 等（实测可拉取内容）。ACK 基于 mainline，backport 难度远低于厂商 msm-5.10 下游。
-* 本机 6.14 的 `drivers/firmware/qcom/qcom_scm.c` **不含** gunyah watchdog（需 backport，不是现成开关）。
+**A. 上游代码现状**
+* Linus 主线（torvalds/linux）master 与 v6.14 **没有** `drivers/virt/gunyah/`（HTTP 404）。
+* Android Common Kernel（`kernel/common`，实测 commit `4db95aa` / android15‑6.6）**有完整实现**：
+  `drivers/virt/gunyah/{rsc_mgr,rsc_mgr_rpc,gunyah_qcom,vm_mgr,gunyah_vcpu}.c`。已通读其 RPC 层。
+* 本机 6.14 的 `qcom_scm.c` 不含 gunyah watchdog（需 backport）。
 
-**关于"读 hyp 注入的 DT overlay 拿资源白名单"**：实测本机 `fastboot boot` 的 mainline 内核，
-`/sys/firmware/devicetree/base` 根节点**只有我们自己 DTB 的节点**（`psci`、`reserved-memory`、
-`soc@0`…），**没有 `hypervisor` 节点** ⇒ **该启动方式下 Gunyah 不注入 overlay**，此方法不适用。
-但同 VM 的 Android live-DT（已 dump 到 `out/experiments/` 前的 `/tmp/livedt`）可作为资源参考。
+**B. guest 能向 RM 发什么请求（已通读 `rsc_mgr_rpc.c` 的全部消息 ID）**
+RM RPC 只有三类：
+* 内存：`MEM_LEND / MEM_SHARE / MEM_RECLAIM / MEM_APPEND`（把 RAM 借给别的 VM / 收回）；
+* VM 生命周期：`VM_ALLOC_VMID / DEALLOC_VMID / START / STOP / RESET / CONFIG_IMAGE / INIT /
+  SET_BOOT_CONTEXT / SET_FIRMWARE_MEM / SET_DEMAND_PAGING / SET_ADDRESS_LAYOUT`；
+* 枚举：`VM_GET_HYP_RESOURCES`（返回某 vmid **已经获得**的资源列表，每项含 type/capid/virq/base/size）、`GET_VMID`。
 
-**结论（修正版）**：不应说"上游完全没有"，而应说"**Linus 主线未合入、ACK 已有可 backport 的实现**"。
-但即便移植 ACK 的 RM 客户端，RM 对 guest 通常只借内存/msgq，**设备 MMIO（TLMM/PCIe）是否可借仍未知**，
-需要用最小实验验证，而不是预设结论。
+⇒ **没有任何"申请一段设备 MMIO（TLMM/PCIe）"的 RPC。** RM 只做内存出借 + 管理"它自己启动的
+VM"；设备寄存器区的可见性由 hypervisor 的 **stage‑2 静态配置**决定，客机无法在运行时"要到"。
+
+**C. 那 Android 怎么用 TLMM？—— `tlmm-vm-mem-access` 受控通道（关键）**
+Android live‑DT 里有 `tlmm-vm-mem-access` + `vm-tlmm-irq` + 一个**专用 pinctrl 驱动**（compatible
+形如 `qcom,<soc>-vm-tlmm` / `qcom,<soc>-vm-pinctrl`）。参考 kera-vm.dtsi：
+```
+vm_tlmm_irq: vm-tlmm-irq@0 { compatible = "qcom,tlmm-vm-irq"; interrupt-controller; };
+tlmm: pinctrl@f000000 { compatible = "qcom,kera-vm-tlmm"; reg = <0x0F000000 0x1000000>;
+                        interrupts-extended = <&vm_tlmm_irq 1 ...>; gpios = <...白名单...>; };
+tlmm-vm-mem-access { compatible = "qcom,tlmm-vm-mem-access"; tlmm-vm-gpio-list = <...>; };
+```
+即：**Gunyah VM 里访问 TLMM 必须走这套"按需映射 + GPIO 白名单"的专用驱动**；裸区间被 stage‑2
+保护，用标准 `pinctrl-msm`（`qcom,sm8450/8475-tlmm`）去 probe 会踩到受保护页 → SError。
+**thor 的白名单（读数自 vendor live‑DT）只有 14 个 GPIO：**
+`0x16d 0x16e 0x16f 0x170 0x12d 0x131 0x183 0x184 0x13d 0x13e 0x13f 0x140 0x141 0x142`
+（= 365,366,367,368,301,305,387,388,317,318,319,320,321,322）。BT 的 80/81/82/204、面板 64/74/75、
+触摸 20/21 **都不在其中** ⇒ 这些脚不归本客机直接管。
+
+**D. 本次真机交叉验证**
+* `fastboot boot` 后 `/proc/device-tree` 根节点**没有 `hypervisor` 节点**（XBL 未给我们的 DTB 注入
+  overlay），但内核确实跑在 vmid3；`/hypervisor` 只在 Android 的 live‑DT 里。
+* `/dev/mem` `peek` 0x0f000000 / 0x0f001000 / 0x0f100000 / 0x0f140000 **均可读**（说明有零星页被映射），
+  但历史上"把标准 tlmm 打开"的 3 次实验都 **~34s SError 复位** —— 与"只映射白名单页、其余受保护"一致。
+* 直接 `peek 0x1c00000`（PCIe0 PARF）→ **瞬时复位**。
+
+**E. 结论 / 出路**
+1. 设备 MMIO **不能靠 RM RPC 运行时申请**；TLMM 这类资源需走 Qualcomm 的 `tlmm-vm-mem-access`
+   通道 ⇒ 需要**移植该驱动（`*-vm-tlmm` + `vm-tlmm-irq`）并配白名单**。上游目前**没有**此驱动；
+   主线 `pinctrl-sm8475`（Esteban Urrutia 2026‑07/08 series）只是普通 SM8475 pinctrl，解决不了 stage‑2。
+2. PCIe 需先补齐电源域（GDSC/clk/regulator）并确认映射，当前一碰即挂。
+3. **显示（Task A）与 Gunyah 无关**：DPU/DSI 是已分配给本 VM 的块（DSI 测试图案正常），卡点是主线缺
+   "cmd‑mode 下 DSC 压缩帧落 DRAM、DSI 再从该缓冲取"的软件路径（CWB/writeback），见 §5.1。
 
 ### 5.6 实测资源可用性表（经验白名单）
 
@@ -171,12 +210,13 @@ New-NetNat -Name thorUSB -InternalIPInterfaceAddressPrefix 192.168.42.0/24
 | PMIC（SPMI arb / RPMH / regulators / ADC / RTC） | ✅ 可用 | 正常 |
 | tsens / 互连 NoC / cpufreq EPSS / IPCC | ✅ 可用 | 正常 |
 | ADSP 根固件（PAS 加载） | ✅ 可用 | `adsp is now up` |
-| **TLMM（pinctrl@f100000）** | ❌ | probe 即 **SError 复位** |
-| **PCIe1 控制器 + PHY** | ❌ | 同时使能即 **SError 复位**（PHY 单开/控制器单开都 OK） |
+| **TLMM（`pinctrl@f100000` / `@f000000`）** | ❌（裸访问） | 标准 pinctrl probe → ~34s **SError 复位**；需 `tlmm-vm-mem-access` 受控通道（§5.5），本 VM 白名单仅 14 个 GPIO |
+| **PCIe1 控制器 + PHY** | ❌ | 同时使能即 **SError**；直接 `peek 0x1c00000` 即**瞬时复位** |
 | ADSP 的 APM/FastRPC/servreg 等高层服务 | ❌ | GPR/APM 命令 timeout（ADSP 侧服务未运行，需厂商用户态 PD 启动器） |
 
-> 结论：可用的都是"静态分配给本 VM 的硬件块"；不可用的要么是**未分配给本 VM 的寄存器块（TLMM/PCIe）**，
-> 要么是**依赖 ADSP 内部 PD 的软件服务**。这两类是不同问题，不要混为一谈。
+> 结论：可用的是"已被 stage‑2 映射给本 VM"的块；不可用分两类：① **寄存器区没有 stage‑2 映射**
+> （TLMM 裸区间 / PCIe，需受控通道或补齐电源域）；② **依赖 ADSP 内部 PD 的软件服务**（需厂商用户态）。
+> 二者机制不同，不要混为一谈。显示属第 ③ 类：硬件块本身可用，缺的是主线软件路径（DPU DSC→DRAM）。
 
 ---
 
