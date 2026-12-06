@@ -1384,6 +1384,26 @@ void _start(void)
 					sc3(SYS_ioctl, gfd, 0x5402, (s64)&t);
 				}
 				put("\r\n[cfgz done]\r\n");
+			} else if (seq(line, "spi")) {
+				/* 运行 /spitest（SPI 传输探测），阻塞等待 */
+				s64 pid = sc5(SYS_clone, 17, 0, 0, 0, 0);
+				if (pid == 0) {
+					char *av[2];
+					char *ep[1];
+					sc3(SYS_dup3, gfd, 1, 0);
+					sc3(SYS_dup3, gfd, 2, 0);
+					av[0] = (char *)"/spitest";
+					av[1] = 0;
+					ep[0] = 0;
+					sc3(SYS_execve, (s64)"/spitest", (s64)av, (s64)ep);
+					sc1(SYS_exit, 127);
+					for (;;)
+						slp_ms(1000);
+				} else {
+					long st = 0;
+					sc4(SYS_wait4, -1, (s64)&st, 0, 0);
+					put("[spitest done]\r\n");
+				}
 			} else if (seq(line, "cat")) {
 				cat_path(arg, 0);
 			} else if (seq(line, "catf")) {

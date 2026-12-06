@@ -36,6 +36,16 @@ if [ -f "$S/drmtest.c" ]; then
   fi
 fi
 
+if [ -f "$S/spitest.c" ]; then
+  echo "=== ①c spitest ==="
+  if $CC -static -O2 -o "$W/root/spitest" "$S/spitest.c" \
+        -I/var/tmp/kbuild/include/uapi -I/var/tmp/kbuild/include 2>/dev/null; then
+    chmod +x "$W/root/spitest"; ls -l "$W/root/spitest"
+  else
+    echo "  spitest build FAILED (skipped)"
+  fi
+fi
+
 python3 "$S/mkcpio.py" "$W/root" "$W/ir.cpio" || exit 1
 gzip -9 -f "$W/ir.cpio"
 ISZ=$(stat -c%s "$W/ir.cpio.gz")

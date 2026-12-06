@@ -44,10 +44,22 @@ vendor 节点（dt/device/thor-fdt.dts:13239 `fts@0`，父 `spi@990000` = `qcom,
    前提：IC 冷启动能自行从内部 flash 载入固件且处于工作态（未证实）。
 3. 若 IC 需 driver 主动下固件/复位才有响应 → 因 reset 不可控，此路彻底断。
 
-## 4. 下一步选项（需用户定夺）
-- (A) 花力气赌触摸 SPI 轮询窄路：先做 0x990000 可达性实测（可能触发一次整机复位），再决定是否写驱动。收益不确定、工作量大。
-- (B) 接受"BT/触摸受架构限制不可实现"的结论，把它作为已知限制记录，转做别的（如音频需厂商用户态、或收尾整体交付）。
-- 说明：真要让 BT/触摸工作，需要**被授予相应 TLMM 引脚的"特权 VM"**（hypervisor 侧扩展白名单）——不是本客机内核能改变的。
+## 3.5 A2 实测结果（2026-12-06，赌"预 mux"）
+结论：**SPI 传输栈能起来，但触摸芯片无响应**。
+- 建了 r16/r17 内核（`SPI_SPIDEV=y`、`SPI_QCOM_GENI=y`）+ 触摸 DTB（开 `spi4`、去 pinctrl、`spidev@0`、`pm8350c_l2/l9` always-on）。
+- **geni-SPI 控制器 probe 成功**：`/dev/spidev0.0`、`/sys/bus/spi/devices/spi0.0` 出现。
+- 用 `spitest` 做传输：
+  - 无 DMA(PIO) 时 `xfer=-1 Connection timed out`（PIO 不通）；
+  - **加 `QCOM_GPI_DMA=y` + 保留 dmas（DMA 模式）后 `xfer=32 ok` —— SPI 传输成功！**
+  - **但 RX 恒为 `00`**（发 00/FF 都一样）→ **MISO 无数据，触摸 IC 不应答**。
+- 解释：SPI 控制器/时钟/DMA/传输都 OK；但触摸要初始化需 **reset(GPIO20) 时序 + GPIO16-19 mux 成 qup4** —— 都在 TLMM 非白名单，客机做不到 ⇒ IC 无法上电初始化，MISO 恒低。
+- ⇒ **触摸仍不可实现**（卡在 reset/pinmux 的 TLMM 白名单）。
+- 副产品：主线在 Gunyah 客机上把 **geni-SPI(spi@990000)+spidev+DMA 跑通**了（不含 TLMM 引脚），可复用。
+
+## 4. 结论与后续
+**A2 已充分验证：SPI 栈虽通，但触摸/BT 都因关键引脚(reset/enable/irq/SPI-mux)在 TLMM 白名单外而不可实现。** 属架构性限制——需 hypervisor 侧给特权 VM 授权引脚，非客机内核可解。
+- 建议接受此结论（B），把上述证据归档，转做别的（音频需厂商用户态 `audioadsprpcd`；或收尾整体交付）。
+- 附：`spitest.c` + `ZR16*_dtb.sh`(触摸DTB) + `Image-thor-r17dma` 保留，供将来若获得授权引脚时复用。
 
 ## 5. 相关资产
 - vendor live-DT：`out/vendor-live-dt.dts`（BT 2403、cnss 12765、tlmm 30250、触摸在 dt/device/thor-fdt.dts:13239）。
