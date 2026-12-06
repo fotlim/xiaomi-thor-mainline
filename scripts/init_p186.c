@@ -586,10 +586,10 @@ static void do_kmsg(void)
 		    khas(b, n, "bluetooth") || khas(b, n, "hci") ||
 		    khas(b, n, "qca") || khas(b, n, "serdev") ||
 		    khas(b, n, "q6apm") || khas(b, n, "asoc") ||
-		    khas(b, n, "cs35l41") || khas(b, n, "snd-") ||
-		    khas(b, n, "soc_pcm") || khas(b, n, "sound") ||
-		    khas(b, n, "pcie") || khas(b, n, "ath11k") ||
-		    khas(b, n, "mhi") || khas(b, n, "wcn") ||
+		    khas(b, n, "cs35l41") || khas(b, n, "soc_pcm") ||
+		    khas(b, n, "dpcm") || khas(b, n, "MultiMedia") ||
+		    khas(b, n, "linkdai: match") || khas(b, n, "linkdai: skip") ||
+		    khas(b, n, "linkdai: widget=MultiMedia") ||
 		    khas(b, n, "bound ae94000"))
 			sc3(SYS_write, gfd, (s64)b, n);
 		if (total > 64000000)

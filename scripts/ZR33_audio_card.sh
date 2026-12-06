@@ -151,6 +151,8 @@ extra = r'''
 &sound {
 	compatible = "qcom,sm8450-sndcard";
 	model = "Xiaomi-12S-Ultra";
+	audio-routing = "stream0.wrsh_ep1", "MultiMedia1 Playback",
+			"stream1.wrsh_ep1", "MultiMedia2 Playback";
 
 	wcd-playback-dai-link {
 		link-name = "WCD Playback";
