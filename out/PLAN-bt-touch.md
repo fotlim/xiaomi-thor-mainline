@@ -108,6 +108,13 @@ vendor 节点（dt/device/thor-fdt.dts:13239 `fts@0`，父 `spi@990000` = `qcom,
 1. 移植/写 ST-FTS SPI 驱动：probe 时按 vendor 时序上电(pm8350c_l2/l9)→复位(GPIO20)→(必要)下固件→使能 IRQ(GPIO21, active-low)→读事件(0x86/0x87)。参考 `drivers/input/touchscreen/stmfts.c`(I2C 版) + vendor `st,spi` 行为。
 2. 或先做最小验证：确认 MISO 引脚(gpio16/17/18 中哪个)连接正常、IC 是否需固件才有 SPI 应答。
 
+## 8. 触摸 IC SPI 深探（2026-12-06 续2）：所有裸协议都不应答，缺"驱动+固件"
+- **供电已核实无误**：vendor fts 节点 avdd=phandle0x309=`pm8350c_l9`(3.3V)、vdd=phandle0x302=`pm8350c_l2`(1.8V)，两路均已在 DT 设 `always-on` 且实测 use=1、1800/3304mV。无 iovdd。
+- **SPI 引脚正确**：主线 `qup_spi4_data_clk`(gpio16/17/18)/`qup_spi4_cs`(gpio19) function "qup4"，与 vendor `qupv3_se4_spi_active` 一致。
+- 裸 SPI 探测（`spitest` v3~v5）覆盖：FTS4 命令 0x80/0x84/0x86、FTM5 命令 0xFA+addr 0x20000000(大端/小端)、0xA0 扫描，SPI 模式 0/1/2/3 —— **RX 全部只是 TX 的逐字节回波**（MISO 未被 IC 驱动），且复位极性两种都试过。
+- 结论：该 ST-FingerTipS（疑 FTM5 代，需 `st_fts_l1.ftb` 固件）**必须有正规 SPI 驱动做上电/复位/固件下载/事件解析**，裸寄存器探测无法唤醒其 SPI 从机。器件厂商驱动为 `kernel/msm-modules/fts_touch`；上游近年有 FTM5 补丁(stmfts5)。
+- **剩余工作量 = 移植桥接 FTS SPI 驱动 + 固件**（大，但无架构障碍；TLMM/供电/引脚/复位/SPI 总线均已就绪）。
+
 ## 5. 相关资产
 - vendor live-DT：`out/vendor-live-dt.dts`（BT 2403、cnss 12765、tlmm 30250、触摸在 dt/device/thor-fdt.dts:13239）。
 - 前人 notes：`out/experiments/sm8475-xiaomi-thor-bt.dts`（540~570 行注释）。

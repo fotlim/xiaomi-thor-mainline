@@ -1,8 +1,5 @@
-/* spitest v4: probe ST-FTS thoroughly.
- * - control GPIO20 reset via TLMM (/dev/mem), try both polarities
- * - read GPIO21 (irq) input level
- * - SPI reads with command-byte (0x80) AND 2-byte-address framing, modes 0 & 3
- */
+/* spitest v5: FTM5/FTS probe. Reset touch (GPIO20 release), then try FTM5 chip-id read
+ * (cmd 0xFA + 32-bit addr 0x20000000, several byte orders) + FTS event reads, to see if IC drives MISO. */
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
@@ -14,27 +11,15 @@
 #include <glob.h>
 #include <linux/spi/spidev.h>
 
-#define TLMM_BASE   0xf100000UL
-#define GPIO20_OFF  0x14000UL
-#define GPIO21_OFF  0x15000UL
+#define TLMM_BASE 0xf100000UL
+#define G20_OFF   0x14000UL
 
+static int spifd; static uint32_t spd = 1000000;
 static volatile uint32_t *tl;
-static int spifd;
-static uint32_t spd = 1000000;
 
-static void g20_out(int high)
+static void rd(uint8_t mode, uint8_t *tx, int len, const char *tag)
 {
-	if (high) tl[GPIO20_OFF/4 + 1] |= 2u;
-	else      tl[GPIO20_OFF/4 + 1] &= ~2u;
-}
-static void g20_dir_out(void) { tl[GPIO20_OFF/4 + 0] = 0x2c0; } /* func0 drive3 pull-none OE */
-static uint32_t g21_in(void)  { return tl[GPIO21_OFF/4 + 1] & 1u; }
-
-static void xfer(int mode, const uint8_t *tx, int len, const char *tag)
-{
-	uint8_t m = mode, rx[32];
-	struct spi_ioc_transfer tr;
-	int r;
+	uint8_t m = mode, rx[32]; struct spi_ioc_transfer tr; int r;
 	if (len > 32) len = 32;
 	memset(rx, 0xEE, sizeof rx);
 	ioctl(spifd, SPI_IOC_WR_MODE, &m);
@@ -42,8 +27,8 @@ static void xfer(int mode, const uint8_t *tx, int len, const char *tag)
 	tr.tx_buf = (unsigned long)tx; tr.rx_buf = (unsigned long)rx;
 	tr.len = len; tr.speed_hz = spd; tr.bits_per_word = 8;
 	r = ioctl(spifd, SPI_IOC_MESSAGE(1), &tr);
-	printf("%s m%d r=%d RX:", tag, mode, r);
-	for (int i = 0; i < (len < 12 ? len : 12); i++) printf(" %02x", rx[i]);
+	printf("%s r=%d RX:", tag, r);
+	for (int i = 0; i < 16; i++) printf(" %02x", rx[i]);
 	printf("\n");
 }
 
@@ -52,32 +37,34 @@ int main(void)
 	int mfd = open("/dev/mem", O_RDWR);
 	if (mfd < 0) { printf("no /dev/mem\n"); return 1; }
 	tl = mmap(0, 0x100000, PROT_READ | PROT_WRITE, MAP_SHARED, mfd, TLMM_BASE);
-	if (tl == MAP_FAILED) { printf("mmap tlmm fail\n"); return 1; }
+	if (tl == MAP_FAILED) { printf("mmap fail\n"); return 1; }
+	tl[G20_OFF/4] = 0x2c0;        /* GPIO20 output */
+	tl[G20_OFF/4 + 1] &= ~2u; usleep(50000);
+	tl[G20_OFF/4 + 1] |= 2u; usleep(200000);   /* release reset */
+	printf("reset done; GPIO21 in=%u\n", tl[0x15000/4 + 1] & 1u);
 
-	{ glob_t g; if (glob("/dev/spidev*", 0, 0, &g)) { printf("no spidev\n"); return 1; }
-	  spifd = open(g.gl_pathv[0], O_RDWR); if (spifd < 0) { printf("spidev open fail\n"); return 1; } }
+	{ glob_t g; if (glob("/dev/spidev*", 0, 0, &g)) return 1;
+	  spifd = open(g.gl_pathv[0], O_RDWR); if (spifd < 0) return 1; }
 	uint8_t bits = 8; ioctl(spifd, SPI_IOC_WR_BITS_PER_WORD, &bits);
 	ioctl(spifd, SPI_IOC_WR_MAX_SPEED_HZ, &spd);
 
-	g20_dir_out();
-	printf("GPIO20 ctl=%08x io=%08x  GPIO21 io=%08x\n",
-	       tl[GPIO20_OFF/4], tl[GPIO20_OFF/4+1], tl[GPIO21_OFF/4+1]);
+	/* FTM5 chip-id: 0xFA + addr 0x20000000 (BE / LE), mode 0 */
+	uint8_t fa_be[] = {0xFA,0x20,0x00,0x00,0x00, 0,0,0,0,0,0,0,0,0,0,0};
+	uint8_t fa_le[] = {0xFA,0x00,0x00,0x00,0x20, 0,0,0,0,0,0,0,0,0,0,0};
+	uint8_t fa_a0[] = {0xFA,0x00,0x00,0x00,0x00, 0,0,0,0,0,0,0,0,0,0,0};
+	/* FTS4-style */
+	uint8_t c86[] = {0x86,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
+	uint8_t c80[] = {0x80,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
+	/* FTM5 scan-on 0xA0 0x00 */
+	uint8_t scan[] = {0xA0,0x00,0x00,0,0,0,0,0,0,0,0,0,0,0,0,0};
 
-	uint8_t cmd[]  = {0x80,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-	uint8_t adr0[] = {0x00,0x00,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-	uint8_t adrA[] = {0x00,0xA0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-
-	/* polarity A: reset LOW (assert) -> HIGH (release) */
-	g20_out(0); usleep(50000);
-	printf("after reset-LOW: GPIO21 in=%u\n", g21_in());
-	g20_out(1); usleep(200000);
-	printf("after reset-HIGH: GPIO21 in=%u\n", g21_in());
-	xfer(0, cmd, 16, "cmd80");
-	xfer(3, cmd, 16, "cmd80");
-	xfer(0, adr0, 16, "adr00");
-	xfer(0, adrA, 16, "adrA0");
-
+	rd(0, fa_be, 16, "FA_be");
+	rd(0, fa_le, 16, "FA_le");
+	rd(0, fa_a0, 16, "FA_0");
+	rd(0, scan, 16, "A0scan");
+	rd(0, c86, 16, "c86");
+	rd(0, c80, 16, "c80");
+	rd(0, fa_be, 16, "FA_be2");
 	printf("DONE\n");
-	(void)errno;
 	return 0;
 }
