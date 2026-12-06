@@ -36,8 +36,8 @@ extra="""
 &uart20 {
   status = "okay";
   uart-has-rtscts;
-  /delete-property/ dmas;
-  /delete-property/ dma-names;
+  dmas = <&gpi_dma2 0 5 QCOM_GPI_UART>, <&gpi_dma2 1 5 QCOM_GPI_UART>;
+  dma-names = "tx", "rx";
   bluetooth {
     compatible = "qcom,wcn6855-bt";
     enable-gpios = <&tlmm 81 0>;   /* BT_EN active high */
