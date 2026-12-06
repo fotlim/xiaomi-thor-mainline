@@ -145,8 +145,11 @@ vendor 节点（dt/device/thor-fdt.dts:13239 `fts@0`，父 `spi@990000` = `qcom,
 - ⇒ **BT 已从"不通"推进到"芯片在通信、读得到版本"，只差 fw 下载稳定性**。下一步解决 fw 突发丢帧：尝试硬件流控(RFR/`qcom,manual-rfr`)、更低/固定波特率、或分段/RX 缓冲调整。
 - **2026-12-06 续**：已试 ① `max-speed=115200`、② 给 uart20 加 dmas 走 **DMA 模式** —— **两者结果完全相同**（仍 `Failed to send TLV segment -104` + `unexpected event 0xfc48` + `Frame reassembly EILSEQ`）。⇒ 排除单纯 PIO/DMA 传输速度因素；疑为 **geni UART 在该波特率下的位错/失步**（SE 时钟/波特率精度，或 uart20 缺 opp/时钟频率不对）或 **fw 文件/协议与芯片 ROM(0x201/Patch 0x38e6) 不匹配**。下一步：核对 geni SE 时钟/波特率、或换匹配的 hpbtfw20/hpnv20 固件、或查 `unexpected event 0xfc48` 协议细节。
 
-## 11. 触摸 FTM5 进展（2026-12-06）：SPI 就绪，IC 仍不驱动 MISO
-- 拿到 FTM5 驱动协议（linux 上 stmfts5 / Xiaomi fts_spi）：**Chip ID 读 = 发 `0xFA` + 32位大端地址(+pad)，数据在 [5:]；chip id 寄存器 `0x20000000`；SYSTEM_RESET 写 `0x20000024=0x81`；扫描 `0xA0 mode settings`；事件 `0x86`（8字节/条）**。且 probe 顺序是**先读 chip id 再软复位** → 芯片上电+复位释放后就该应答 0xFA 读。
+## 11. 触摸 FTM5 进展（2026-12-06）：★IC 硬件通路确认活着★，SPI 读事务待敲定
+- **★关键判定（用户自检法）**：GPIO20 复位拉低→拉高后，**GPIO21(IRQ) 由 1→0** ⇒ 按 vendor 判据，**FTM5 供电/接线/启动 100% 正常、硬件通路已活**。用户确认：供电仅 2 路(vdd 1.8V=pm8350c_l2, avdd 3.0-3.3V=pm8350c_l9，无 iovdd)；reset=GPIO20 物理低有效(高=运行)。
+- **正确 FTM5 读协议**（Xiaomi fts_spi）：命令 **`0x87`(FTS_CMD_HW_REG_R)** + 4字节32位地址 + 1字节 dummy，同一 CS 内连续 8 字节；chip id 在寄存器 `0x00000000`（应回 `0x36 0x5x`），数据在第 6/7 字节。SPI Mode 0，1MHz。
+- **实测困境**：单次 spidev 传输各模式仅零星真数据(0x03/0x0E)后归零；改 two-transfer(write-then-read, CS 保持) 竟返回 `45 46 49 20 50 41 52 54`("EFI PART" GPT 头) = **geni-spi 的 DMA 取到陈旧/错误缓冲**。⇒ 原始 spidev 大/分次传输在该 geni SE 上有坑，**必须用真正 fts_spi 驱动的 `spi_message`(write_then_read) 方式**读，spidev 裸测不可靠。
+- 拿到 FTM5 驱动协议（linux 上 stmfts5 / Xiaomi fts_spi）：：**Chip ID 读 = 发 `0xFA` + 32位大端地址(+pad)，数据在 [5:]；chip id 寄存器 `0x20000000`；SYSTEM_RESET 写 `0x20000024=0x81`；扫描 `0xA0 mode settings`；事件 `0x86`（8字节/条）**。且 probe 顺序是**先读 chip id 再软复位** → 芯片上电+复位释放后就该应答 0xFA 读。
 - 实测（`thor-tlmm7.img`：TLMM + spi4 pinctrl mux GPIO16-19 + spi0.0 + pm8350c_l2/l9 always-on + **GPIO20(reset) gpio-hog 拉高** + spitest 精确 FTM5 0xFA 读）：**RX 仍逐字节回波（=MISO 浮空，IC 未驱动）**，模式0/3、复位前后都一样。
 - ⇒ SPI 总线/mux/供电/复位按现有配置都"就绪"，但触摸 IC 硬件层未真正上电应答。剩余疑点：① 是否存在第三路供电(VDDI/IOVDD)未上；② Reset 极性/时序(GPIO20 是否真解复位、是否需低→高脉冲)；③ MISO 引脚是否接对（board pinmux 与 SoC SE 默认是否一致）。需对照原厂 fts_spi 的 regulator/reset-gpio/引脚定义。
 
