@@ -204,8 +204,9 @@ initramfs 里没有 TEE 解密钥，裸挂载只能看到密文；而且当前�
   `qcom/sm8450/Xiaomi-12S-Ultra-tplg.bin`；`/proc/asound/cards` 显示
   `0 [Xiaomi12SUltra]: sm8450 - Xiaomi-12S-Ultra`，PCM `MultiMedia1..4` 均出现。
 * **剩余问题**：`tinyplay` 第一次 `SNDRV_PCM_IOCTL_PREPARE` 返回 `EINVAL`（"cannot prepare channel"）。
-  `soc_pcm_prepare` 调试内核已定位入口，下一步看是 link/component/DAI 哪一层返回；见
-  `out/STATUS-2026-12-06.md`。
+  调试内核确认 `soc_pcm_prepare`/`q6apm-dai prepare` 均未执行，`dpcm_fe_dai_prepare()` 因
+  `fe->dpcm[stream].be_clients` 为空直接返回 `-EINVAL`——即 **topology 的 FE↔BE DAPM 路径未建立**，
+  不是音频 PD 问题。详见 `out/STATUS-2026-12-06.md`。
 * 旧结论“ADSP 音频服务全程 CMD timeout，需要厂商 audioadsprpcd”已被推翻：开源 `adsprpcd audiopd`
   + `qcom,vmids` 即可拉起 audio PD，q6apm/q6prm 不再超时。
 
