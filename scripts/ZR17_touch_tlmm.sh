@@ -23,7 +23,6 @@ extra="""
 &pm8350c_l9 { regulator-boot-on; regulator-always-on; };
 &spi4 {
   status = "okay";
-  /* GPIO19 as GPIO chip-select (cs-gpios) to avoid native-CS conflict; only data/clk in pinctrl */
   pinctrl-0 = <&qup_spi4_data_clk>;
   cs-gpios = <&tlmm 19 1>;
   spidev@0 {
