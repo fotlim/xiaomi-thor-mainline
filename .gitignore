@@ -12,6 +12,14 @@ out/local/
 *.o
 *.elf
 
+# ===== 每次实验重新生成的中间件（保留 out/experiments 下的历史证据）=====
+/out/*.dtb
+/out/*.dts
+/out/*.gz
+/out/*.txt
+/out/bt-modules.*/
+/out/validation/
+
 # ===== 临时文件 =====
 *.tmp
 __pycache__/

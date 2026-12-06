@@ -159,6 +159,8 @@ New-NetNat -Name thorUSB -InternalIPInterfaceAddressPrefix 192.168.42.0/24
 - 最初那份人工验证过的二进制另存为 `out/boot/thor-full-bt-touch-verified.img`
   （SHA-256 `71B39E55BD1A25CDFB73D78DB674BA1E629C8B8BC0338BCDCAB96E91BD419D3F`）作为对照。
 - 回退镜像：`out/boot/thor-full.img`（仅显示/ADSP，无触摸/蓝牙），SHA-256 `E3C3A1DBDBACD0895A344B1540B7BB4B1D1742084A12BB3D15767A67B06CDC58`，保持不动。
+- **稳定性**：`scripts/soak_delivery.ps1` 空载 8 分钟，`uptime` 单调增长 8.6 s → 463 s（无重启），
+  每次采样电池均 100，结束再跑一次蓝牙扫描仍 `found`。
 
 ### 5.2 音频
 * 已把驱动（q6apm/q6prm、LPASS 宏、SoundWire、WSA883x）全部编入，`apr.c` 还打了"PD 未 UP 也注册"的旁路补丁。
