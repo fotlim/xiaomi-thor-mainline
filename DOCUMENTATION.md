@@ -158,11 +158,18 @@ New-NetNat -Name thorUSB -InternalIPInterfaceAddressPrefix 192.168.42.0/24
   ⇒ PCIe 寄存器区对本 VM **没有 stage‑2 映射**（或该电源域未上电，访问即总线 abort）。两种
   解释殊途同归：**在补齐电源域 + 受控映射通道之前，mainline 一碰 PCIe 就会挂。**
 
-### 5.4 蓝牙
-* 固件齐全（`hpbtfw20.tlv` + `hpnv20.bin`），uart20 也能起来（补 `serial1` alias 后成 `ttyHS1`）。
-* 两个硬障碍：① 主线 `qcom_geni_serial` **不支持 serdev**，而 `hci_qca` 是 serdev 专用驱动；
-  ② BT 的复位/使能/时钟脚（GPIO 80/81/82/204）在 TLMM，且**不在本 VM 的 TLMM 白名单内**
-  （§5.5 的 14 个引脚）⇒ 这些脚由 hypervisor/其它 VM 管，客机不能直接控制。
+### 5.4 蓝牙 / 触摸（2026-12-06 复核：受 TLMM 白名单硬约束，本客机内不可实现）
+资源（读自 vendor live-DT）：
+* **BT（WCN6856 / QCA6490）**：`qcom,qca6490`（UART/geni_serial）；bt-en=TLMM **GPIO81**、wl-reset=80、sw-ctrl=82、xo-clk=204；多条 PMIC 稳压器。WiFi 走 **PCIe0**（本 VM 无 stage-2 映射，读即复位）。
+* **触摸（STMicro FingerTipS，SPI4）**：`spi@990000/fts@0`（geni-SPI，12MHz）；irq=TLMM **GPIO21**、reset=TLMM **GPIO20**；vdd=pm8350c_l2(1.8V)、avdd=pm8350c_l9(3.3V)；固件 `st_fts_l1.ftb`。
+* 主线已有：`drivers/spi/spi-geni-qcom.c`、`drivers/input/touchscreen/stmfts.c`（**仅 I2C**）。
+
+**硬约束**：Gunyah 客机只能访问 `tlmm-vm-mem-access` 白名单的 **14 个 GPIO**（365-368,301,305,387,388,317-322）。
+BT 的 80/81/82/204、触摸的 20/21 **都不在白名单** ⇒ 这些控制脚(reset/enable/irq)不归本 VM。
+* ⇒ **BT 不可实现**：bt-en(GPIO81) 无法拉高，芯片不工作；WiFi 的 PCIe 亦不可达。
+* ⇒ **触摸**：标准驱动不可行（reset/irq 不可控）。**唯一理论路径**是从零写"SPI 轮询"驱动（不依赖 reset/irq），
+  前提是触摸 IC 冷启动能自行从 flash 起固件、且 geni-SPI(0x990000) 对本 VM 映射可达——均未证实、无 vendor 驱动源码参考，成功率低。
+* 结论与完整证据见 `out/PLAN-bt-touch.md` 与 §5.5。
 
 ### 5.5 Gunyah 资源模型 —— guest 能否"申请设备 MMIO"（C/D 结论，2026-12-05 通读源码与真机验证）
 
