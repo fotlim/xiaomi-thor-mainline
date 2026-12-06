@@ -61,18 +61,19 @@ def build_v2(kernel, ramdisk, second, dtb, cmdline, page, kernel_addr,
     return out
 
 
-def build_v4(kernel, ramdisk, cmdline, page, os_version):
+def build_v4(kernel, ramdisk, cmdline, page, os_version, header_size=V4_HDR_SIZE):
     cmd = cmdline.encode()
     assert len(cmd) <= 1536, "cmdline 太长"
-    hdr = bytearray(V4_HDR_SIZE)
+    assert header_size >= V4_HDR_SIZE
+    hdr = bytearray(header_size)
     struct.pack_into("<8s", hdr, 0, MAGIC)
     struct.pack_into("<I", hdr, 8, len(kernel))
     struct.pack_into("<I", hdr, 12, len(ramdisk))
     struct.pack_into("<I", hdr, 16, os_version)
-    struct.pack_into("<I", hdr, 20, V4_HDR_SIZE)         # header_size
+    struct.pack_into("<I", hdr, 20, header_size)         # header_size
     struct.pack_into("<I", hdr, 40, 4)                   # header_version
     struct.pack_into("<1536s", hdr, 44, cmd)
-    # AVB 签名大小字段（v4 在 1580 之后；无签名写 0 并留一段占位）
+    # 1580..: AVB signature_size（无签名写 0）；原厂 boot.img 的 header_size 是 1584
     return pad(bytes(hdr), page) + pad(kernel, page) + pad(ramdisk, page)
 
 
@@ -89,6 +90,7 @@ def main():
     ap.add_argument("--ramdisk-addr", type=lambda x: int(x, 0), default=0x01000000)
     ap.add_argument("--tags-addr", type=lambda x: int(x, 0), default=0x00000100)
     ap.add_argument("--os-version", type=lambda x: int(x, 0), default=0)
+    ap.add_argument("--header-size", type=int, default=V4_HDR_SIZE)
     ap.add_argument("--name", default="thor-mainline")
     ap.add_argument("--output", required=True)
     a = ap.parse_args()
@@ -102,7 +104,7 @@ def main():
         img = build_v2(rd, ram, sec, dtb, a.cmdline, a.page_size, a.kernel_addr,
                        a.ramdisk_addr, a.tags_addr, a.os_version, a.name)
     else:
-        img = build_v4(rd, ram, a.cmdline, a.page_size, a.os_version)
+        img = build_v4(rd, ram, a.cmdline, a.page_size, a.os_version, a.header_size)
 
     with open(a.output, "wb") as f:
         f.write(img)

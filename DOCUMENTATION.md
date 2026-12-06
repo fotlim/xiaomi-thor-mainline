@@ -162,6 +162,35 @@ New-NetNat -Name thorUSB -InternalIPInterfaceAddressPrefix 192.168.42.0/24
 - **稳定性**：`scripts/soak_delivery.ps1` 空载 8 分钟，`uptime` 单调增长 8.6 s → 463 s（无重启），
   每次采样电池均 100，结束再跑一次蓝牙扫描仍 `found`。
 
+### 5.1b 持久化冷启动（A/B 槽位，2026-12-06 晚，真机验证）
+目标：不再需要每次开机连电脑 `fastboot boot`。
+
+做法：
+1. 用 `scripts/repack_boot_v4.py` 把交付镜像重新封装成**与原厂 boot.img 完全一致的头部参数**：
+   `header_version=4`、`header_size=1584`、`os_version=0x200001a9`（Android 16.0.0 / patch 2026-09）、page 4096。
+   （`scripts/bootimg_pack.py` 同时支持 `--header-size`。）
+   内核段仍是自带 DTB/initramfs 的 stage0 loader（偏移 56 处有合法 `ARMd` 魔数）。
+2. 备份原厂 `boot_b` / `dtbo_b`（`backup2/`，各 192 MB / 24 MB），只把镜像刷进**闲置槽 `boot_b`**，
+   `boot_a` 原厂系统保持不动；`fastboot set_active b` 后**拔线冷启动**。
+
+真机结果（2026-12-06 20:05）：
+```
+fastboot flash boot_b out/boot/thor-coldboot.img   OKAY
+fastboot set_active b                              OKAY  (current-slot: b)
+fastboot reboot                                    -> COM5 出现
+Linux version 6.14.0 ... #76                      <- 冷启动进主线，无需电脑
+电池 100 / card1-DSI-1 / fts5 "Thor HW ID 36 40" / "QCA setup on UART is completed"
+再次 sysrq-b 重启 -> 仍是 6.14（持久生效）
+```
+回退原厂：关机后 **音量下 + 电源** 进 fastboot，执行 `fastboot set_active a` + `fastboot reboot`；
+必要时 `fastboot flash boot_b backup2/boot_b.img` 还原备份。
+
+**第 3 步（userdata 内 rootfs.ext4）未实施，原因**：Android userdata 是 FBE/元数据加密的，
+initramfs 里没有 TEE 解密钥，裸挂载只能看到密文；而且当前槽位已是主线，无法再从 Android 侧写入镜像文件。
+可选替代：① 在 boot_b 分区镜像之后的空闲空间放一个小 ext4 持久区；② 先在 Android 槽 a 下预置
+`/data/linux/rootfs.ext4`，再切回主线并接入 keyctl/fscrypt（需要厂商 keymaster 支持），
+③ 保持 rootfs 在 initramfs（当前方案，重启即恢复初始状态）。
+
 ### 5.2 音频
 * 已把驱动（q6apm/q6prm、LPASS 宏、SoundWire、WSA883x）全部编入，`apr.c` 还打了"PD 未 UP 也注册"的旁路补丁。
 * 卡点：ADSP 的音频服务（APM）**全程 CMD timeout**。根因是 **ADSP 音频保护域 `msm/adsp/audio_pd`
