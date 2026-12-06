@@ -7,10 +7,12 @@
 #include <string.h>
 #include <sys/syscall.h>
 #include <unistd.h>
-int main(void)
+int main(int argc, char **argv)
 {
 	char name[96];
-	if (chdir("/lib/thor-bt") < 0) { perror("bt modules"); return 1; }
+	const char *dir = argc > 1 ? argv[1] : "/lib/thor-bt";
+
+	if (chdir(dir) < 0) { perror(dir); return 1; }
 	FILE *list = fopen("order", "r");
 	if (!list) { perror("order"); return 1; }
 	while (fgets(name, sizeof(name), list)) {

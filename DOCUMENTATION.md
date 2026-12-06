@@ -192,16 +192,52 @@ initramfs 里没有 TEE 解密钥，裸挂载只能看到密文；而且当前�
 ③ 保持 rootfs 在 initramfs（当前方案，重启即恢复初始状态）。
 
 ### 5.2 音频
-* 已把驱动（q6apm/q6prm、LPASS 宏、SoundWire、WSA883x）全部编入，`apr.c` 还打了"PD 未 UP 也注册"的旁路补丁。
-* 卡点：ADSP 的音频服务（APM）**全程 CMD timeout**。根因是 **ADSP 音频保护域 `msm/adsp/audio_pd`
-  没有真正运行**——它由厂商用户态 `audioadsprpcd` 通过 FastRPC 拉起，主线没有这个 daemon。
-* FastRPC 本身也已编入，但 ADSP 连 fastrpc 通道都不应答（`failed to create endpoint`）。
+* **2026-12-06 晚：FastRPC/audio PD 已打通（决定性突破）**
+  - 用 `quic/fastrpc` 交叉编译的开源 `adsprpcd`（`scripts/build_fastrpc_root.sh`）替代厂商 `audioadsprpcd`；
+    `fastrpc.ko` 延迟加载后 `/dev/fastrpc-adsp` 正常出现，`adsprpcd audiopd adsp` 常驻。
+  - 需要给 fastrpc 节点加 `qcom,vmids = <0x16 0x25>`（LPASS/ADSP_HEAP），否则 audio PD 的 3MB remote heap
+    不会交给 DSP；见 `scripts/ZR32_audio.sh`。
+  - 实测：`q6apm`/`q6prm` 不再打印 `CMD timeout`，`q6prm` 的
+    `...gpr:service@2:clock-controller` 已绑定 ⇒ **ADSP 的 `msm/adsp/audio_pd` 真的起来了**。
+* **声卡已实例化**：`&sound { compatible="qcom,sm8450-sndcard"; model="Xiaomi-12S-Ultra"; }` +
+  WCD9385（SoundWire）+ 2×CS35L41（I2C/TDM）+ 自写 AudioReach topology
+  `qcom/sm8450/Xiaomi-12S-Ultra-tplg.bin`；`/proc/asound/cards` 显示
+  `0 [Xiaomi12SUltra]: sm8450 - Xiaomi-12S-Ultra`，PCM `MultiMedia1..4` 均出现。
+* **剩余问题**：`tinyplay` 第一次 `SNDRV_PCM_IOCTL_PREPARE` 返回 `EINVAL`（"cannot prepare channel"）。
+  `soc_pcm_prepare` 调试内核已定位入口，下一步看是 link/component/DAI 哪一层返回；见
+  `out/STATUS-2026-12-06.md`。
+* 旧结论“ADSP 音频服务全程 CMD timeout，需要厂商 audioadsprpcd”已被推翻：开源 `adsprpcd audiopd`
+  + `qcom,vmids` 即可拉起 audio PD，q6apm/q6prm 不再超时。
 
 ### 5.3 Wi‑Fi（PCIe）
-* 三组对照：PHY 单独 OK、控制器单独 OK（等 PHY 未碰寄存器）、**两者同时 → SError 复位**。
-* 2026‑12‑05 复测：直接 `/dev/mem` `peek 0x1c00000`（PCIe0 PARF）→ **读一下就整机瞬时复位**。
-  ⇒ PCIe 寄存器区对本 VM **没有 stage‑2 映射**（或该电源域未上电，访问即总线 abort）。两种
-  解释殊途同归：**在补齐电源域 + 受控映射通道之前，mainline 一碰 PCIe 就会挂。**
+* **2026-12-06 晚重新定性：Wi‑Fi 芯片 WCN6855 挂在 PCIe0，不是 PCIe1。**
+  vendor DT 的 `qcom,pcie@1c00000/pcie0_rp/cnss_pci` 才是 WCN6855；`pcie1_rp/ispv3_pci` 是相机 ISP。
+  此前用 `pcie1` 做的“PHY+控制器同时 → SError”实验**不能**用来判断 PCIe0；PCIe0 A0/B 真机结果见本节末尾。
+* 6.14 的 `pcie-qcom` 完整支持 `qcom,pcie-sm8450-pcie0`（`cfg_1_9_0`，含 BDF→SID 表、SM8450 reset delay），
+  控制器无需补丁。DTS 继承主线 `pcie0` 的 `perst-gpios=<&tlmm 94>`、`wake-gpios=<&tlmm 96>`、
+  `iommu-map` SID `0x1c00/0x1c01`、`power-domains=<&gcc PCIE_0_GDSC>`。
+* **SM8475 的 PCIe0 QMP PHY 与 SM8450 初始化序列不同**：6.14 缺上游
+  `f8b4493d5e7e`（V5 offsets 增加 `pcs_lane1=0x1400`）和 `9e953732c3ed`
+  （新增 `sm8475_qmp_gen3x1_pciephy_cfg` / `pciephy_v6_regs_layout`）。
+  补丁已下载到 `patches/phy-qmp-pcie-sm8475-01-pcs-lane1.patch`、`-02-support.patch`，
+  本地 dry-run 通过；B 实验内核 `out/boot/Image-thor-wifi-b` 已用这两个补丁编好。
+* 供电映射：`pcie0_phy vdda-phy-supply=<&pm8350_l5>`（0.88V）、
+  `vdda-pll-supply=<&pm8350c_l10>`（1.2V）；`pcie0 vdda-supply=<&pm8350_l5>`。
+* 实验顺序（脚本 `scripts/ZR31_wifi.sh`）：
+  - **A0**：只开 `pcie0_phy`，删除 `assigned-clocks`/`assigned-clock-rates`（避免 GCC PCIe RCHNG 寄存器）；
+  - **A**：只开 `pcie0_phy`；
+  - **B**：PHY + 控制器 + SM8475 PHY 补丁；
+  - **B-min**：B 去掉 perst/pinctrl（TLMM 不可用时）。
+  镜像：`out/boot/thor-wifi-a0.img` / `thor-wifi-a.img` / `thor-wifi-b.img` / `thor-wifi-bmin.img`。
+* **2026-12-06 晚真机结果（重要）**：
+  - **A0 通过**：`1c06000.phy` 绑定 `qcom-qmp-pcie-phy`；`clk_summary` 显示
+    `pcie_0_pipe_clk`(125MHz) → `gcc_pcie_0_pipe_clk_src` → `gcc_pcie_0_pipe_clk` 完整父子链，
+    uptime 从 10s 到 331s 单调无复位。⇒ **PCIe0 PHY 的 MMIO/GCC 路径对 vmid3 可用**。
+  - **B 控制器也通过**：`1c00000.pcie` 绑定 `qcom-pcie`，打印 host bridge/ranges/iATU/root port
+    `0000:00:00.0`，整机无 SError。⇒ 之前“PCIe 寄存器被 Gunyah 保护”是 **PCIe1 错误实验导致的误判**。
+  - 但 **WCN6855 endpoint 未出现**（`/sys/bus/pci/devices` 只有 `0000:00:00.0`，无 `0000:01:00.0`），
+    说明 PCIe link 未训练成功；下一步需要先给 WCN6855 PMU/rail 上电（`qcom,wcn6855-pmu`
+    + pmr735a s2/l7 + `pwrseq-qcom-wcn.ko`），或检查 `perst`/`wlan_en` 时序。
 
 ### 5.4 蓝牙 / 触摸（2026-12-06 ★TLMM 已打通，"不可实现"结论已推翻★）
 资源（vendor live-DT）：

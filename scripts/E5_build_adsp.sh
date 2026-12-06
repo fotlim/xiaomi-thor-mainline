@@ -41,6 +41,19 @@ cp -f /mnt/f/thor/work/dts-mainline/firmware/qcom/sm8450/hpbtfw21.tlv /mnt/f/tho
 cp -f /mnt/f/thor/work/dts-mainline/firmware/qcom/sm8450/hpnv21g.bin "$W/root/lib/firmware/qca/" || exit 1
 ls -l "$W/root/lib/firmware/qca/"
 
+if [[ -n ${THOR_AUDIO_ROOT:-} ]]; then
+  echo "=== ⓪b 音频运行时（fastrpc/adsprpcd）==="
+  cp -a "$THOR_AUDIO_ROOT/." "$W/root/"
+  du -sh "$W/root/usr" "$W/root/lib" | tail -5
+fi
+if [[ -n ${THOR_AUDIO_MODULE_DIR:-} ]]; then
+  echo "=== ⓪c 音频 QDSP6 模块 ==="
+  test -s "$THOR_AUDIO_MODULE_DIR/order" || exit 1
+  mkdir -p "$W/root/lib/thor-audio" || exit 1
+  cp "$THOR_AUDIO_MODULE_DIR"/*.ko "$THOR_AUDIO_MODULE_DIR/order" "$W/root/lib/thor-audio/" || exit 1
+  du -sh "$W/root/lib/thor-audio"
+fi
+
 echo "=== ① init: $INIT_SRC ==="
 $CC -nostdlib -static -O2 -fno-stack-protector -fno-builtin -o "$W/root/init" "$INIT_SRC" || exit 1
 chmod +x "$W/root/init"
@@ -69,11 +82,16 @@ if [ -f "$S/evread.c" ]; then
     chmod +x "$W/root/evread"; ls -l "$W/root/evread"
   else echo "  evread build FAILED (skipped)"; fi
 fi
+if [[ -f "$S/load_bt_modules.c" ]]; then
+  echo "=== ①g modload ==="
+  if $CC -static -O2 -Wall -Werror -o "$W/root/btload" "$S/load_bt_modules.c"; then
+    chmod +x "$W/root/btload"; ls -l "$W/root/btload"
+  else echo "  btload build FAILED"; exit 1; fi
+fi
 if [[ -n ${THOR_BT_MODULE_DIR:-} ]]; then
   test -s "$THOR_BT_MODULE_DIR/order" || exit 1
   mkdir -p "$W/root/lib/thor-bt" || exit 1
   cp "$THOR_BT_MODULE_DIR"/*.ko "$THOR_BT_MODULE_DIR/order" "$W/root/lib/thor-bt/" || exit 1
-  $CC -static -O2 -Wall -Werror -o "$W/root/btload" "$S/load_bt_modules.c" || exit 1
 fi
 python3 "$S/mkcpio.py" "$W/root" "$W/ir.cpio" || exit 1
 gzip -9 -f "$W/ir.cpio"

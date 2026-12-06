@@ -102,6 +102,8 @@ static inline s64 sc6(s64 n, s64 a, s64 b, s64 c, s64 d, s64 e, s64 f)
 #define SYS_write      64
 #define SYS_fsync      82
 #define SYS_nanosleep  101
+#define SYS_finit_module 273
+#define SYS_reboot     142
 
 #define AT_FDCWD (-100)
 #define O_RDONLY 0
@@ -583,13 +585,43 @@ static void do_kmsg(void)
 		    khas(b, n, "qup") || khas(b, n, "fts5") || khas(b, n, "spi0.") ||
 		    khas(b, n, "bluetooth") || khas(b, n, "hci") ||
 		    khas(b, n, "qca") || khas(b, n, "serdev") ||
+		    khas(b, n, "q6apm") || khas(b, n, "asoc") ||
+		    khas(b, n, "cs35l41") || khas(b, n, "snd-") ||
+		    khas(b, n, "soc_pcm") || khas(b, n, "sound") ||
+		    khas(b, n, "pcie") || khas(b, n, "ath11k") ||
+		    khas(b, n, "mhi") || khas(b, n, "wcn") ||
 		    khas(b, n, "bound ae94000"))
 			sc3(SYS_write, gfd, (s64)b, n);
-		if (total > 4000000)
+		if (total > 64000000)
 			break;
 	}
 	sc1(SYS_close, fd);
 	put("\r\n[kmag done total=");
+	putn(total);
+	put("]\r\n");
+}
+
+static void do_kall(void)
+{
+	static char b[1024];
+	s64 fd, n, total = 0;
+
+	fd = sc4(SYS_openat, -100, (s64)"/dev/kmsg", O_RDONLY | O_NONBLOCK, 0);
+	if (fd < 0) {
+		put("[no /dev/kmsg]\r\n");
+		return;
+	}
+	for (;;) {
+		n = sc3(SYS_read, fd, (s64)b, 1023);
+		if (n <= 0)
+			break;
+		total += n;
+		sc3(SYS_write, gfd, (s64)b, n);
+		if (total > 2000000)
+			break;
+	}
+	sc1(SYS_close, fd);
+	put("\r\n[kall done total=");
 	putn(total);
 	put("]\r\n");
 }
@@ -930,7 +962,7 @@ void _start(void)
 			}
 
 			if (seq(line, "h") || seq(line, "help")) {
-				put("h v s d l k p c b\r\ncat <path>   (file or dir)\r\ncatf <path>  (in child)\r\nramoops / ramhead\r\n");
+				put("h v s d l k p c b\r\ncat <path>   (file or dir)\r\ncatf <path>  (in child)\r\nramoops / ramhead\r\nkall         (dump all kmsg)\r\naud          (load fastrpc.ko + start adsprpcd audiopd)\r\nq6load       (load QDSP6/APR module set)\r\nfrhc         (fastrpc-healthcheck)\r\ntone         (play /test-tone.wav)\r\nfb           (reboot)\r\n");
 			} else if (seq(line, "v")) {
 				do_version();
 			} else if (seq(line, "s")) {
@@ -941,6 +973,8 @@ void _start(void)
 				do_ring();
 			} else if (seq(line, "k")) {
 				do_kmsg();
+			} else if (seq(line, "kall")) {
+				do_kall();
 			} else if (seq(line, "p")) {
 				cat_path("/proc/sys/kernel/printk", 0);
 			} else if (seq(line, "c")) {
@@ -1494,6 +1528,131 @@ void _start(void)
 						slp_ms(1000);
 				} else {
 					wait_bounded(pid, 60);
+				}
+			} else if (seq(line, "aud")) {
+				/* audio PD probe: load fastrpc.ko then run the open-source adsprpcd */
+				s64 mf = sc4(SYS_openat, -100, (s64)"/lib/thor-audio/fastrpc.ko", O_RDONLY, 0);
+				s64 mr = -1;
+
+				if (mf >= 0) {
+					mr = sc4(SYS_finit_module, mf, (s64)"", 0, 0);
+					sc1(SYS_close, mf);
+				}
+				put("[fastrpc module load=");
+				putn(mr);
+				put("]\r\n");
+				{
+					s64 pid = sc5(SYS_clone, 17, 0, 0, 0, 0);
+
+					if (pid == 0) {
+						char *av[4];
+						char *ep[1];
+
+						sc3(SYS_dup3, gfd, 1, 0);
+						sc3(SYS_dup3, gfd, 2, 0);
+						av[0] = (char *)"/usr/bin/adsprpcd";
+						av[1] = (char *)"audiopd";
+						av[2] = (char *)"adsp";
+						av[3] = 0;
+						ep[0] = 0;
+						sc3(SYS_execve, (s64)"/usr/bin/adsprpcd", (s64)av, (s64)ep);
+						put("[execve adsprpcd fail]\r\n");
+						sc1(SYS_exit, 127);
+						for (;;)
+							slp_ms(1000);
+					} else {
+						put("[adsprpcd audiopd adsp started pid=");
+						putn(pid);
+						put("]\r\n");
+					}
+				}
+			} else if (seq(line, "q6load")) {
+				/* load the QDSP6/APR module set from /lib/thor-audio */
+				s64 pid = sc5(SYS_clone, 17, 0, 0, 0, 0);
+
+				if (pid == 0) {
+					char *av[3];
+					char *ep[1];
+
+					sc3(SYS_dup3, gfd, 1, 0);
+					sc3(SYS_dup3, gfd, 2, 0);
+					av[0] = (char *)"/btload";
+					av[1] = (char *)"/lib/thor-audio";
+					av[2] = 0;
+					ep[0] = 0;
+					sc3(SYS_execve, (s64)"/btload", (s64)av, (s64)ep);
+					put("[execve btload fail]\r\n");
+					sc1(SYS_exit, 127);
+					for (;;)
+						slp_ms(1000);
+				} else {
+					wait_bounded(pid, 30);
+				}
+			} else if (seq(line, "frhc")) {
+				/* fastrpc-healthcheck：DSP 在线/可卸载状态 */
+				s64 pid = sc5(SYS_clone, 17, 0, 0, 0, 0);
+
+				if (pid == 0) {
+					char *av[3];
+					char *ep[1];
+
+					sc3(SYS_dup3, gfd, 1, 0);
+					sc3(SYS_dup3, gfd, 2, 0);
+					av[0] = (char *)"/usr/bin/fastrpc-healthcheck";
+					av[1] = (char *)"-l";
+					av[2] = (char *)"adsp:/usr/lib/rfsa/adsp";
+					ep[0] = 0;
+					sc3(SYS_execve, (s64)"/usr/bin/fastrpc-healthcheck", (s64)av, (s64)ep);
+					put("[execve fastrpc-healthcheck fail]\r\n");
+					sc1(SYS_exit, 127);
+					for (;;)
+						slp_ms(1000);
+				} else {
+					wait_bounded(pid, 20);
+				}
+			} else if (seq(line, "fb")) {
+				/* ask the bootloader for fastboot; if unsupported it just reboots */
+				s64 r;
+				put("[reboot bootloader...]\r\n");
+				r = sc4(SYS_reboot, 0xfee1dead, 672274793, 0x01234567, (s64)"bootloader");
+				put("[reboot ret=");
+				putn(r);
+				put("]\r\n");
+			} else if (seq(line, "tone")) {
+				/* play a known 1 kHz stereo test tone on card0/device0 */
+				s64 pid = sc5(SYS_clone, 17, 0, 0, 0, 0);
+
+				if (pid == 0) {
+					char *av[17];
+					char *ep[1];
+
+					sc3(SYS_dup3, gfd, 1, 0);
+					sc3(SYS_dup3, gfd, 2, 0);
+					av[0] = (char *)"/usr/bin/tinyplay";
+					av[1] = (char *)"/test-tone.wav";
+					av[2] = (char *)"-D";
+					av[3] = (char *)"0";
+					av[4] = (char *)"-d";
+					av[5] = (char *)"0";
+					av[6] = (char *)"-p";
+					av[7] = (char *)"480";
+					av[8] = (char *)"-n";
+					av[9] = (char *)"8";
+					av[10] = (char *)"-c";
+					av[11] = (char *)"2";
+					av[12] = (char *)"-r";
+					av[13] = (char *)"48000";
+					av[14] = (char *)"-b";
+					av[15] = (char *)"16";
+					av[16] = 0;
+					ep[0] = 0;
+					sc3(SYS_execve, (s64)"/usr/bin/tinyplay", (s64)av, (s64)ep);
+					put("[execve tinyplay fail]\r\n");
+					sc1(SYS_exit, 127);
+					for (;;)
+						slp_ms(1000);
+				} else {
+					wait_bounded(pid, 20);
 				}
 			} else if (seq(line, "cat")) {
 				cat_path(arg, 0);

@@ -26,3 +26,10 @@ __pycache__/
 *.pyc
 # vendor 固件（22MB，从手机拉取，不入库）
 firmware/
+# vendor 音频运行时（/vendor/dsp/adsp，从手机拉取，不入库）
+vendor/
+# FastRPC 用户态打包目录（构建时生成）
+/out/audio-root/
+/out/audio-modules/
+/out/audio-modules-full/
+/out/*.wav
