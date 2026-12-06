@@ -10,6 +10,21 @@
 = GPIO **365,366,367,368,301,305,387,388,317,318,319,320,321,322**（共 14 个）。
 其中 **不含** 触摸(BT)所需的 20/21/80/81/82/204。（stage-2 只映射这些页；标准 pinctrl 打开整块 TLMM 会踩保护页→SError，历史 3 次约 34s 复位。）
 
+### 1.1 通道机制（2026-12-06 联网核对 Android VM DT + Gunyah 源码所得）
+`tlmm-vm-mem-access` 不是普通 pinctrl，而是 **Gunyah 的 iomem 转发 vdevice**（参考 waipio/niobe VM DT）：
+```
+gpiomem0 { vdevice-type="iomem"; patch="/soc/tlmm-vm-mem-access";
+           push-compatible="qcom,tlmm-vm-mem-access"; memory { qcom,label=<0x8>; qcom,mem-info-tag=<0x3>; allocate-base; }; };
+vm_tlmm_irq: vm-tlmm-irq@0 { compatible="qcom,tlmm-vm-irq"; interrupt-controller; };
+tlmm: pinctrl@f000000 { compatible="qcom,<soc>-vm-pinctrl"; reg=<0xF000000 0x1000000>;
+                        interrupts-extended=<&vm_tlmm_irq 1 ...>; gpio-controller; gpios=/bits/16 <有效引脚…>; };
+```
+- **`gpiomem0` iomem vdevice 由 PVM(主 VM) 的 vm-config 创建**，向本客机转发一个 TLMM 寄存器窗口（label 0x8，地址 allocate-base 由 hypervisor 分配、运行时 "patch" 到 pinctrl 的 reg）。
+- pinctrl 的 `gpios=/bits/16 <…>`（= `tlmm-vm-gpio-list`）= **窗口里被授予、可访问的引脚**；这些引脚之外的 TLMM 页 **没有转发/映射** ⇒ 访问即 SError（这正是"标准 pinctrl 打开整块 TLMM 必复位"的原因）。
+- ⇒ **14 个引脚 = 本客机(vmid3) 被 PVM 授予的 GPIO**；触摸(16-21)、BT(80/81/82/204) 属于主 VM/其它 VM，**不授予本客机**。
+- **这是 PVM/XBL 侧 Gunyah vm-config 决定的**，客机内核无法改变（不是"移植驱动就能扩白名单"）。移植该驱动最多只能操作那 14 个脚，对触摸/BT 无用。
+- 结论不变且更确凿：**在本客机内 BT/触摸不可实现**。
+
 ## 2. BT（WCN6856 / QCA6490）
 vendor 节点（out/vendor-live-dt.dts:2403 `bt_qca6490`）：
 - `qcom,bt-reset-gpio = <&tlmm 81>`、`qcom,bt-sw-ctrl-gpio = <&tlmm 82>`、`qcom,wl-reset-gpio = <&tlmm 80>`、`qcom,xo-clk-gpio = <&tlmm 204>`。

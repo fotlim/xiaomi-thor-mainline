@@ -165,7 +165,7 @@ New-NetNat -Name thorUSB -InternalIPInterfaceAddressPrefix 192.168.42.0/24
   - 实测：geni-SPI 控制器内存 `0x990000` **可读**（peek val=9/0x72/0）；但 SPI 引脚 16-19（mux）与 reset/irq 20/21 **全在 TLMM 非白名单** ⇒ **pinmux 这步就断了**（不能把引脚 mux 成 qup4）。
 * 主线已有：`drivers/spi/spi-geni-qcom.c`、`drivers/input/touchscreen/stmfts.c`（**仅 I2C**）。
 
-**硬约束**：Gunyah 客机只能访问 `tlmm-vm-mem-access` 白名单的 **14 个 GPIO**（365-368,301,305,387,388,317-322）。
+**硬约束**：Gunyah 客机只能访问 `tlmm-vm-mem-access` 白名单的 **14 个 GPIO**（365-368,301,305,387,388,317-322）。该通道是 **PVM(主VM) 经 Gunyah `gpiomem0` iomem vdevice 转发的 TLMM 窗口**，14 脚 = 本客机(vmid3)被授予集；触摸(16-21)/BT(80/81/82/204) 属主 VM/其它 VM，**客机内核无法扩展白名单**（需改 PVM 侧 vm-config，非客机可改）。
 BT 的 80/81/82/204、触摸的 20/21 **都不在白名单** ⇒ 这些控制脚(reset/enable/irq)不归本 VM。
 * ⇒ **BT 不可实现**：bt-en(GPIO81) 无法拉高，芯片不工作；WiFi 的 PCIe 亦不可达。
 * ⇒ **触摸**：标准驱动不可行（reset/irq 不可控）。**唯一理论路径**是从零写"SPI 轮询"驱动（不依赖 reset/irq），
