@@ -134,6 +134,16 @@ vendor 节点（dt/device/thor-fdt.dts:13239 `fts@0`，父 `spi@990000` = `qcom,
 - 原因：`hci_qca.c` 是 **serdev 驱动**（用 `hu->serdev`，不注册 tty ldisc proto）；`CONFIG_BT_HCIUART_QCA` `depends on BT_HCIUART_SERDEV`。**QCA BT 只能走 serdev，无 tty 行规程路**。
 - 而 `qcom_geni_serial` 无 serdev 支持 ⇒ **BT 的真正卡点 = 给 qcom_geni_serial 增加 serdev host 支持**（+ DT 里 uart20 下挂 serdev 子节点 compatible "qcom,qca6490"/"qcom,bluetooth" + BT 供电 pmr735a + 固件）。这是内核补丁级工作。
 
+## 10. ★★★ BT 打通（2026-12-06）：serdev + hci_qca 成功，芯片正常通信 ★★★
+按用户指引（不走 tty 行规程，改走 serial_core 原生 serdev）：
+- **关键**：uart20 用 `compatible="qcom,geni-uart"` + **删 dmas/dma-names 走 FIFO(PIO)**；在 uart20 下挂 serdev 子节点 `bluetooth { compatible="qcom,wcn6855-bt"; enable-gpios=<&tlmm 81>; swctrl-gpios=<&tlmm 82>; firmware-name="qcom/qca6490/hpbtfw20.tlv","…/hpnv20.bin"; 6 路 vdd*-supply; }`。hci_qca 经 serdev 自动 attach（无需任何 tty ioctl/新驱动）。
+- 脚本 `ZR19_bt_serdev.sh`；内核 `Image-thor-r18bt`（BT=y/BT_HCIUART=y/BT_QCA=y/BT_HCIUART_QCA=y）；E5 打包含固件；镜像 `thor-btser3.img`。
+- **真机实测结果**：
+  - `894000.serial: ttyHS1 ... is a MSM`；`Bluetooth: hci0: setting up wcn6855`；`/sys/class/bluetooth/hci0` 出现。
+  - **芯片正常回应**：`QCA Product ID 0x13, SOC Version 0x400c1211, ROM 0x201, Patch 0x38e6, controller version 0x12110201`。
+  - **仅最后一步 fw 补丁下载失败**：`QCA Downloading qca/qcom/qca6490/hpbtfw20.tlv` → `Failed to send TLV segment (-104)` + 过程伴随 `Frame reassembly failed (-84 EILSEQ)` / `unexpected event opcode 0xfc48` → 属 geni **PIO 模式下 fw 下载突发时 UART 丢帧/失步**（非通信不通）。
+- ⇒ **BT 已从"不通"推进到"芯片在通信、读得到版本"，只差 fw 下载稳定性**。下一步解决 PIO 下 fw 突发丢帧：尝试硬件流控(RFR/`qcom,manual-rfr`)、更低/固定波特率、或分段/RX 缓冲调整。
+
 ## 5. 相关资产
 - vendor live-DT：`out/vendor-live-dt.dts`（BT 2403、cnss 12765、tlmm 30250、触摸在 dt/device/thor-fdt.dts:13239）。
 - 前人 notes：`out/experiments/sm8475-xiaomi-thor-bt.dts`（540~570 行注释）。
