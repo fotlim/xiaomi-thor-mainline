@@ -211,6 +211,29 @@ fts5 spi0.0: Thor HW ID 36 40 and scan echo verified, IRQ 195
   与这里一致；`QCA setup on UART is completed` 只代表固件/NVM 下载完成。
 * 真机扫描仍需 `hcitest` 输出 `scan result=found` 才算蓝牙验收通过。
 
+## 16. ★★★ 统一交付 `thor-full-bt-touch.img`（2026-12-06 晚，一次启动全通过）★★★
+配方：`patches/config-614bn2-working.txt` + `QCOM_GPI_DMA=y` + `TOUCHSCREEN_FTS5=y`
++ `BT/BT_HCIUART/BT_QCA` 改内建 `=y`（实测电池仍 100，说明之前的 -104 是音频客户端不是 BT）。
+
+* 内核 `out/boot/Image-thor-r22-btin`（`scripts/build_btin.sh` 可复现），DTB `scripts/ZR20_final.sh`。
+* 同一次启动的实测证据（`thor-r22-btin.img` → 交付名 `thor-full-bt-touch.img`）：
+```
+Bluetooth: hci0: QCA Downloading qca/hpbtfw21.tlv
+Bluetooth: hci0: QCA Downloading qca/hpnv21g.bin
+Bluetooth: hci0: QCA setup on UART is completed
+hci0 LE passive scan: mode=extended window_ms=5000
+scan result=found reports=272
+hcitest result=found
+fts5 spi0.0: HW ID read 1/2/3 (fb@20000000): 36 40
+fts5 spi0.0: Thor HW ID 36 40 and scan echo verified, IRQ 195
+power_supply qcom-battmgr-bat capacity: 100 (status Full)
+/sys/class/drm: card1-DSI-1
+```
+* SHA-256 `71B39E55BD1A25CDFB73D78DB674BA1E629C8B8BC0338BCDCAB96E91BD419D3F`；
+  回退镜像 `thor-full.img`（SHA-256 `E3C3A1…DC58`）未改动。
+* 仍需人工确认：手指按屏幕后 IRQ 计数应增加、`/dev/input/event0` 出现 ABS_MT 报点
+  （无人触屏时 IRQ 计数为 0 属正常）。
+
 ## 13. 触摸 FTM5：驱动已写、SPI 模式待 DMA（历史）
 - 新增 drivers/input/touchscreen/fts5.c（TOUCHSCREEN_FTS5），DT 在 scripts/ZR20_final.sh（BT+touch 合一）。
 - fts5 驱动注册成功、spi0.0 枚举成功；但 spi4 FIFO 模式 spi_write_then_read 超时(-110)。
