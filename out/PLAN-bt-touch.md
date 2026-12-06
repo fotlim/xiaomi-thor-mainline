@@ -157,3 +157,14 @@ vendor 节点（dt/device/thor-fdt.dts:13239 `fts@0`，父 `spi@990000` = `qcom,
 - vendor live-DT：`out/vendor-live-dt.dts`（BT 2403、cnss 12765、tlmm 30250、触摸在 dt/device/thor-fdt.dts:13239）。
 - 前人 notes：`out/experiments/sm8475-xiaomi-thor-bt.dts`（540~570 行注释）。
 - 主线驱动：`spi-geni-qcom.c`、`stmfts.c`(I2C)。
+
+## 12. ★★★ BT 打通（2026-12-06 傍晚）：真机 hci0 up ★★★
+- 根因：固件代次不匹配。芯片 ROM 0x201，之前用 hpbtfw20.tlv(rom_build 0x200) → 第一段 TLV 即被拒，-104（HCI status 0x13→ECONNRESET）。
+- 正解：linux-firmware 的 qca/hpbtfw21.tlv (rom_build 0x201) + qca/hpnv21g.bin；DT 不写 firmware-name/max-speed；加 local-bd-address 避免 HCI_UNCONFIGURED。
+- 实测 thor-btser16.img：QCA Downloading hpbtfw21.tlv → hpnv21g.bin → "QCA setup on UART is completed"；hcitest: hci0 up / bdaddr 01:00:00:00:00:02 / flags 0x5 (UP|INIT)。
+- 脚本：ZR19_bt_serdev.sh（DT）、hcitest.c（HCI bring-up 验证）、E5_build_adsp.sh（固件打包）。
+
+## 13. 触摸 FTM5：驱动已写、SPI 模式待 DMA
+- 新增 drivers/input/touchscreen/fts5.c（TOUCHSCREEN_FTS5），DT 在 scripts/ZR20_final.sh（BT+touch 合一）。
+- fts5 驱动注册成功、spi0.0 枚举成功；但 spi4 FIFO 模式 spi_write_then_read 超时(-110)。
+- 下一步：CONFIG_QCOM_GPI_DMA=y 内建（并保证 DRM_DISPLAY_HELPER/DSC_HELPER=y）重编内核后复测 Chip ID。

@@ -32,9 +32,14 @@ mkdir -p "$W/root/lib/firmware/qcom"
 cp -f /mnt/f/thor/work/dts-mainline/firmware/qcom/sm8450/a730_zap.* /mnt/f/thor/work/dts-mainline/firmware/qcom/sm8450/a730_sqe.fw /mnt/f/thor/work/dts-mainline/firmware/qcom/sm8450/gmu_gen70000.bin "$W/root/lib/firmware/qcom/" || exit 1
 ls "$W/root/lib/firmware/qcom/" | head
 # BT 固件：hci_qca 对 wcn6855 会加 "qca/" 前缀，实测请求 qca/qcom/qca6490/<name>，故落盘到该路径
-mkdir -p "$W/root/lib/firmware/qca/qcom/qca6490" "$W/root/lib/firmware/qcom/qca6490"
+mkdir -p "$W/root/lib/firmware/qca/qcom/qca6490" "$W/root/lib/firmware/qcom/qca6490" "$W/root/lib/firmware/qca"
 cp -f /mnt/f/thor/work/dts-mainline/firmware/qcom/sm8450/hpbtfw20.tlv /mnt/f/thor/work/dts-mainline/firmware/qcom/sm8450/hpnv20.bin "$W/root/lib/firmware/qca/qcom/qca6490/" || exit 1
 cp -f /mnt/f/thor/work/dts-mainline/firmware/qcom/sm8450/hpbtfw20.tlv /mnt/f/thor/work/dts-mainline/firmware/qcom/sm8450/hpnv20.bin "$W/root/lib/firmware/qcom/qca6490/" || exit 1
+# 上游 WCN6855 正式命名（ROM 0x201 匹配）：qca/hpbtfw21.tlv + qca/hpnv21.bin
+cp -f /mnt/f/thor/work/dts-mainline/firmware/qcom/sm8450/hpbtfw21.tlv /mnt/f/thor/work/dts-mainline/firmware/qcom/sm8450/hpnv21.bin "$W/root/lib/firmware/qca/" || exit 1
+# WCN6855 的 GF 版本需要 hpnv21g.bin（soc_id 带 QCA_HSP_GF_SOC_ID 时驱动自动选 g 变体）
+cp -f /mnt/f/thor/work/dts-mainline/firmware/qcom/sm8450/hpnv21g.bin "$W/root/lib/firmware/qca/" || exit 1
+ls -l "$W/root/lib/firmware/qca/"
 
 echo "=== ① init: $INIT_SRC ==="
 $CC -nostdlib -static -O2 -fno-stack-protector -fno-builtin -o "$W/root/init" "$INIT_SRC" || exit 1
@@ -51,6 +56,12 @@ if [ -f "$S/attach.c" ]; then
   if $CC -static -O2 -o "$W/root/attach" "$S/attach.c" 2>/dev/null; then
     chmod +x "$W/root/attach"; ls -l "$W/root/attach"
   else echo "  attach build FAILED (skipped)"; fi
+fi
+if [ -f "$S/hcitest.c" ]; then
+  echo "=== ①e hcitest ==="
+  if $CC -static -O2 -o "$W/root/hcitest" "$S/hcitest.c" 2>/dev/null; then
+    chmod +x "$W/root/hcitest"; ls -l "$W/root/hcitest"
+  else echo "  hcitest build FAILED (skipped)"; fi
 fi
 python3 "$S/mkcpio.py" "$W/root" "$W/ir.cpio" || exit 1
 gzip -9 -f "$W/ir.cpio"

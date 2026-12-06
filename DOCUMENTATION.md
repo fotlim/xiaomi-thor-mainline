@@ -173,6 +173,31 @@ New-NetNat -Name thorUSB -InternalIPInterfaceAddressPrefix 192.168.42.0/24
 - ⇒ **TLMM/引脚/供电/SPI 总线全部打通，触摸不再是架构阻断**；余下是"复位 GPIO20 时序 + ST-FTS SPI 协议/驱动"常规驱动工作。BT 同理（GPIO80/81/82/204 现可控 + serdev + LDO）。
 - 完整推导见 `out/PLAN-bt-touch.md §6`。
 
+**★★ 2026-12-06 傍晚：BT 完全打通（真机验证 hci0 可用）★★**
+- 关键根因（此前所有 -104 / `0xfc48` / `EILSEQ` 的真正来源）：**固件代次不匹配**。
+  芯片 `QCA ROM Version = 0x201`，而之前一直喂的是小米 `/vendor/firmware` 里的 **`hpbtfw20.tlv`（rom_build=0x200）**，
+  芯片在第一个 TLV patch 段就拒绝（`-104` 实为 HCI Command Complete status 0x13 → `bt_to_errno` → ECONNRESET）。
+- 正确做法（上游 WCN6855 命名，`linux-firmware`）：
+  * `qca/hpbtfw21.tlv`（rom_build=0x201，patch 0x3a98）
+  * `qca/hpnv21g.bin`（soc_id 带 GlobalFoundries 位时驱动自动选 `g` 变体；普通版为 `hpnv21.bin`）
+  放到 initramfs `/lib/firmware/qca/`，DT **不写 `firmware-name`、不写 `max-speed`**（让 btqca 按 rom_ver=0x21 自动选名，全程 115200）。
+- DT 另需 `local-bd-address`（本机无 persist BT MAC）；否则 hci0 带 `HCI_UNCONFIGURED`，`HCIDEVUP` 直接 `-EOPNOTSUPP`。
+- 真机实测（`thor-btser16.img`，脚本 `ZR19_bt_serdev.sh` + `hcitest.c`）：
+  `QCA Downloading qca/hpbtfw21.tlv` → `qca/hpnv21g.bin` → **`QCA setup on UART is completed`**；
+  自写 `hcitest`：`hci0 up`、`name=hci0 bdaddr=01:00:00:00:00:02 flags=0x5`（=HCI_UP|HCI_INIT）。
+  ⇒ **蓝牙控制器固件下载、NVM、HCI 初始化全部成功，hci0 可正常打开**。
+- 注意：115200 下 patch 下载约 22 秒属正常（163 KB / 11.5 KBps）；`max-speed` 留空最稳。
+
+**触摸（FTM5）2026-12-06 傍晚状态：驱动已写，SPI 传输模式待定**
+- 新增主线最小驱动 `drivers/input/touchscreen/fts5.c`（Kconfig `TOUCHSCREEN_FTS5`）：
+  上电时序 reset=0 → vdd(1.8V, 2ms) → avdd(3.3V, 5ms) → reset=1 → 40ms；
+  `0x87`+32bit 地址读 Chip ID；`0x86` 读 8 字节事件包；0x03/0x04/0x05 → Type-B 多点触控。
+- DT 见 `scripts/ZR20_final.sh`（BT+touch 合一）：`spi4` 下 `touchscreen@0`（`st,fts5`）、`reset-gpios=<&tlmm 20>`、`irq-gpios=<&tlmm 21>`、vdd/avdd。
+- 实测：**`fts5` 驱动已注册、`spi0.0` 已枚举**；但 `spi4` 去掉 dmas 走 FIFO 时 probe 的第一次 `spi_write_then_read` 返回 `-ETIMEDOUT`（geni SPI FIFO 模式在该 SE 上不可用）。
+  ⇒ 触摸最后一步 = 内核 **`CONFIG_QCOM_GPI_DMA=y`** 内建（GPI DMA 通道就绪后 geni SPI 走 DMA，`spi0.0` 才能完成 Chip ID 读）。
+  构建该内核时还需 `DRM_DISPLAY_HELPER/DSC_HELPER=y`（已在 panel Kconfig 里 `select`，否则 panel 内建链接 `drm_dsc_pps_payload_pack` 未定义）。
+
+
 ### 5.5 Gunyah 资源模型 —— guest 能否"申请设备 MMIO"（C/D 结论，2026-12-05 通读源码与真机验证）
 
 **A. 上游代码现状**

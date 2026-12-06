@@ -1427,6 +1427,25 @@ void _start(void)
 					sc4(SYS_wait4, -1, (s64)&st, 0, 0);
 					put("[attach done]\r\n");
 				}
+			} else if (seq(line, "hci")) {
+				s64 pid = sc5(SYS_clone, 17, 0, 0, 0, 0);
+				if (pid == 0) {
+					char *av[2];
+					char *ep[1];
+					sc3(SYS_dup3, gfd, 1, 0);
+					sc3(SYS_dup3, gfd, 2, 0);
+					av[0] = (char *)"/hcitest";
+					av[1] = 0;
+					ep[0] = 0;
+					sc3(SYS_execve, (s64)"/hcitest", (s64)av, (s64)ep);
+					sc1(SYS_exit, 127);
+					for (;;)
+						slp_ms(1000);
+				} else {
+					long st = 0;
+					sc4(SYS_wait4, -1, (s64)&st, 0, 0);
+					put("[hcitest done]\r\n");
+				}
 			} else if (seq(line, "cat")) {
 				cat_path(arg, 0);
 			} else if (seq(line, "catf")) {

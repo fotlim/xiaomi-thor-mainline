@@ -1,5 +1,5 @@
 #!/bin/bash
-# ZR19: BT via serdev. uart20 (qcom,geni-uart, PIO no dmas) + child bluetooth{qcom,wcn6855-bt}
+# ZR19: BT via serdev. uart20 (qcom,geni-uart, default GENI_SE_DMA + qup-memory icc) + child bluetooth{qcom,wcn6855-bt}
 #       enable-gpios=81 swctrl=82, 6 vdd supplies (fixed proxies always-on), firmware-name hpbtfw20/hpnv20.
 #       PMIC BT rails always-on; GPIO80 wl-reset hog high (bt 81/82 left to hci_qca).
 set -o pipefail
@@ -36,20 +36,29 @@ extra="""
 &uart20 {
   status = "okay";
   uart-has-rtscts;
-  dmas = <&gpi_dma2 0 5 QCOM_GPI_UART>, <&gpi_dma2 1 5 QCOM_GPI_UART>;
-  dma-names = "tx", "rx";
+  interconnects = <&clk_virt MASTER_QUP_CORE_2 QCOM_ICC_TAG_ALWAYS
+                   &clk_virt SLAVE_QUP_CORE_2 QCOM_ICC_TAG_ALWAYS>,
+                  <&gem_noc MASTER_APPSS_PROC QCOM_ICC_TAG_ALWAYS
+                   &config_noc SLAVE_QUP_2 QCOM_ICC_TAG_ALWAYS>,
+                  <&aggre2_noc MASTER_QUP_2 QCOM_ICC_TAG_ALWAYS
+                   &mc_virt SLAVE_EBI1 QCOM_ICC_TAG_ALWAYS>;
+  interconnect-names = "qup-core", "qup-config", "qup-memory";
   bluetooth {
     compatible = "qcom,wcn6855-bt";
     enable-gpios = <&tlmm 81 0>;   /* BT_EN active high */
     swctrl-gpios = <&tlmm 82 0>;   /* SW_CTRL */
-    firmware-name = "qcom/qca6490/hpbtfw20.tlv", "qcom/qca6490/hpnv20.bin";
+    /* 本机无 persist 分区里的 BT MAC，给一个 locally-administered 地址，
+     * 否则 hci0 会带 HCI_UNCONFIGURED 标志、HCIDEVUP 直接 -EOPNOTSUPP。 */
+    local-bd-address = [02 00 00 00 00 01];
+    /* firmware-name omitted: driver derives qca/hpbtfw21.tlv + qca/hpnv21.bin
+     * from ROM version 0x201 (upstream WCN6855 naming). */
     vddio-supply     = <&vddio_bt>;
     vddbtcxmx-supply = <&vddbtcxmx_bt>;
     vddrfacmn-supply = <&vddrfacmn_bt>;
     vddrfa0p8-supply = <&vddrfa0p8_bt>;
     vddrfa1p7-supply = <&vddrfa1p7_bt>;
     vddrfa1p2-supply = <&vddrfa1p2_bt>;
-    max-speed = <115200>;
+    /* 3.0 Mbps */
   };
 };
 """
