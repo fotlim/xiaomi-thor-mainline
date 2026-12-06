@@ -160,7 +160,7 @@ New-NetNat -Name thorUSB -InternalIPInterfaceAddressPrefix 192.168.42.0/24
 
 ### 5.4 蓝牙 / 触摸（2026-12-06 ★TLMM 已打通，"不可实现"结论已推翻★）
 资源（vendor live-DT）：
-* **BT（WCN6856 / QCA6490）**：`qcom,qca6490`（UART/geni_serial）；bt-en=TLMM **GPIO81**、wl-reset=80、sw-ctrl=82、xo-clk=204；多条 PMIC 稳压器。WiFi 走 **PCIe0**（另论）。
+* **BT（WCN6856 / QCA6490）**：`qcom,qca6490`；**BT UART = `uart20: serial@894000`**（geni serial，主线已有该节点，pinctrl `qup_uart20_default`）；bt-en=TLMM **GPIO81**(output-low 默认关)、wl-reset=80、sw-ctrl=82、xo-clk=204；多条 PMIC 稳压器(bt-vdd-aon/dig/io/rfa*)。WiFi 走 **PCIe0**（另论）。引入 BT 路径（GPIO 已可通过 TLMM 控制）：使能 uart20(tty)+ 其 pinctrl(TLMM mux TX/RX) + 上 BT LDO + 拉高 GPIO81(BT_EN)/配置 82/204 + 载固件 + 走 `hci_uart` tty 行规程(`btattach -P qca`)或 serdev+`hci_qca`（注：`qcom_geni_serial` 无 serdev，需走 tty 行规程或给驱动加 serdev）。
 * **触摸（STMicro FingerTipS，SPI4）**：`spi@990000/fts@0`（geni-SPI）；SPI 线=GPIO16/17/18/19（function "qup4"）、irq=GPIO21、reset=GPIO20；vdd=pm8350c_l2(1.8V)、avdd=pm8350c_l9(3.3V)。
 
 **★ 2026-12-06 实测突破（推翻此前"受 TLMM 白名单限制不可实现"的结论）：**
