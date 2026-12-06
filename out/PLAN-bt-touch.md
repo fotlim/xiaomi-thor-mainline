@@ -97,6 +97,17 @@ vendor 节点（dt/device/thor-fdt.dts:13239 `fts@0`，父 `spi@990000` = `qcom,
 ### 关键资产
 - 脚本 `ZR17_touch_tlmm.sh`（tlmm eligible + reserved-ranges + spi4 pinctrl + LDO + spidev）；内核 `Image-thor-r17dma`（SPI_SPIDEV=y/QCOM_GPI_DMA=y/PINCTRL_SM8450=y）；`spitest.c`；镜像 `thor-tlmm2.img`。
 
+## 7. 触摸 IC 复位/IRQ 探测（2026-12-06 续）
+`spitest.c`(v4) 经 /dev/mem 直接控 TLMM：GPIO20 复位(GPIO reg: CTL@0xf114000 位见 pinctrl-msm: mux_bit2/pull_bit0/drv_bit6/oe_bit9/in_bit0/out_bit1; IO@0xf114004)、读 GPIO21 输入。
+- 默认 GPIO20 = func0+pull-down+OE0 → **reset 被下拉(复位使能)**。
+- 驱动 GPIO20 输出：拉低(assert)→GPIO21(IRQ) in=1；释放(高)→GPIO21 in=0。**IRQ 线随复位翻转 → 触摸 IC 有电源、响应复位、是"活"的。**
+- 但 SPI 读(命令0x80/地址0x00/0xA0，模式0/3) MISO 仍只是 TX 回波 → **IC 尚未在 SPI 上驱动 MISO**。
+- ⇒ 结论：TLMM/引脚/供电/复位/IRQ/SPI 总线全部就绪；触摸 IC 只差**正规 ST-FingerTipS SPI 驱动初始化**（电源+复位时序 + 固件 `st_fts_l1.ftb` + 事件读取），裸命令探测不够。这是常规驱动移植工作量，无架构障碍。
+
+### 下一步（触摸真正出坐标）
+1. 移植/写 ST-FTS SPI 驱动：probe 时按 vendor 时序上电(pm8350c_l2/l9)→复位(GPIO20)→(必要)下固件→使能 IRQ(GPIO21, active-low)→读事件(0x86/0x87)。参考 `drivers/input/touchscreen/stmfts.c`(I2C 版) + vendor `st,spi` 行为。
+2. 或先做最小验证：确认 MISO 引脚(gpio16/17/18 中哪个)连接正常、IC 是否需固件才有 SPI 应答。
+
 ## 5. 相关资产
 - vendor live-DT：`out/vendor-live-dt.dts`（BT 2403、cnss 12765、tlmm 30250、触摸在 dt/device/thor-fdt.dts:13239）。
 - 前人 notes：`out/experiments/sm8475-xiaomi-thor-bt.dts`（540~570 行注释）。
