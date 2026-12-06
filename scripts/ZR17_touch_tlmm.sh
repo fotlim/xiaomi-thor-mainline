@@ -17,6 +17,7 @@ extra="""
   compatible = "qcom,sm8450-tlmm";
   status = "okay";
   gpio-reserved-ranges = <0 4>, <28 4>, <36 4>;
+  ts_rst: ts-rst-hog { gpio-hog; gpios = <20 0>; output-high; line-name = "ts-rst"; };
 };
 &pm8350c_l2 { regulator-boot-on; regulator-always-on; };
 &pm8350c_l9 { regulator-boot-on; regulator-always-on; };
