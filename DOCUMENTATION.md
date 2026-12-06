@@ -158,20 +158,18 @@ New-NetNat -Name thorUSB -InternalIPInterfaceAddressPrefix 192.168.42.0/24
   ⇒ PCIe 寄存器区对本 VM **没有 stage‑2 映射**（或该电源域未上电，访问即总线 abort）。两种
   解释殊途同归：**在补齐电源域 + 受控映射通道之前，mainline 一碰 PCIe 就会挂。**
 
-### 5.4 蓝牙 / 触摸（2026-12-06 复核：受 TLMM 白名单硬约束，本客机内不可实现）
-资源（读自 vendor live-DT）：
-* **BT（WCN6856 / QCA6490）**：`qcom,qca6490`（UART/geni_serial）；bt-en=TLMM **GPIO81**、wl-reset=80、sw-ctrl=82、xo-clk=204；多条 PMIC 稳压器。WiFi 走 **PCIe0**（本 VM 无 stage-2 映射，读即复位）。
-* **触摸（STMicro FingerTipS，SPI4）**：`spi@990000/fts@0`（geni-SPI，12MHz）；**SPI 信号线=TLMM GPIO16/17/18/19**（mux "qup4"）、irq=TLMM **GPIO21**、reset=TLMM **GPIO20**；vdd=pm8350c_l2(1.8V)、avdd=pm8350c_l9(3.3V)；固件 `st_fts_l1.ftb`。
-  - 实测：geni-SPI 控制器内存 `0x990000` **可读**（peek val=9/0x72/0）；但 SPI 引脚 16-19（mux）与 reset/irq 20/21 **全在 TLMM 非白名单** ⇒ **pinmux 这步就断了**（不能把引脚 mux 成 qup4）。
-* 主线已有：`drivers/spi/spi-geni-qcom.c`、`drivers/input/touchscreen/stmfts.c`（**仅 I2C**）。
+### 5.4 蓝牙 / 触摸（2026-12-06 ★TLMM 已打通，"不可实现"结论已推翻★）
+资源（vendor live-DT）：
+* **BT（WCN6856 / QCA6490）**：`qcom,qca6490`（UART/geni_serial）；bt-en=TLMM **GPIO81**、wl-reset=80、sw-ctrl=82、xo-clk=204；多条 PMIC 稳压器。WiFi 走 **PCIe0**（另论）。
+* **触摸（STMicro FingerTipS，SPI4）**：`spi@990000/fts@0`（geni-SPI）；SPI 线=GPIO16/17/18/19（function "qup4"）、irq=GPIO21、reset=GPIO20；vdd=pm8350c_l2(1.8V)、avdd=pm8350c_l9(3.3V)。
 
-**硬约束**：Gunyah 客机只能访问 `tlmm-vm-mem-access` 白名单的 **14 个 GPIO**（365-368,301,305,387,388,317-322）。该通道是 **PVM(主VM) 经 Gunyah `gpiomem0` iomem vdevice 转发的 TLMM 窗口**，14 脚 = 本客机(vmid3)被授予集；触摸(16-21)/BT(80/81/82/204) 属主 VM/其它 VM，**客机内核无法扩展白名单**（需改 PVM 侧 vm-config，非客机可改）。
-BT 的 80/81/82/204、触摸的 20/21 **都不在白名单** ⇒ 这些控制脚(reset/enable/irq)不归本 VM。
-* ⇒ **BT 不可实现**：bt-en(GPIO81) 无法拉高，芯片不工作；WiFi 的 PCIe 亦不可达。
-* ⇒ **触摸**：标准驱动不可行（reset/irq 不可控）。**唯一理论路径**是从零写"SPI 轮询"驱动（不依赖 reset/irq），
-  前提是触摸 IC 冷启动能自行从 flash 起固件、且 geni-SPI(0x990000) 对本 VM 映射可达——均未证实、无 vendor 驱动源码参考，成功率低。
-* **A2 实测（2026-12-06）**：主线在客机上把 **geni-SPI(spi@990000)+spidev+DMA 跑通了**（`/dev/spidev0.0`、DMA 传输 `xfer=32 ok`），**但 MISO 恒 `00`** → 触摸 IC 不应答（要 reset(GPIO20) 时序 + GPIO16-19 mux 成 qup4，均在 TLMM 非白名单，客机做不了）⇒ **触摸不可实现**（架构性阻断）。
-* 结论与完整证据见 `out/PLAN-bt-touch.md` 与 §5.5。
+**★ 2026-12-06 实测突破（推翻此前"受 TLMM 白名单限制不可实现"的结论）：**
+- TLMM 基址 **0xf100000**（size 0x300000），**stage-2 已映射、可读写**（`peek 0xf114000`(GPIO20)/`0xf115000`(GPIO21)/`0xf110000`(GPIO16) 均 val=1 不崩）。`/proc/iomem` 无 TLMM ≠ 不可访问。
+- 之前标准 tlmm probe 崩 = ①compatible 用了 `qcom,sm8475-tlmm` 而主线只有 `qcom,sm8450-tlmm` 驱动（不 bind）；②缺 `gpio-reserved-ranges`（枚举误触 TZ/指纹锁定脚）。
+- 修法（`scripts/ZR17_touch_tlmm.sh`）：tlmm `compatible="qcom,sm8450-tlmm"` + `gpio-reserved-ranges=<0 4>,<28 4>,<36 4>`；保留 spi4 `pinctrl-0`（qup_spi4_data_clk/cs → 把 GPIO16-19 mux 成 qup4）；pm8350c_l2/l9 `regulator-boot-on;always-on`。
+- 实测（`Image-thor-r17dma`+`thor-touch-tlmm.dtb`）：**`sm8450-tlmm` 绑定 `f100000.pinctrl` ✓、`spi0.0` 枚举 ✓、gpiochip 注册 ✓、触摸 LDO 上电 ✓、SPI 传输 RX 不再恒 0（总线活了）✓**。
+- ⇒ **TLMM/引脚/供电/SPI 总线全部打通，触摸不再是架构阻断**；余下是"复位 GPIO20 时序 + ST-FTS SPI 协议/驱动"常规驱动工作。BT 同理（GPIO80/81/82/204 现可控 + serdev + LDO）。
+- 完整推导见 `out/PLAN-bt-touch.md §6`。
 
 ### 5.5 Gunyah 资源模型 —— guest 能否"申请设备 MMIO"（C/D 结论，2026-12-05 通读源码与真机验证）
 

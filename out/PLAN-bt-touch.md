@@ -76,6 +76,27 @@ vendor 节点（dt/device/thor-fdt.dts:13239 `fts@0`，父 `spi@990000` = `qcom,
 - 建议接受此结论（B），把上述证据归档，转做别的（音频需厂商用户态 `audioadsprpcd`；或收尾整体交付）。
 - 附：`spitest.c` + `ZR16*_dtb.sh`(触摸DTB) + `Image-thor-r17dma` 保留，供将来若获得授权引脚时复用。
 
+## 6. ★★★ 突破（2026-12-06 下午）：TLMM 打通，"blocked"结论推翻 ★★★
+用户纠正 + 3 步实操验证成功：
+1. **TLMM 可访问**：真机 `peek 0xf114000`(GPIO20 CTL)/`0xf115000`(GPIO21)/`0xf110000`(GPIO16)/`0xf113000`(GPIO19) → 全部 val=1 可读、不崩。TLMM 基址是 **0xf100000（size 0x300000）**（之前误用 0xf000000 才崩/误判）。`/proc/iomem` 无 TLMM ≠ 不可访问（它只是没被驱动 claim）。
+2. **根因是驱动 compatible 不匹配**：我们板子 tlmm compatible=`qcom,sm8475-tlmm`，但主线只有 `qcom,sm8450-tlmm` 驱动（SM8475 是 SM8450 衍生、同 TLMM IP）→ 不 bind。**修法：DT 里把 tlmm compatible 覆盖为 `qcom,sm8450-tlmm`**。
+3. **必须加 `gpio-reserved-ranges`**：否则枚举误触 TZ/指纹锁定脚会崩。用 `<0 4>,<28 4>,<36 4>`（同族 Xiaomi SM8450 参考值）。加了后 **tlmm probe 不再崩**。
+4. **保留 spi4 的 pinctrl-0**（`qup_spi4_data_clk`=gpio16/17/18、`qup_spi4_cs`=gpio19，function "qup4"）。tlmm bind 后这些 pin-state 才能供给，spi4 才不 defer。
+5. **触摸供电**：`pm8350c_l2`(1.8V vdd)、`pm8350c_l9`(3.3V avdd) 设 `regulator-boot-on; regulator-always-on;`（实测已 use=1 正常）。
+
+### 实测结果（`Image-thor-r17dma` + `thor-touch-tlmm.dtb`）
+- `sm8450-tlmm` 驱动**绑定 `f100000.pinctrl`** ✓；`/sys/bus/spi/devices/spi0.0` ✓；gpiochip 注册 ✓；LDO 已上电 ✓。
+- SPI 传输：**RX 不再恒 0**（TX=0xFF→RX=`00 ff ff…`）→ 引脚已 mux、总线活了。
+- **⇒ TLMM/引脚/供电/SPI 总线全部打通；触摸不再是架构阻断。** 剩余是"复位 GPIO20 时序 + ST-FTS SPI 命令/驱动"这类常规驱动工作。
+
+### 下一步（真正触摸输入）
+1. 复位触摸 IC（GPIO20 拉低→延时→拉高）—— 现 TLMM 可控，可用 gpiod/寄存器。
+2. 按 ST FingerTipS(FTS) SPI 协议读芯片 ID/状态验证应答；再写/移植 FTS SPI 驱动上报 input 事件。
+3. BT 同理：TLMM 打通后 GPIO80/81/82/204 可控制，配 serdev(UART)+LDO 后可试 hci_qca。
+
+### 关键资产
+- 脚本 `ZR17_touch_tlmm.sh`（tlmm eligible + reserved-ranges + spi4 pinctrl + LDO + spidev）；内核 `Image-thor-r17dma`（SPI_SPIDEV=y/QCOM_GPI_DMA=y/PINCTRL_SM8450=y）；`spitest.c`；镜像 `thor-tlmm2.img`。
+
 ## 5. 相关资产
 - vendor live-DT：`out/vendor-live-dt.dts`（BT 2403、cnss 12765、tlmm 30250、触摸在 dt/device/thor-fdt.dts:13239）。
 - 前人 notes：`out/experiments/sm8475-xiaomi-thor-bt.dts`（540~570 行注释）。
