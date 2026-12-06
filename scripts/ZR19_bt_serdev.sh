@@ -35,6 +35,7 @@ extra="""
 &pm8350c_s1 { regulator-always-on; };
 &uart20 {
   status = "okay";
+  uart-has-rtscts;
   /delete-property/ dmas;
   /delete-property/ dma-names;
   bluetooth {
