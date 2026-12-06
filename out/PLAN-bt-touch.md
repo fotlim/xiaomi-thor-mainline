@@ -128,6 +128,12 @@ vendor 节点（dt/device/thor-fdt.dts:13239 `fts@0`，父 `spi@990000` = `qcom,
 2. 内核把 `BT_HCIUART=y`/`BT_QCA=y` 编成内建（现 =m 未加载，tty 行规程 N_HCI 需要 hci_uart）。
 3. initramfs 放 `btattach`(或自写 TIOCSETD N_HCI + HCIUARTSETPROTO=QCA) 附着 ttyHS1 + 载固件(hpbtfw20.tlv/hpnv20.bin，E5 已含) → 出 hci0，再 `hciconfig`/扫描验证。
 
+### 9.1 tty 行规程(btattach) 实测：QCA 走不通（serdev-only）
+- 内核 r18bt（`BT=y/BT_HCIUART=y/BT_QCA=y/BT_HCIUART_QCA=y`）+ `attach.c`（TIOCSETD N_HCI + HCIUARTSETPROTO=8）实测：
+  `N_HCI ldisc set` 成功，但 **`HCIUARTSETPROTO(QCA) failed: Protocol not supported`**。
+- 原因：`hci_qca.c` 是 **serdev 驱动**（用 `hu->serdev`，不注册 tty ldisc proto）；`CONFIG_BT_HCIUART_QCA` `depends on BT_HCIUART_SERDEV`。**QCA BT 只能走 serdev，无 tty 行规程路**。
+- 而 `qcom_geni_serial` 无 serdev 支持 ⇒ **BT 的真正卡点 = 给 qcom_geni_serial 增加 serdev host 支持**（+ DT 里 uart20 下挂 serdev 子节点 compatible "qcom,qca6490"/"qcom,bluetooth" + BT 供电 pmr735a + 固件）。这是内核补丁级工作。
+
 ## 5. 相关资产
 - vendor live-DT：`out/vendor-live-dt.dts`（BT 2403、cnss 12765、tlmm 30250、触摸在 dt/device/thor-fdt.dts:13239）。
 - 前人 notes：`out/experiments/sm8475-xiaomi-thor-bt.dts`（540~570 行注释）。

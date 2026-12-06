@@ -46,6 +46,13 @@ if [ -f "$S/spitest.c" ]; then
   fi
 fi
 
+if [ -f "$S/attach.c" ]; then
+  echo "=== ①d attach ==="
+  if $CC -static -O2 -o "$W/root/attach" "$S/attach.c" 2>/dev/null; then
+    chmod +x "$W/root/attach"; ls -l "$W/root/attach"
+  else echo "  attach build FAILED (skipped)"; fi
+fi
+
 python3 "$S/mkcpio.py" "$W/root" "$W/ir.cpio" || exit 1
 gzip -9 -f "$W/ir.cpio"
 ISZ=$(stat -c%s "$W/ir.cpio.gz")
