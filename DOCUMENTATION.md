@@ -154,7 +154,10 @@ New-NetNat -Name thorUSB -InternalIPInterfaceAddressPrefix 192.168.42.0/24
   `Bluetooth: hci0: QCA setup on UART is completed` → `hci0 LE passive scan ... scan result=found reports=272`；
   `fts5 spi0.0: HW ID read 1/2/3 ... 36 40` → `Thor HW ID 36 40 and scan echo verified, IRQ 195`；
   电池 100（启动后复测仍 100）、`card1-DSI-1` 显示在。
-- SHA-256：`71B39E55BD1A25CDFB73D78DB674BA1E629C8B8BC0338BCDCAB96E91BD419D3F`
+- 用 `scripts/build_delivery.sh` 一键复现；产物即 `out/boot/thor-full-bt-touch.img`
+  （SHA-256 `a40855b4e6aa5009bb334e9dff32a8fefc82f2d3c96bfb2984eb6b810090e422`，已用 `verify_delivery.ps1` 六项全 PASS）。
+- 最初那份人工验证过的二进制另存为 `out/boot/thor-full-bt-touch-verified.img`
+  （SHA-256 `71B39E55BD1A25CDFB73D78DB674BA1E629C8B8BC0338BCDCAB96E91BD419D3F`）作为对照。
 - 回退镜像：`out/boot/thor-full.img`（仅显示/ADSP，无触摸/蓝牙），SHA-256 `E3C3A1DBDBACD0895A344B1540B7BB4B1D1742084A12BB3D15767A67B06CDC58`，保持不动。
 
 ### 5.2 音频
