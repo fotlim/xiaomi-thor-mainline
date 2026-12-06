@@ -30,11 +30,18 @@ int main(int argc, char **argv)
 	if (ioctl(fd, TIOCSETD, &ld) < 0) printf("TIOCSETD N_HCI failed: %s\n", strerror(errno));
 	else printf("N_HCI ldisc set on %s\n", dev);
 
-	proto = HCI_UART_QCA;
-	if (ioctl(fd, HCIUARTSETPROTO, &proto) < 0) printf("HCIUARTSETPROTO(QCA) failed: %s\n", strerror(errno));
-	else printf("QCA proto set\n");
+	{
+		int protos[2] = {0 /*H4*/, 8 /*QCA*/};
+		const char *pn[2] = {"H4", "QCA"};
+		for (int k = 0; k < 2; k++) {
+			proto = protos[k];
+			if (ioctl(fd, HCIUARTSETPROTO, &proto) < 0)
+				printf("HCIUARTSETPROTO(%s=%d) failed: %s\n", pn[k], protos[k], strerror(errno));
+			else { printf("proto set: %s=%d\n", pn[k], protos[k]); break; }
+		}
+	}
 
-	for (i = 0; i < 6; i++) {
+	for (i = 0; i < 8; i++) {
 		usleep(500000);
 		if (glob("/sys/class/bluetooth/hci*", 0, 0, &g) == 0) {
 			printf("BT devices:");
