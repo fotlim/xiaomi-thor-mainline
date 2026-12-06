@@ -142,7 +142,8 @@ vendor 节点（dt/device/thor-fdt.dts:13239 `fts@0`，父 `spi@990000` = `qcom,
   - `894000.serial: ttyHS1 ... is a MSM`；`Bluetooth: hci0: setting up wcn6855`；`/sys/class/bluetooth/hci0` 出现。
   - **芯片正常回应**：`QCA Product ID 0x13, SOC Version 0x400c1211, ROM 0x201, Patch 0x38e6, controller version 0x12110201`。
   - **仅最后一步 fw 补丁下载失败**：`QCA Downloading qca/qcom/qca6490/hpbtfw20.tlv` → `Failed to send TLV segment (-104)` + 过程伴随 `Frame reassembly failed (-84 EILSEQ)` / `unexpected event opcode 0xfc48` → 属 geni **PIO 模式下 fw 下载突发时 UART 丢帧/失步**（非通信不通）。
-- ⇒ **BT 已从"不通"推进到"芯片在通信、读得到版本"，只差 fw 下载稳定性**。下一步解决 PIO 下 fw 突发丢帧：尝试硬件流控(RFR/`qcom,manual-rfr`)、更低/固定波特率、或分段/RX 缓冲调整。
+- ⇒ **BT 已从"不通"推进到"芯片在通信、读得到版本"，只差 fw 下载稳定性**。下一步解决 fw 突发丢帧：尝试硬件流控(RFR/`qcom,manual-rfr`)、更低/固定波特率、或分段/RX 缓冲调整。
+- **2026-12-06 续**：已试 ① `max-speed=115200`、② 给 uart20 加 dmas 走 **DMA 模式** —— **两者结果完全相同**（仍 `Failed to send TLV segment -104` + `unexpected event 0xfc48` + `Frame reassembly EILSEQ`）。⇒ 排除单纯 PIO/DMA 传输速度因素；疑为 **geni UART 在该波特率下的位错/失步**（SE 时钟/波特率精度，或 uart20 缺 opp/时钟频率不对）或 **fw 文件/协议与芯片 ROM(0x201/Patch 0x38e6) 不匹配**。下一步：核对 geni SE 时钟/波特率、或换匹配的 hpbtfw20/hpnv20 固件、或查 `unexpected event 0xfc48` 协议细节。
 
 ## 5. 相关资产
 - vendor live-DT：`out/vendor-live-dt.dts`（BT 2403、cnss 12765、tlmm 30250、触摸在 dt/device/thor-fdt.dts:13239）。
