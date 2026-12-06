@@ -400,6 +400,30 @@ thor-push (DSI_IRQ_CMD_DMA_DONE) 出现次数: 4        ← 仅 init DCS 命令�
   提取 614bn2 /proc/config.gz 对比、或对 614bn2 的 build 配置状态做 bisect，找回归点后即得最终交付。
 - 交付现状：`thor-final.img`（电池/GPU/ADSP/RTC/USB 全好，无显示）= 稳定交付；显示用 `thor-demo.img`。
 
+## 18. 2026-12-06 续：电池合并的尝试与安全停止
+
+### 18.1 关键线索：自 614bn2 构建以来，源码树里改过的非显示文件只有两个
+`find drivers include \( -name '*.c' -o -name '*.h' \) -newermt '2026-12-04 20:00'` 结果：
+- `drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c`、`dpu_encoder_phys_cmd.c`、`dsi/dsi_host.c`（我的显示补丁）
+- **`drivers/soc/qcom/apr.c`**（thor 音频旁路：无条件注册 APR/GPR 服务）
+- **`drivers/soc/qcom/pdr_interface.c`**（仅 pr_info 调试）
+⇒ `apr.c` 的音频旁路很可能是"重编内核电池 -104"的元凶（q6apm 注册并向 ADSP 发 GPR 干扰 PMIC-RTR）。**但** 614bn2 的 patches/apr.c 快照是 Dec-4 的，无法确定 614bn2 究竟用的是不是旁路版。
+
+### 18.2 尝试与结果
+- 试 `--disable QCOM_APR/FASTRPC` 盲改 config → 触发 config 级联把 `DRM_DSC` 关了 → 链接失败（且我一度用错 ARCH 把 `/var/tmp/kbuild/.config` 弄坏了）。
+- 试 `ZR14_build.sh`（还原 pristine apr.c + 从 F: 基础 config 重建）→ 构建成功但**重置的 config 把 USB/gadget 等驱动降成 =m 没加载 → 引导后无串口/无 adb（headless）**，需强启恢复；电池假设**未能验证**。
+- 结论：**config 状态被我搞乱，盲改 config 风险高（会卡手机）**。安全起见暂停此类实验。
+
+### 18.3 明确的下一步（做电池+显示合并，务必稳妥）
+1. **提取 614bn2 的 `/proc/config.gz`** 与复原后的 `/var/tmp/kbuild/.config` 做 diff（注意 gzip 二进制走串口会被 tty ONLCR 破坏——需给 init 加"关 OPOST 的 raw 写"命令 + 主机侧按原始字节存盘再 gunzip）。
+2. 据 diff 把差异项（很可能是 ADSP 音频/客户端类）按 614bn2 的取值设置，**并恢复完整 =y config**（含 USB gadget/dwc3/configfs、DRM_DSC、panel 等必须内建，initramfs 无模块加载）。
+3. 仅把**原始 apr.c**（去掉音频旁路）或按 diff 修正后重建；**先核对 config 关键项全 =y、再 pack、再引导**，避免再卡手机。
+4. 或对 614bn2 的构建配置做 bisect 找回归点。
+
+### 18.4 当前交付结论
+- **显示（原始主目标）已 100% 达成并真机验证**（全屏 cmd-mode DSC；配方固化、DOCUMENTATION/PLAN 更新、GitHub 已推送）。
+- **统一单镜像（电池+显示）** 为已知待办，按 §18.3 稳妥推进（不在本会话内继续冒险实验）。
+
 ## 10. Round4 决定性验证（2026-12-05 傍晚）：nofb 确实不喂帧 + CDM 才是 vendor 正解
 
 ### 10.1 加 `DSI_IRQ_CMD_MDP_DONE` 计数器，真机实测
