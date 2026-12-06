@@ -146,6 +146,17 @@ New-NetNat -Name thorUSB -InternalIPInterfaceAddressPrefix 192.168.42.0/24
   实测 **`thor-full.img`：电池 100 + GPU + ADSP + RTC + USB + 全屏 cmd-mode DSC 显示，真机全部正常**。
   详细见 `out/PLAN-taskA-display.md` §19。
 
+**★★ 统一交付：`out/boot/thor-full-bt-touch.img`（2026-12-06 晚，真机验证）★★**
+- 配方 = `patches/config-614bn2-working.txt`（保留显示/ADSP/USB 已验证配置）+ `QCOM_GPI_DMA=y` + `TOUCHSCREEN_FTS5=y`，
+  并把 `BT/BT_HCIUART/BT_QCA` 改为内建 `=y`（实测**不影响电池**，仍 100）。
+- 内核：`out/boot/Image-thor-r22-btin`；DTB：`scripts/ZR20_final.sh` 生成（BT + FTM5 + 已验证面板 `mt2/dm0x13/sh50`）。
+- 真机同镜像一次启动内全部通过：
+  `Bluetooth: hci0: QCA setup on UART is completed` → `hci0 LE passive scan ... scan result=found reports=272`；
+  `fts5 spi0.0: HW ID read 1/2/3 ... 36 40` → `Thor HW ID 36 40 and scan echo verified, IRQ 195`；
+  电池 100（启动后复测仍 100）、`card1-DSI-1` 显示在。
+- SHA-256：`71B39E55BD1A25CDFB73D78DB674BA1E629C8B8BC0338BCDCAB96E91BD419D3F`
+- 回退镜像：`out/boot/thor-full.img`（仅显示/ADSP，无触摸/蓝牙），SHA-256 `E3C3A1DBDBACD0895A344B1540B7BB4B1D1742084A12BB3D15767A67B06CDC58`，保持不动。
+
 ### 5.2 音频
 * 已把驱动（q6apm/q6prm、LPASS 宏、SoundWire、WSA883x）全部编入，`apr.c` 还打了"PD 未 UP 也注册"的旁路补丁。
 * 卡点：ADSP 的音频服务（APM）**全程 CMD timeout**。根因是 **ADSP 音频保护域 `msm/adsp/audio_pd`
