@@ -25,14 +25,18 @@ vendor 节点（dt/device/thor-fdt.dts:13239 `fts@0`，父 `spi@990000` = `qcom,
 - `vdd-supply=pm8350c_l2(1.8V)`、`avdd-supply=pm8350c_l9(3.3V)`（PMIC，可访问）。
 - 主线：`spi-geni-qcom.c` 有；`stmfts.c` **仅 I2C**（本机是 SPI）；无 ST FTS SPI 驱动、无 vendor 源码参考。
 
-**可行性分解**：
+**可行性分解（2026-12-06 实测更新）**：
 | 要素 | 状态 |
 |---|---|
 | 供电 avdd/vdd（PMIC 稳压器）| ✅ 可通过 regulator 框架控制 |
-| geni-SPI(0x990000) | ❓ 未证实对本 VM 映射可达（需实测 peek/probe，有复位风险） |
+| geni-SPI 控制器内存(0x990000) | ✅ **实测可读**：`peek 990000`→val=9、`+0x10`→0x72、`+0x100`→0（未复位）|
+| **SPI 信号引脚** | ❌ **GPIO16/17/18/19**（`qupv3_se4_spi_active`, mux "qup4"）—— TLMM **非白名单** |
 | reset GPIO20 | ❌ 不在白名单，不可控 |
 | irq GPIO21 | ❌ 不在白名单，收不到中断 |
 | 驱动 | ❌ 主线只有 I2C 版；SPI 版需从零写 |
+
+⇒ **新的硬阻断：pinmux**。geni-SPI 控制器内存虽可访问，但要真正在线上发 SPI，必须把 GPIO16-19 mux 成 "qup4" —— 这步走 pinctrl-msm→TLMM，而这些脚不在白名单 ⇒ **无法 mux**（尝试访问其 TLMM 页会复位）。
+唯一残余可能：**bootloader 是否已把这 4 脚预 mux 成 SPI4**（无法廉价验证：读其 TLMM 页会复位）。若已预 mux + 触摸 IC 冷启动已工作，则"控制器可达(已验证) + 预 mux 引脚 + 无 pinctrl 的 spidev 轮询"或可一试——但概率很低，且需较重的 geni-spi 上电(qupv3_id_0 GDSC/clk)+spidev 构建。
 
 **唯一理论路径（低成功率）**：
 1. 先安全验证 `spi@990000` 是否可访问（例：只读一个已知寄存器，失败即复位——需能接受一次复位）。

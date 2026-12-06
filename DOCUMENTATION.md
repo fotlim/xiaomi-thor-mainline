@@ -161,7 +161,8 @@ New-NetNat -Name thorUSB -InternalIPInterfaceAddressPrefix 192.168.42.0/24
 ### 5.4 蓝牙 / 触摸（2026-12-06 复核：受 TLMM 白名单硬约束，本客机内不可实现）
 资源（读自 vendor live-DT）：
 * **BT（WCN6856 / QCA6490）**：`qcom,qca6490`（UART/geni_serial）；bt-en=TLMM **GPIO81**、wl-reset=80、sw-ctrl=82、xo-clk=204；多条 PMIC 稳压器。WiFi 走 **PCIe0**（本 VM 无 stage-2 映射，读即复位）。
-* **触摸（STMicro FingerTipS，SPI4）**：`spi@990000/fts@0`（geni-SPI，12MHz）；irq=TLMM **GPIO21**、reset=TLMM **GPIO20**；vdd=pm8350c_l2(1.8V)、avdd=pm8350c_l9(3.3V)；固件 `st_fts_l1.ftb`。
+* **触摸（STMicro FingerTipS，SPI4）**：`spi@990000/fts@0`（geni-SPI，12MHz）；**SPI 信号线=TLMM GPIO16/17/18/19**（mux "qup4"）、irq=TLMM **GPIO21**、reset=TLMM **GPIO20**；vdd=pm8350c_l2(1.8V)、avdd=pm8350c_l9(3.3V)；固件 `st_fts_l1.ftb`。
+  - 实测：geni-SPI 控制器内存 `0x990000` **可读**（peek val=9/0x72/0）；但 SPI 引脚 16-19（mux）与 reset/irq 20/21 **全在 TLMM 非白名单** ⇒ **pinmux 这步就断了**（不能把引脚 mux 成 qup4）。
 * 主线已有：`drivers/spi/spi-geni-qcom.c`、`drivers/input/touchscreen/stmfts.c`（**仅 I2C**）。
 
 **硬约束**：Gunyah 客机只能访问 `tlmm-vm-mem-access` 白名单的 **14 个 GPIO**（365-368,301,305,387,388,317-322）。
