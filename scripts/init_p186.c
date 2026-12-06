@@ -114,6 +114,13 @@ static inline s64 sc6(s64 n, s64 a, s64 b, s64 c, s64 d, s64 e, s64 f)
 
 static s64 gfd = -1;
 
+/* 供 cfgz 用：asm-generic termios（aarch64），NCCS=19 */
+struct ktermios_dsh {
+	unsigned int c_iflag, c_oflag, c_cflag, c_lflag;
+	unsigned char c_line;
+	unsigned char c_cc[19];
+};
+
 static int seq(const char *a, const char *b)
 {
 	while (*a && *a == *b) {
@@ -1352,6 +1359,31 @@ void _start(void)
 				} else {
 					put("[drmtest started in background (loop)]\r\n");
 				}
+			} else if (seq(line, "cfgz")) {
+				/* raw dump /proc/config.gz（关 OPOST，避免 tty 把 0x0a 变成 0x0d0x0a 破坏 gzip）*/
+				struct ktermios_dsh t;
+				s64 fd2;
+				char cb[1024];
+				s64 n;
+				if (sc3(SYS_ioctl, gfd, 0x5401, (s64)&t) == 0) {
+					t.c_oflag &= ~1u;
+					sc3(SYS_ioctl, gfd, 0x5402, (s64)&t);
+				}
+				fd2 = sc4(SYS_openat, -100, (s64)"/proc/config.gz", 0, 0);
+				if (fd2 >= 0) {
+					for (;;) {
+						n = sc3(SYS_read, fd2, (s64)cb, 1024);
+						if (n <= 0)
+							break;
+						sc3(SYS_write, gfd, (s64)cb, n);
+					}
+					sc1(SYS_close, fd2);
+				}
+				if (sc3(SYS_ioctl, gfd, 0x5401, (s64)&t) == 0) {
+					t.c_oflag |= 1u;
+					sc3(SYS_ioctl, gfd, 0x5402, (s64)&t);
+				}
+				put("\r\n[cfgz done]\r\n");
 			} else if (seq(line, "cat")) {
 				cat_path(arg, 0);
 			} else if (seq(line, "catf")) {

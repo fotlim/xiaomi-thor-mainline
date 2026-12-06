@@ -424,6 +424,33 @@ thor-push (DSI_IRQ_CMD_DMA_DONE) 出现次数: 4        ← 仅 init DCS 命令�
 - **显示（原始主目标）已 100% 达成并真机验证**（全屏 cmd-mode DSC；配方固化、DOCUMENTATION/PLAN 更新、GitHub 已推送）。
 - **统一单镜像（电池+显示）** 为已知待办，按 §18.3 稳妥推进（不在本会话内继续冒险实验）。
 
+## 19. ★★★ 统一交付镜像成功（2026-12-06）：电池+GPU+ADSP+显示 同一镜像 ★★★
+
+### 19.1 电池 -104 的最终根因（用 extract-ikconfig 直接对两个 Image 做 config diff 得出）
+`scripts/extract-ikconfig <Image>` 可直接从内核镜像提取 IKCONFIG，免串口。对
+`Image-thor-614bn2`(电池好) 与 `Image-thor-r11clean`(电池坏) 提取 config 后 diff，**差异仅 66 处，全部是 `=m→=y`**：
+`QCOM_APR`、`QCOM_FASTRPC`、整条音频栈（`SND_SOC_QDSP6*`/`SND_SOC_QCOM`/`WSA883X`/`SOUNDWIRE`/`LPASS_*_MACRO`）、`BT*`、crypto。
+⇒ **614bn2 把音频/BT 全部当"模块(=m，开机不加载→不 probe ADSP→不干扰 PMIC-RTR 电池通道)"；我却编成了内建(=y→开机 probe 失败→干扰→电池 -104)**。元凶就是这个，和显示/固件/DTB 无关。
+
+### 19.2 解法（统一镜像配方）
+- 用 **614bn2 的 config**（已存 `patches/config-614bn2-working.txt`，可用 `scripts/extract-ikconfig Image-thor-614bn2` 复现）
+  作 `.config` 基础；它里面**显示驱动本职全是内建(=y)**（DRM_MSM/DSI/panel/DISPCC/GPUCC/DISPLAY_HELPER 都 =y），
+  音频/BT 保持 =m（不加载）。
+- 用**当前树**（带我的显示补丁：mdp-trigger=TE / slice-per-pkt=2 / 2:2:1 / slice_height50 / panel 驱动）重编，
+  得到 `Image-thor-r15unified`（49.78MB，与 614bn2 同尺寸）。
+- 打包：`Image-thor-r15unified` + `thor-panel-mt2-dm0x13-sh50.dtb` + 全固件 init（E5）→ **`thor-u5.img`**。
+
+### 19.3 真机实测（thor-u5 / thor-full）
+- **电池 capacity = 100 ✅**
+- ADSP `remoteproc running` ✅ / GPU `card1+renderD128` ✅ / `/proc/fb = msmdrmfb` ✅
+- `dloop` → **整屏彩色循环、无噪点（用户目视确认）✅**
+⇒ **一个镜像集齐：电池 + GPU + ADSP + RTC + USB + 全屏 cmd-mode DSC 显示。**
+
+### 19.4 交付
+- **`out/boot/thor-full.img`** = 统一全功能交付镜像（80.6MB）。
+- **`patches/config-614bn2-working.txt`** = 可复现的工作 config。
+- 复现：`scripts/extract-ikconfig Image-thor-614bn2 > .config` → 当前树 `make Image` → 加显示补丁 + 面板DTB + 固件打包。
+
 ## 10. Round4 决定性验证（2026-12-05 傍晚）：nofb 确实不喂帧 + CDM 才是 vendor 正解
 
 ### 10.1 加 `DSI_IRQ_CMD_MDP_DONE` 计数器，真机实测

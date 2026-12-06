@@ -139,9 +139,12 @@ New-NetNat -Name thorUSB -InternalIPInterfaceAddressPrefix 192.168.42.0/24
 * 曾因面板 DTB 缺 OF‑graph 端口连线导致 `dsi_bind -19`（`scripts/ZR3_panel_dtb.sh` 修复）。
 * **产物**：`thor-sh50b.img`/`thor-demo.img`（E4 包，显示 demo）、`thor-unified.img`（E5 带全固件，GPU+ADSP+显示均工作）。
   配方：`Image-thor-r10dsc2`(2:2:1 内核) + `thor-panel-mt2-dm0x13-sh50.dtb` + drmtest。
-* **待收尾（产品化）**：新内核 `Image-thor-r10dsc2` 存在 **battmgr 查询回归（capacity -104）**；原交付内核
-  `Image-thor-614bn2` 电池正常（100）。二者源码/配置/固件相同但运行态有差异，需单独 debug 才能把"电池+显示"
-  合并进同一交付镜像。**全屏显示本身已验证完全正常。** 详细推导见 `out/PLAN-taskA-display.md` §1~§16。
+* **统一交付：✅ 已解决（2026-12-06）**。电池 -104 的根因是——我重编时把音频/BT（QCOM_APR/QCOM_FASTRPC/SND_SOC_QDSP6*/WSA883X/SoundWire 等）错编成**内建(=y)**，
+  开机 probe 失败干扰 ADSP 的 PMIC-RTR 电池通道；614bn2 原镜像里它们是**模块(=m，不加载→不干扰)**。
+  解法：用 `scripts/extract-ikconfig Image-thor-614bn2` 提取 614bn2 的 config（`patches/config-614bn2-working.txt`）
+  作基础（其显示驱动本就内建），音频/BT 保持 =m，再用当前树（带显示补丁）重编 → `Image-thor-r15unified`。
+  实测 **`thor-full.img`：电池 100 + GPU + ADSP + RTC + USB + 全屏 cmd-mode DSC 显示，真机全部正常**。
+  详细见 `out/PLAN-taskA-display.md` §19。
 
 ### 5.2 音频
 * 已把驱动（q6apm/q6prm、LPASS 宏、SoundWire、WSA883x）全部编入，`apr.c` 还打了"PD 未 UP 也注册"的旁路补丁。
