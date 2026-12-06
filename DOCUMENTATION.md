@@ -217,7 +217,22 @@ New-NetNat -Name thorUSB -InternalIPInterfaceAddressPrefix 192.168.42.0/24
 - **真机实测（`thor-r21-gpi.img`）**：
   `HW ID read 1/2/3 (fb@20000000): 36 40`（三次一致）→ `87@0` 诊断仅回 FIFO 残字节 → `input: ST FTM5 Thor touchscreen as .../input/input0` → `Thor HW ID 36 40 and scan echo verified, IRQ 195`。
   `/proc/interrupts`：`195: ... msmgpio 21 Level spi0.0`；SPI 统计 `transfers=11 errors=0 bytes_rx=93`；同镜像 `card1-DSI-1` 显示在、电池 100。
-- ⇒ **触摸 IC 的身份、复位/供电时序、SPI 读通路、固件扫描回显、输入设备与中断注册全部真机验证通过**；手指按下的报点需人工在屏幕上点按确认（无人操作时 IRQ 计数为 0 属正常）。
+- **★ 报点闭环（人工点按，真机）★**：`/proc/interrupts` 的 `195:` 由 0 涨到 1060+；`/dev/input/event0` 实测：
+  ```
+  ABS code=47 value=0        (ABS_MT_SLOT)
+  ABS code=57 value=13       (ABS_MT_TRACKING_ID)
+  ABS code=53 value=736      (ABS_MT_POSITION_X)
+  ABS code=54 value=2233     (ABS_MT_POSITION_Y)
+  BTN_TOUCH value=1
+  ABS code=0 value=736 / ABS code=1 value=2233   (单点兼容轴)
+  ABS code=57 value=-1       (抬起)
+  summary: syn_frames=2 mt_pos=2 tracking_ids=2
+  ```
+  划动时连续多次 `SYN_REPORT`（`summary: syn_frames=5 mt_pos=7`），坐标随手指连续变化。
+  原始 SPI 事件帧（驱动内部）：
+  `evt 13 01 cd 19 43 49 00 00` → 按下 slot0 x=660 y=1875；
+  `evt 13 11 63 29 9b 4b 00 01` → 第二指 slot1 x=1059 y=1935；`evt 23 ..` 为移动。
+- ⇒ **触摸从复位/供电、SPI 读、固件校验、扫描回显到 Type-B 多点报点，全链路真机验证通过**。
 
 **触摸（FTM5）2026-12-06 傍晚历史状态（已被上面的结论取代）**
 - 曾误以为读 ID 是 `0x87`+32bit 地址；实际该固件 `0x87` 是 FIFO 读。真正 ID 命令是 `FB 20 00 00 00 00 00 00`。

@@ -231,8 +231,13 @@ power_supply qcom-battmgr-bat capacity: 100 (status Full)
 ```
 * SHA-256 `71B39E55BD1A25CDFB73D78DB674BA1E629C8B8BC0338BCDCAB96E91BD419D3F`；
   回退镜像 `thor-full.img`（SHA-256 `E3C3A1…DC58`）未改动。
-* 仍需人工确认：手指按屏幕后 IRQ 计数应增加、`/dev/input/event0` 出现 ABS_MT 报点
-  （无人触屏时 IRQ 计数为 0 属正常）。
+* **报点已人工闭环**：IRQ 195 计数 0 → 1060+；`event0` 读到
+  `ABS_MT_SLOT/TRACKING_ID/POSITION_X/POSITION_Y` + `BTN_TOUCH` + 抬起 `TRACKING_ID=-1`，
+  划动时 `syn_frames=5 mt_pos=7` 连续上报；坐标落在 0–1439 × 0–3199。
+  驱动内部原始帧 `evt 13 01 cd 19 43 49 00 00`（slot0 x=660 y=1875）、
+  `evt 13 11 63 29 9b 4b 00 01`（slot1 x=1059 y=1935）。
+* 注意：构建 `Image` 前必须已 `export ARCH=arm64`，否则 `make olddefconfig` 会按宿主架构裁掉 ARM 选项，
+  内核缩到 25 MB 且无法启动（本轮踩过一次）。
 
 ## 13. 触摸 FTM5：驱动已写、SPI 模式待 DMA（历史）
 - 新增 drivers/input/touchscreen/fts5.c（TOUCHSCREEN_FTS5），DT 在 scripts/ZR20_final.sh（BT+touch 合一）。

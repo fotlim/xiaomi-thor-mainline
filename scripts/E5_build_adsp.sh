@@ -63,6 +63,12 @@ if [ -f "$S/hcitest.c" ]; then
     chmod +x "$W/root/hcitest"; ls -l "$W/root/hcitest"
   else echo "  hcitest build FAILED (skipped)"; fi
 fi
+if [ -f "$S/evread.c" ]; then
+  echo "=== ①f evread ==="
+  if $CC -static -O2 -Wall -o "$W/root/evread" "$S/evread.c" 2>/dev/null; then
+    chmod +x "$W/root/evread"; ls -l "$W/root/evread"
+  else echo "  evread build FAILED (skipped)"; fi
+fi
 if [[ -n ${THOR_BT_MODULE_DIR:-} ]]; then
   test -s "$THOR_BT_MODULE_DIR/order" || exit 1
   mkdir -p "$W/root/lib/thor-bt" || exit 1
