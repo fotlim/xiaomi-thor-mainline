@@ -115,6 +115,19 @@ vendor 节点（dt/device/thor-fdt.dts:13239 `fts@0`，父 `spi@990000` = `qcom,
 - 结论：该 ST-FingerTipS（疑 FTM5 代，需 `st_fts_l1.ftb` 固件）**必须有正规 SPI 驱动做上电/复位/固件下载/事件解析**，裸寄存器探测无法唤醒其 SPI 从机。器件厂商驱动为 `kernel/msm-modules/fts_touch`；上游近年有 FTM5 补丁(stmfts5)。
 - **剩余工作量 = 移植桥接 FTS SPI 驱动 + 固件**（大，但无架构障碍；TLMM/供电/引脚/复位/SPI 总线均已就绪）。
 
+## 9. BT 打开进展（2026-12-06 续3）：BT UART 成了！
+- 关键修复：`qcom_geni_serial 894000.serial: Invalid line -19` = 缺 `serialN` alias。DT 加 `aliases { serial1 = &uart20; }` 后 → **`/dev/ttyHS1` 出现**（BT UART 起来了）。
+- 同时验证（`/sys/kernel/debug/gpio`，gpiochip6=f100000.pinctrl）：
+  - **GPIO76/77/78/79 = func1**（`qup_uart20_default` 把 BT UART TX/RX/CTS/RTS mux 成 qup20）✓
+  - **GPIO80(wl-reset)/GPIO81(BT_EN) = out high**（gpio-hog 生效）✓
+  - BT rails 已上电：pm8350_s10(io)/s11(dig)/s12(rfa2)/pm8350c_s1(rfa1) `regulator-always-on` ✓（缺 pmr735a_s2/aon、pmr735a_s3/ipa、pmr735a_l7/ant —— 交付 DTS 无 pmr735a 节点，需补）。
+- 脚本 `ZR18_bt.sh`（tlmm sm8450 兼容+reserved + uart20+alias + BT rails + gpio-hog 80/81）；内核 `Image-thor-r17dma`；镜像 `thor-bt3.img`。
+
+### BT 剩余步骤
+1. 补 pmr735a 供电节点(aon/ipa/ant) + GPIO82(sw-ctrl)/GPIO204(xo-clk) 时序。
+2. 内核把 `BT_HCIUART=y`/`BT_QCA=y` 编成内建（现 =m 未加载，tty 行规程 N_HCI 需要 hci_uart）。
+3. initramfs 放 `btattach`(或自写 TIOCSETD N_HCI + HCIUARTSETPROTO=QCA) 附着 ttyHS1 + 载固件(hpbtfw20.tlv/hpnv20.bin，E5 已含) → 出 hci0，再 `hciconfig`/扫描验证。
+
 ## 5. 相关资产
 - vendor live-DT：`out/vendor-live-dt.dts`（BT 2403、cnss 12765、tlmm 30250、触摸在 dt/device/thor-fdt.dts:13239）。
 - 前人 notes：`out/experiments/sm8475-xiaomi-thor-bt.dts`（540~570 行注释）。

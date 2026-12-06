@@ -547,6 +547,8 @@ static void do_kmsg(void)
 		    khas(b, n, "underrun") || khas(b, n, "dsi-err") ||
 		    khas(b, n, "battmgr") || khas(b, n, "glink") ||
 		    khas(b, n, "qmi") || khas(b, n, "power_supply") ||
+		    khas(b, n, "geni") || khas(b, n, "894000") ||
+		    khas(b, n, "qup") ||
 		    khas(b, n, "bound ae94000"))
 			sc3(SYS_write, gfd, (s64)b, n);
 		if (total > 4000000)
