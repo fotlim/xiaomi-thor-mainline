@@ -1477,6 +1477,24 @@ void _start(void)
 				} else {
 					wait_bounded(pid, 75);
 				}
+			} else if (seq(line, "ev")) {
+				s64 pid = sc5(SYS_clone, 17, 0, 0, 0, 0);
+				if (pid == 0) {
+					char *av[3];
+					char *ep[1];
+					sc3(SYS_dup3, gfd, 1, 0);
+					sc3(SYS_dup3, gfd, 2, 0);
+					av[0] = (char *)"/evread";
+					av[1] = (char *)"40";
+					av[2] = 0;
+					ep[0] = 0;
+					sc3(SYS_execve, (s64)"/evread", (s64)av, (s64)ep);
+					sc1(SYS_exit, 127);
+					for (;;)
+						slp_ms(1000);
+				} else {
+					wait_bounded(pid, 60);
+				}
 			} else if (seq(line, "cat")) {
 				cat_path(arg, 0);
 			} else if (seq(line, "catf")) {

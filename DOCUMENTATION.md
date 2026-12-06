@@ -381,8 +381,10 @@ fastboot -s REDACTED boot out\boot\thor-final.img
 
 ## 8. 已知坑（避免重复踩）
 
-1. **TLMM（pinctrl@f100000）不可用**：一 probe 即 SError 复位。任何 `&tlmm` 引用都会让设备永久
-   `-EPROBE_DEFER`；用 `/delete-property/` 删掉。
+1. **TLMM（pinctrl@f100000）其实是可用的**（§5.4 已推翻旧结论）。早期 “一 probe 就 SError” 的真因是
+   ① compatible 写成 `qcom,sm8475-tlmm`（主线只有 `qcom,sm8450-tlmm`）；② 没给 `gpio-reserved-ranges`，
+   枚举到 TZ/指纹锁定的脚就炸。正确写法：`compatible="qcom,sm8450-tlmm"` +
+   `gpio-reserved-ranges = <0 4>, <28 4>, <36 4>`。
 2. **在保留内存上 `ioremap` 失败**，要用 `memremap`（ramcon 已处理）。
 3. **`drm.debug` + ramcon 会弄死系统**（init 卡死、adb/fastboot 掉线），不要一起用。
 4. **同名面板驱动会 `already registered`**，每个变体必须唯一 `.name` + 唯一 compatible，Makefile 只留需要的。
@@ -392,27 +394,35 @@ fastboot -s REDACTED boot out\boot\thor-final.img
 7. **`fastboot boot` 支持 70~80 MB 镜像**（固件打进 initramfs 可行）。
 8. **电池读数为 `-104/-11`**：多半是 ADSP glink 端点还没就绪或 `service_up` 为假；本移植已绕过，
    若换了内核版本记得确认补丁还在。
+9. **必须 `export ARCH=arm64` 后再跑 `make olddefconfig`**：否则会按宿主 x86 裁掉 ARM 选项，
+   内核从 50 MB 缩到 25 MB 且完全起不来（本轮踩过一次，表现为 `fastboot boot` 后既无串口也无 adb）。
+10. **geni-spi 的 GPI DMA 完成回调不能把 `msg->status` 置 0**：SPI 核心把它当“消息提前结束”，
+    `actual_length` 恒 0。用 `patches/geni-spi-gpi-message-status.patch`。
+11. **WCN6855 蓝牙**：ROM 0x201 必须配 `qca/hpbtfw21.tlv` + `qca/hpnv21g.bin`，且 `max-speed`
+    必须是 3000000；115200 会在第一个 EDL 段 `0xfc00 tx timeout`。
+12. **触摸 ID**：`FB 20 00 00 00 00 00 00`，返回 `36 40`；`0x87` 是 FIFO 读，不要拿它当 ID 寄存器。
 
 ---
 
 ## 9. 复现最短路径
 
 ```bash
-# 1) 准备内核（v6.14）与工具链（aarch64-linux-gnu-）
-# 2) 配 Kconfig
-bash scripts/fix_adsp_cfg2.sh
-# 3) 编内核
-bash scripts/ZC55_buildfast.sh Image-thor-614bn2
-# 4) 编 DTB
-bash scripts/ZGK_mkdeliv.sh sm8475-xiaomi-thor-614final.dtb
-# 5) 拉固件（adb root）
-bash scripts/pull_adsp_fw.sh && bash scripts/pull_gpu_fw.sh
-# 6) 打包
-bash scripts/E5_build_adsp.sh out/boot/Image-thor-614bn2 scripts/init_p181.c 7200 \
-     out/sm8475-xiaomi-thor-614final.dtb out/boot/thor-final.img
-# 7) 引导
-adb -s REDACTED reboot bootloader && fastboot -s REDACTED boot out/boot/thor-final.img
+# 0) 前提：/var/tmp/kbuild 是带显示补丁的 v6.14 树；固件已拉到 firmware/ 下
+# 1) 一键复现「显示 + 电池 + GPU + ADSP + 蓝牙 + 触摸」交付镜像
+bash scripts/build_delivery.sh
+#    -> out/boot/Image-thor-delivery, out/thor-delivery.dtb, out/boot/thor-full-bt-touch.img
+
+# 2) 自动验收（会临时 RAM 引导一次，不动任何分区）
+pwsh -NoProfile -File scripts/verify_delivery.ps1 -Image out/boot/thor-full-bt-touch.img
+#    检查：Linux 6.14 / 电池 100 / card1-DSI-1 / "Thor HW ID 36 40" /
+#          "QCA setup on UART is completed" / "scan result=found"
+
+# 3) 手工引导（同样只走内存，不写分区）
+adb -s REDACTED reboot bootloader
+fastboot -s REDACTED boot out/boot/thor-full-bt-touch.img
 ```
+
+旧显示专用交付仍可用：`scripts/ZGK_mkdeliv.sh` + `E5_build_adsp.sh`（产物 `thor-full.img`）。
 
 ---
 
