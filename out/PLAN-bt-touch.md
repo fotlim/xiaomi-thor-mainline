@@ -164,7 +164,54 @@ vendor 节点（dt/device/thor-fdt.dts:13239 `fts@0`，父 `spi@990000` = `qcom,
 - 实测 thor-btser16.img：QCA Downloading hpbtfw21.tlv → hpnv21g.bin → "QCA setup on UART is completed"；hcitest: hci0 up / bdaddr 01:00:00:00:00:02 / flags 0x5 (UP|INIT)。
 - 脚本：ZR19_bt_serdev.sh（DT）、hcitest.c（HCI bring-up 验证）、E5_build_adsp.sh（固件打包）。
 
-## 13. 触摸 FTM5：驱动已写、SPI 模式待 DMA
+## 14. ★★★ 触摸 FTM5 真机打通（2026-12-06 晚）★★★
+根因不是驱动写错，而是 6.14 `spi-geni-qcom` 的 **GPI DMA 消息完成状态 bug**：
+
+* `spi_gsi_callback_result()` 在 DMA 成功时把 `msg->status` 置 0；而
+  `spi_transfer_one_message()` 用 `msg->status != -EINPROGRESS` 判断消息提前结束
+  → 每条 message 在第一个 transfer 后就被判结束，`actual_length` 恒为 0，
+  `spi_write_then_read` 的调用方拿到 `-EIO`。
+  证据：同一次探测 `/sys/bus/spi/devices/spi0.0/statistics` 显示
+  `transfers=5 errors=0 bytes_rx=40`（数据实际已经传了），而驱动三次 `HW ID read` 全是 `-5`。
+* 修复 `patches/geni-spi-gpi-message-status.patch`：成功时**保持 `-EINPROGRESS`**，
+  仅在 DMA 报错/残字节时置 `-EIO`。
+
+真机结果（`thor-r21-gpi.img`，614bn2 config + QCOM_GPI_DMA=y + TOUCHSCREEN_FTS5=y）：
+
+```
+fts5 spi0.0: HW ID read 1 (fb@20000000): 36 40
+fts5 spi0.0: HW ID read 2 (fb@20000000): 36 40
+fts5 spi0.0: HW ID read 3 (fb@20000000): 36 40
+fts5 spi0.0: 87@0 diagnostic 1 RX=00 87 03 00 00 00 00 00 tail=0000
+input: ST FTM5 Thor touchscreen as .../spi0.0/input/input0
+fts5 spi0.0: Thor HW ID 36 40 and scan echo verified, IRQ 195
+```
+`/proc/interrupts`: `195: ... msmgpio 21 Level spi0.0`；SPI `transfers=11 errors=0 bytes_rx=93`；
+同镜像 `card1-DSI-1` 显示正常、电池 100。
+
+* ID 协议：`FB 20 00 00 00 00 00 00`（8 字节单次全双工，RX[6:8]），与 thor 原厂 `st_fts_l1.ftb`
+  的 target 字节 `36 40` 一致；`0x87` 在本固件是 **FIFO 读**，只能作诊断，不能当 ID 寄存器，
+  更不能因为它回 `36 52/50` 就放行。
+* 上电/复位：`reset-gpios=<&tlmm 20 GPIO_ACTIVE_LOW>`（逻辑 1=物理低，先断言再释放），
+  vdd 1.8V → 2 ms → avdd 3.3V → 10 ms → 释放 → 40 ms；三次 ID 一致后硬复位等 `0x03` ready、
+  发 `A0 00 01` 并核对 `43 01 A0 00 01` 回显，全部通过才注册 input/IRQ。
+* SPI：原生 CS0（`qup_spi4_data_clk` 已把 GPIO16–19 全 mux 到 QUP4，**不能再加 `cs-gpios`**），
+  Mode 0，1 MHz，保留继承的 GPI `tx/rx`；buffer 用 `devm_kmalloc` 独立对象。
+* 中断：`interrupt-parent=<&tlmm>` + `interrupts=<21 IRQ_TYPE_LEVEL_LOW>`，
+  驱动 `IRQF_TRIGGER_LOW | IRQF_ONESHOT`，FIFO 故障/卡低时自屏蔽并释放所有槽位。
+* 待人工确认：手指实际按下的报点（无人触屏时 IRQ 计数为 0 属正常）。
+
+## 15. BT 实测补充（2026-12-06 晚）：3.0 Mbps 是必需，不是可选优化
+* 模块化（614bn2 的 `BT=m`）加载顺序 `ecc → ecdh_generic → bluetooth → btbcm → btqca → hci_uart`
+  在真机成功（`btload` 打印 loaded 全部）。
+* **`max-speed = <115200>` 失败**：日志 `Bluetooth: hci0: command 0xfc00 tx timeout` →
+  `QCA Failed to send TLV segment (-110)`，即 ROM 根本不 ack 第一个 EDL 段。
+* `max-speed = <3000000>` 才能过（48/96 MHz 分频精确）。因此 ZR20 固定 3 Mbps。
+* 早前 `thor-btser16.img`（BT 内建、未写 max-speed，即 proto 默认 3000000）成功，
+  与这里一致；`QCA setup on UART is completed` 只代表固件/NVM 下载完成。
+* 真机扫描仍需 `hcitest` 输出 `scan result=found` 才算蓝牙验收通过。
+
+## 13. 触摸 FTM5：驱动已写、SPI 模式待 DMA（历史）
 - 新增 drivers/input/touchscreen/fts5.c（TOUCHSCREEN_FTS5），DT 在 scripts/ZR20_final.sh（BT+touch 合一）。
 - fts5 驱动注册成功、spi0.0 枚举成功；但 spi4 FIFO 模式 spi_write_then_read 超时(-110)。
 - 下一步：CONFIG_QCOM_GPI_DMA=y 内建（并保证 DRM_DISPLAY_HELPER/DSC_HELPER=y）重编内核后复测 Chip ID。

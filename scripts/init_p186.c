@@ -139,6 +139,10 @@ static void slp_ms(long ms)
 	sc2(SYS_nanosleep, (s64)ts, 0);
 }
 
+static void put(const char *s);
+static void putn(s64 v);
+static void wait_bounded(s64 pid, int secs);
+
 struct linux_dirent64 {
 	u64 d_ino;
 	s64 d_off;
@@ -190,6 +194,34 @@ static void putn(s64 v)
 	} while (v && i < 20);
 	for (j = i - 1; j >= 0; j--)
 		sc3(SYS_write, gfd, (s64)&b[j], 1);
+}
+
+/* Never let a wedged test binary hold the console forever. */
+static void wait_bounded(s64 pid, int secs)
+{
+	long st = 0;
+	int i;
+
+	if (pid < 0) {
+		put("[clone failed]\r\n");
+		return;
+	}
+	for (i = 0; i < secs * 10; i++) {
+		s64 r = sc4(SYS_wait4, pid, (s64)&st, 1, 0); /* WNOHANG */
+
+		if (r == pid) {
+			put("[wait status=");
+			putn(st);
+			put("]\r\n");
+			return;
+		}
+		if (r < 0)
+			break;
+		slp_ms(100);
+	}
+	sc2(129 /* SYS_kill */, pid, 9);
+	sc4(SYS_wait4, pid, (s64)&st, 0, 0);
+	put("[timeout: test killed]\r\n");
 }
 
 static s64 mkdirat(const char *p)
@@ -548,7 +580,7 @@ static void do_kmsg(void)
 		    khas(b, n, "battmgr") || khas(b, n, "glink") ||
 		    khas(b, n, "qmi") || khas(b, n, "power_supply") ||
 		    khas(b, n, "geni") || khas(b, n, "894000") ||
-		    khas(b, n, "qup") ||
+		    khas(b, n, "qup") || khas(b, n, "fts5") || khas(b, n, "spi0.") ||
 		    khas(b, n, "bluetooth") || khas(b, n, "hci") ||
 		    khas(b, n, "qca") || khas(b, n, "serdev") ||
 		    khas(b, n, "bound ae94000"))
@@ -1427,24 +1459,23 @@ void _start(void)
 					sc4(SYS_wait4, -1, (s64)&st, 0, 0);
 					put("[attach done]\r\n");
 				}
-			} else if (seq(line, "hci")) {
+			} else if (seq(line, "hci") || seq(line, "btload")) {
+				char *program = seq(line, "hci") ? "/hcitest" : "/btload";
 				s64 pid = sc5(SYS_clone, 17, 0, 0, 0, 0);
 				if (pid == 0) {
 					char *av[2];
 					char *ep[1];
 					sc3(SYS_dup3, gfd, 1, 0);
 					sc3(SYS_dup3, gfd, 2, 0);
-					av[0] = (char *)"/hcitest";
+					av[0] = program;
 					av[1] = 0;
 					ep[0] = 0;
-					sc3(SYS_execve, (s64)"/hcitest", (s64)av, (s64)ep);
+					sc3(SYS_execve, (s64)program, (s64)av, (s64)ep);
 					sc1(SYS_exit, 127);
 					for (;;)
 						slp_ms(1000);
 				} else {
-					long st = 0;
-					sc4(SYS_wait4, -1, (s64)&st, 0, 0);
-					put("[hcitest done]\r\n");
+					wait_bounded(pid, 75);
 				}
 			} else if (seq(line, "cat")) {
 				cat_path(arg, 0);

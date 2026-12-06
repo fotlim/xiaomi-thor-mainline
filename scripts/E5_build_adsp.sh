@@ -63,6 +63,12 @@ if [ -f "$S/hcitest.c" ]; then
     chmod +x "$W/root/hcitest"; ls -l "$W/root/hcitest"
   else echo "  hcitest build FAILED (skipped)"; fi
 fi
+if [[ -n ${THOR_BT_MODULE_DIR:-} ]]; then
+  test -s "$THOR_BT_MODULE_DIR/order" || exit 1
+  mkdir -p "$W/root/lib/thor-bt" || exit 1
+  cp "$THOR_BT_MODULE_DIR"/*.ko "$THOR_BT_MODULE_DIR/order" "$W/root/lib/thor-bt/" || exit 1
+  $CC -static -O2 -Wall -Werror -o "$W/root/btload" "$S/load_bt_modules.c" || exit 1
+fi
 python3 "$S/mkcpio.py" "$W/root" "$W/ir.cpio" || exit 1
 gzip -9 -f "$W/ir.cpio"
 ISZ=$(stat -c%s "$W/ir.cpio.gz")

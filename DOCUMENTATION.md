@@ -173,29 +173,45 @@ New-NetNat -Name thorUSB -InternalIPInterfaceAddressPrefix 192.168.42.0/24
 - ⇒ **TLMM/引脚/供电/SPI 总线全部打通，触摸不再是架构阻断**；余下是"复位 GPIO20 时序 + ST-FTS SPI 协议/驱动"常规驱动工作。BT 同理（GPIO80/81/82/204 现可控 + serdev + LDO）。
 - 完整推导见 `out/PLAN-bt-touch.md §6`。
 
-**★★ 2026-12-06 傍晚：BT 完全打通（真机验证 hci0 可用）★★**
-- 关键根因（此前所有 -104 / `0xfc48` / `EILSEQ` 的真正来源）：**固件代次不匹配**。
-  芯片 `QCA ROM Version = 0x201`，而之前一直喂的是小米 `/vendor/firmware` 里的 **`hpbtfw20.tlv`（rom_build=0x200）**，
-  芯片在第一个 TLV patch 段就拒绝（`-104` 实为 HCI Command Complete status 0x13 → `bt_to_errno` → ECONNRESET）。
+**2026-12-06：BT 完整打通（固件下载 + hci0 UP + LE 扫描 found）。**
+- 芯片 ROM `0x201`，旧 patch 的头为 `0x200`。实测旧文件下载 `-104`，换匹配文件后下载通过。没有抓到失败段号或原始 HCI status，不能从 errno 单独反推 `0x13`；启动早期的 `-84` 也可出现在最终成功的日志中。
 - 正确做法（上游 WCN6855 命名，`linux-firmware`）：
   * `qca/hpbtfw21.tlv`（rom_build=0x201，patch 0x3a98）
   * `qca/hpnv21g.bin`（soc_id 带 GlobalFoundries 位时驱动自动选 `g` 变体；普通版为 `hpnv21.bin`）
-  放到 initramfs `/lib/firmware/qca/`，DT **不写 `firmware-name`、不写 `max-speed`**（让 btqca 按 rom_ver=0x21 自动选名，全程 115200）。
+  放到 initramfs `/lib/firmware/qca/`；省略 `firmware-name` 后驱动按 ROM 和 SoC 选名。
+
+**★ 2026-12-06 晚：BT 真机扫描通过（LE 被动扫描 5 s → 290 条广播报告）★**
+- **`max-speed` 必须给 3000000**。实测 `max-speed=<115200>` 时：`Bluetooth: hci0: command 0xfc00 tx timeout`
+  → `QCA Failed to send TLV segment (-110)`，ROM 不 ack 第一个 EDL 段。
+- `thor-r21-gpi3.img` 真机日志（614bn2 config，BT=m + 模块按序 `btload` 加载）：
+  `QCA Downloading qca/hpbtfw21.tlv` → `hpnv21g.bin` → `QCA setup on UART is completed`
+  → `hci0 LE passive scan: mode=extended window_ms=5000` → **`scan result=found reports=290`** → `hcitest result=found`。
+  同一镜像 `fts5` 也验证通过（见下）、电池 100、`card1-DSI-1` 在。
+- 扫描工具 `scripts/hcitest.c`（新版）：先 5 s LE 被动扫描，LE 不受支持或 0 报告时再跑 5.12 s 标准 BR/EDR inquiry；
+  `--le-only` / `--inquiry` 可指定。只输出模式/报告数量，不记录地址或设备名；退出码 0 发现 / 2 空 / 3 超时 / 1 错误，并有硬超时防止卡死控制台。
+- 加载器 `scripts/load_bt_modules.c` + `scripts/prepare_bt_modules.sh`：按 build-time 依赖顺序加载，保证 614bn2 的“音频/BT 全 =m、开机不 probe ADSP”不被破坏。
 - DT 另需 `local-bd-address`（本机无 persist BT MAC）；否则 hci0 带 `HCI_UNCONFIGURED`，`HCIDEVUP` 直接 `-EOPNOTSUPP`。
 - 真机实测（`thor-btser16.img`，脚本 `ZR19_bt_serdev.sh` + `hcitest.c`）：
   `QCA Downloading qca/hpbtfw21.tlv` → `qca/hpnv21g.bin` → **`QCA setup on UART is completed`**；
-  自写 `hcitest`：`hci0 up`、`name=hci0 bdaddr=01:00:00:00:00:02 flags=0x5`（=HCI_UP|HCI_INIT）。
+  自写 `hcitest`：`hci0 up`、`name=hci0 bdaddr=01:00:00:00:00:02 flags=0x5`（含 HCI_UP；不代表扫描成功）。
   ⇒ **蓝牙控制器固件下载、NVM、HCI 初始化全部成功，hci0 可正常打开**。
-- 注意：115200 下 patch 下载约 22 秒属正常（163 KB / 11.5 KBps）；`max-speed` 留空最稳。
+- 慢速和高速需要分别验收。固件加载成功、控制器 UP、真实扫描收到报告是三个不同的里程碑。
 
-**触摸（FTM5）2026-12-06 傍晚状态：驱动已写，SPI 传输模式待定**
-- 新增主线最小驱动 `drivers/input/touchscreen/fts5.c`（Kconfig `TOUCHSCREEN_FTS5`）：
-  上电时序 reset=0 → vdd(1.8V, 2ms) → avdd(3.3V, 5ms) → reset=1 → 40ms；
-  `0x87`+32bit 地址读 Chip ID；`0x86` 读 8 字节事件包；0x03/0x04/0x05 → Type-B 多点触控。
-- DT 见 `scripts/ZR20_final.sh`（BT+touch 合一）：`spi4` 下 `touchscreen@0`（`st,fts5`）、`reset-gpios=<&tlmm 20>`、`irq-gpios=<&tlmm 21>`、vdd/avdd。
-- 实测：**`fts5` 驱动已注册、`spi0.0` 已枚举**；但 `spi4` 去掉 dmas 走 FIFO 时 probe 的第一次 `spi_write_then_read` 返回 `-ETIMEDOUT`（geni SPI FIFO 模式在该 SE 上不可用）。
-  ⇒ 触摸最后一步 = 内核 **`CONFIG_QCOM_GPI_DMA=y`** 内建（GPI DMA 通道就绪后 geni SPI 走 DMA，`spi0.0` 才能完成 Chip ID 读）。
-  构建该内核时还需 `DRM_DISPLAY_HELPER/DSC_HELPER=y`（已在 panel Kconfig 里 `select`，否则 panel 内建链接 `drm_dsc_pps_payload_pack` 未定义）。
+**★ 触摸（FTM5）2026-12-06：真机探测通过（HW ID 36 40 + 扫描回显，input0/IRQ 已注册）★**
+- 驱动：`patches/fts5.c`（Kconfig `TOUCHSCREEN_FTS5`）。协议依据 MiCode `Xiaomi_Kernel_OpenSource@fa4513e` 的 `fts_spi`（`fts.c`、`fts_lib/ftsHardware.h`、`ftsCore.c`），thor 原厂 FTB `st_fts_l1.ftb` 的 target 字节即 **`36 40`**（FW 0x31/SVN 0x5165）。
+- 读 ID 用 **`FB 20 00 00 00 00 00 00`**（8 字节单次全双工，数据在 RX[6:8]）；`0x87` 在该固件上是 **FIFO 读**，只作诊断，不能当 ID 寄存器。
+- 上电：reset 逻辑高（`GPIO_ACTIVE_LOW`，物理低）→ vdd 1.8 V → 2 ms → avdd 3.3 V → 10 ms → 释放复位 → 40 ms 后读 ID；连续三次一致才继续，再硬复位等 `0x03` ready、发 `A0 00 01` 并等 `43 01 A0 00 01` 回显，全部通过才注册 input/IRQ。失败即 `-ENODEV`，不会注册出假设备。
+- DT（`scripts/ZR20_final.sh`）：`spi4` 用原生 CS0（`qup_spi4_data_clk` 已把 GPIO16–19 全 mux 到 QUP4，**不能再加 `cs-gpios`**）、Mode 0、1 MHz、保留继承的 GPI `tx/rx`；`reset-gpios=<&tlmm 20 GPIO_ACTIVE_LOW>`、`interrupt-parent=<&tlmm>`、`interrupts=<21 IRQ_TYPE_LEVEL_LOW>`；`vdd=<&pm8350c_l2>`、`avdd=<&pm8350c_l9>`。
+- **★ 关键内核 bug（已修，`patches/geni-spi-gpi-message-status.patch`）**：6.14 `spi_gsi_callback_result()` 在 DMA 成功时把 `msg->status` 置 0。而 `spi_transfer_one_message()` 用 `msg->status != -EINPROGRESS` 判断消息是否提前结束——于是每条消息在第一个 transfer 后就被判定结束，`actual_length` 停留在 0，驱动看到 `-EIO`，尽管 SPI 统计 `transfers=5, errors=0, bytes_rx=40`（数据其实传了）。改成成功时**保持 `-EINPROGRESS`**、仅在 DMA 错误/残字节时置 `-EIO`。
+- **真机实测（`thor-r21-gpi.img`）**：
+  `HW ID read 1/2/3 (fb@20000000): 36 40`（三次一致）→ `87@0` 诊断仅回 FIFO 残字节 → `input: ST FTM5 Thor touchscreen as .../input/input0` → `Thor HW ID 36 40 and scan echo verified, IRQ 195`。
+  `/proc/interrupts`：`195: ... msmgpio 21 Level spi0.0`；SPI 统计 `transfers=11 errors=0 bytes_rx=93`；同镜像 `card1-DSI-1` 显示在、电池 100。
+- ⇒ **触摸 IC 的身份、复位/供电时序、SPI 读通路、固件扫描回显、输入设备与中断注册全部真机验证通过**；手指按下的报点需人工在屏幕上点按确认（无人操作时 IRQ 计数为 0 属正常）。
+
+**触摸（FTM5）2026-12-06 傍晚历史状态（已被上面的结论取代）**
+- 曾误以为读 ID 是 `0x87`+32bit 地址；实际该固件 `0x87` 是 FIFO 读。真正 ID 命令是 `FB 20 00 00 00 00 00 00`。
+- 曾以为是 geni SPI FIFO/DMA 模式问题；真正的根因是 `spi_gsi_callback_result()` 破坏 `msg->status`（见上）。
+- 构建前提：`CONFIG_QCOM_GPI_DMA=y`，且 `DRM_DISPLAY_HELPER/DSC_HELPER=y`（panel Kconfig 已 `select`，否则内建 panel 链接 `drm_dsc_pps_payload_pack` 未定义）。
 
 
 ### 5.5 Gunyah 资源模型 —— guest 能否"申请设备 MMIO"（C/D 结论，2026-12-05 通读源码与真机验证）

@@ -1,15 +1,27 @@
 #!/bin/bash
 # ZR20: final combined DTB - real TLMM + BT (serdev/hci_qca on uart20) + FTM5 touch on spi4
-set -o pipefail
+set -euo pipefail
 K=/mnt/f/thor/work/kernels/linux-6.14
 Q=$K/arch/arm64/boot/dts/qcom
 O=/mnt/f/thor/work/dts-mainline/out
 OUT="${1:-thor-final-dtb}"
-cat > /tmp/_zr20.py <<'PY'
-import sys
+# Reuse exactly the validated panel settings rather than the panel-less board DTS.
+bash "$(dirname "$0")/ZR10_panel.sh" 2 0x13 50 >/dev/null
+python3 - "$OUT" <<'PY'
+import sys, os, re, secrets
+# Never ship a fixed address across multiple handsets. Allow provisioning
+# the device's own BD_ADDR, otherwise use a test-only locally assigned address.
+addr=os.getenv('THOR_BT_ADDR')
+if addr:
+    if not re.fullmatch(r'(?:[0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}', addr):
+        raise ValueError('invalid THOR_BT_ADDR')
+    mac=bytes.fromhex(addr.replace(':',''))
+    if mac[0] & 1 or not any(mac):
+        raise ValueError('expected nonzero individual address')
+else:
+    mac=bytes([0x02])+secrets.token_bytes(5)
 out=sys.argv[1]
-src="/mnt/f/thor/work/dts-mainline/out/sm8475-xiaomi-thor.dts"
-s=open(src,encoding="utf-8").read()
+s=open('/tmp/thor-panel-mt2-dm0x13-sh50.dts', encoding='utf-8').read()
 extra="""
 /* ================= ZR20 final: BT + touch ================= */
 / {
@@ -48,7 +60,10 @@ extra="""
     compatible = "qcom,wcn6855-bt";
     enable-gpios = <&tlmm 81 0>;
     swctrl-gpios = <&tlmm 82 0>;
-    local-bd-address = [02 00 00 00 00 01];
+    local-bd-address = [BDADDR_LE];
+    /* 3.0 Mbps: measured required. At 115200 the ROM never acks the first
+     * EDL 0xfc00 TLV segment (tx timeout), while 3 Mbps completes fast. */
+    max-speed = <3000000>;
     vddio-supply     = <&vddio_bt>;
     vddbtcxmx-supply = <&vddbtcxmx_bt>;
     vddrfacmn-supply = <&vddrfacmn_bt>;
@@ -58,31 +73,28 @@ extra="""
   };
 };
 /* ---- touch: FTM5 on spi4 ---- */
-&pm8350c_l2 { regulator-boot-on; regulator-always-on; };
-&pm8350c_l9 { regulator-boot-on; regulator-always-on; };
+/* Vendor pin group 0xd9 muxes all four pins, including CS19, to QUP4. */
+&qup_spi4_data_clk { drive-strength = <6>; bias-disable; };
 &spi4 {
   status = "okay";
-  /delete-property/ dmas;
-  /delete-property/ dma-names;
-  pinctrl-0 = <&qup_spi4_data_clk>;
-  cs-gpios = <&tlmm 19 1>;
+  /* Keep inherited GPI TX/RX channels and the native chip-select. */
   touchscreen@0 {
     compatible = "st,fts5";
     reg = <0>;
     spi-max-frequency = <1000000>;
     pinctrl-names = "default";
     pinctrl-0 = <&ts_reset &ts_int>;
-    reset-gpios = <&tlmm 20 GPIO_ACTIVE_HIGH>;
-    irq-gpios = <&tlmm 21 GPIO_ACTIVE_LOW>;
+    reset-gpios = <&tlmm 20 GPIO_ACTIVE_LOW>; /* driver asserts logical 1 = physical low */
+    interrupt-parent = <&tlmm>;
+    interrupts = <21 IRQ_TYPE_LEVEL_LOW>;
     vdd-supply = <&pm8350c_l2>;
     avdd-supply = <&pm8350c_l9>;
   };
 };
 """
-open("/tmp/%s.dts"%out,"w",encoding="utf-8").write(s+extra)
+open("/tmp/%s.dts"%out,"w",encoding="utf-8").write(s+extra.replace('BDADDR_LE', mac[::-1].hex(' ')))
 print("wrote")
 PY
-python3 /tmp/_zr20.py "$OUT"
-cpp -nostdinc -I "$K/include" -I "$Q" -I "$K/arch/arm64/boot/dts" -undef -D__DTS__ -x assembler-with-cpp -o /tmp/$OUT.cpp.dts /tmp/$OUT.dts 2>&1 | head -3
-dtc -q -I dts -O dtb -o "$O/$OUT.dtb" /tmp/$OUT.cpp.dts 2>&1 | head -3
+cpp -nostdinc -I "$K/include" -I "$Q" -I "$K/arch/arm64/boot/dts" -undef -D__DTS__ -x assembler-with-cpp -o "/tmp/$OUT.cpp.dts" "/tmp/$OUT.dts"
+dtc -q -I dts -O dtb -o "$O/$OUT.dtb" "/tmp/$OUT.cpp.dts"
 ls -l "$O/$OUT.dtb"

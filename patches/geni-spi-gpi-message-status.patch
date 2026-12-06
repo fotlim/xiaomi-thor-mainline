@@ -1,0 +1,31 @@
+Subject: spi: geni-qcom: preserve in-progress message status on DMA success
+
+In 6.14 spi_transfer_one_message checks msg->status before it accounts
+xfer->len or starts the next transfer. The GPI callback sets it to zero
+on success, ending every message after the first transfer and returning
+an actual_length of zero. Leave successful completion to SPI core; set
+-EIO only on actual DMA errors or residue.
+
+--- a/drivers/spi/spi-geni-qcom.c
++++ b/drivers/spi/spi-geni-qcom.c
+@@ -436,8 +436,8 @@ spi_gsi_callback_result(void *cb, const struct dmaengine_result *result)
+ {
+ 	struct spi_controller *spi = cb;
+ 
+-	spi->cur_msg->status = -EIO;
+ 	if (result->result != DMA_TRANS_NOERROR) {
++		spi->cur_msg->status = -EIO;
+ 		dev_err(&spi->dev, "DMA txn failed: %d\n", result->result);
+ 		spi_finalize_current_transfer(spi);
+ 		return;
+@@ -445,9 +445,9 @@ spi_gsi_callback_result(void *cb, const struct dmaengine_result *result)
+ 
+ 	if (!result->residue) {
+-		spi->cur_msg->status = 0;
+ 		dev_dbg(&spi->dev, "DMA txn completed\n");
+ 	} else {
++		spi->cur_msg->status = -EIO;
+ 		dev_err(&spi->dev, "DMA xfer has pending: %d\n", result->residue);
+ 	}
+ 
+ 	spi_finalize_current_transfer(spi);
