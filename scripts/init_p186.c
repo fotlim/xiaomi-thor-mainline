@@ -588,6 +588,7 @@ static void do_kmsg(void)
 		    khas(b, n, "q6apm") || khas(b, n, "asoc") ||
 		    khas(b, n, "cs35l41") || khas(b, n, "soc_pcm") ||
 		    khas(b, n, "dpcm") || khas(b, n, "MultiMedia") ||
+		    khas(b, n, "DSP returned") ||
 		    khas(b, n, "linkdai: match") || khas(b, n, "linkdai: skip") ||
 		    khas(b, n, "linkdai: widget=MultiMedia") ||
 		    khas(b, n, "bound ae94000"))
