@@ -155,7 +155,7 @@ extra = r'''
 &sound {
 	compatible = "qcom,sm8450-sndcard";
 	model = "Xiaomi-12S-Ultra";
-	clocks = <&q6prmcc 77 0>;
+	clocks = <&q6prmcc 39 0>;
 	clock-names = "tdm_ibit";
 	audio-routing = "stream0.wrsh_ep1", "MultiMedia1 Playback",
 			"stream1.wrsh_ep1", "MultiMedia2 Playback";
@@ -210,35 +210,31 @@ extra = r'''
 };
 '''
 extra += '''
-/* Tertiary TDM pins: vendor GPIO19/20/21/22, LPASS LPI TLMM func1 */
+/* Tertiary TDM pins: vendor GPIO19/20/21/22, mainline i2s3 functions */
 &lpass_tlmm {
 	tert_tdm_sck: tert-tdm-sck-state {
 		pins = "gpio19";
-		function = "func1";
+		function = "i2s3_clk";
 		drive-strength = <8>;
 		bias-disable;
-		output-high;
 	};
 	tert_tdm_ws: tert-tdm-ws-state {
 		pins = "gpio20";
-		function = "func1";
+		function = "i2s3_ws";
 		drive-strength = <8>;
 		bias-disable;
-		output-high;
 	};
 	tert_tdm_sd0: tert-tdm-sd0-state {
 		pins = "gpio21";
-		function = "func1";
+		function = "i2s3_data";
 		drive-strength = <8>;
 		bias-disable;
-		output-high;
 	};
 	tert_tdm_sd1: tert-tdm-sd1-state {
 		pins = "gpio22";
-		function = "func1";
+		function = "i2s3_data";
 		drive-strength = <8>;
 		bias-disable;
-		output-high;
 	};
 };
 
