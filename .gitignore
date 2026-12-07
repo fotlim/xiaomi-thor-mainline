@@ -33,3 +33,4 @@ vendor/
 /out/audio-modules/
 /out/audio-modules-full/
 /out/*.wav
+/out/mixset

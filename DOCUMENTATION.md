@@ -203,10 +203,13 @@ initramfs 里没有 TEE 解密钥，裸挂载只能看到密文；而且当前�
   WCD9385（SoundWire）+ 2×CS35L41（I2C/TDM）+ 自写 AudioReach topology
   `qcom/sm8450/Xiaomi-12S-Ultra-tplg.bin`；`/proc/asound/cards` 显示
   `0 [Xiaomi12SUltra]: sm8450 - Xiaomi-12S-Ultra`，PCM `MultiMedia1..4` 均出现。
-* **剩余问题**：`tinyplay` 第一次 `SNDRV_PCM_IOCTL_PREPARE` 返回 `EINVAL`（"cannot prepare channel"）。
-  调试内核确认 `soc_pcm_prepare`/`q6apm-dai prepare` 均未执行，`dpcm_fe_dai_prepare()` 因
-  `fe->dpcm[stream].be_clients` 为空直接返回 `-EINVAL`——即 **topology 的 FE↔BE DAPM 路径未建立**，
-  不是音频 PD 问题。详见 `out/STATUS-2026-12-06.md`。
+* **剩余问题**：`tinyplay` 已能越过 `PREPARE`（打开 `TERTIARY_TDM_RX_0 Audio Mixer MultiMedia1/2`、
+  `RX_CODEC_DMA_RX_0 Audio Mixer MultiMedia1/2` 后），但播放 15360 字节后
+  `cannot read/write stream data: Input/output error`；日志显示
+  `cs35l41 0-0042: Enable(1) failed: -110`、`PRE_PMU: SpkrRight Main AMP event failed: -110`。
+  q6apm-dai `graph_prepare ret=0`，但 `q6apm-lpass-dais` 只准备了 `RX_CODEC_DMA_RX_0`，
+  没有 `TERTIARY_TDM_RX_0` ⇒ speaker TDM BE 尚未进入 DPCM 路径，CS35L41 在 TDM bit clock
+  起来前做 DAPM power-up 导致 PUP_DONE 超时。详见 `out/STATUS-2026-12-07.md`。
 * 旧结论“ADSP 音频服务全程 CMD timeout，需要厂商 audioadsprpcd”已被推翻：开源 `adsprpcd audiopd`
   + `qcom,vmids` 即可拉起 audio PD，q6apm/q6prm 不再超时。
 

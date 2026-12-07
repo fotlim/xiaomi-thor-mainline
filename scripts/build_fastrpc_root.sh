@@ -45,6 +45,12 @@ fi
 if [[ -x "$repo/../third_party/tinyalsa/build-aarch64/tinyplay" ]]; then
 	install -m755 "$repo/../third_party/tinyalsa/build-aarch64/tinyplay" "$root/usr/bin/tinyplay"
 fi
+if [[ -x "$repo/../third_party/tinyalsa/build-aarch64/tinymix" ]]; then
+	install -m755 "$repo/../third_party/tinyalsa/build-aarch64/tinymix" "$root/usr/bin/tinymix"
+fi
+if [[ -x "$repo/out/mixset" ]]; then
+	install -m755 "$repo/out/mixset" "$root/usr/bin/mixset"
+fi
 [[ -f "$repo/out/test-tone.wav" ]] && cp -a "$repo/out/test-tone.wav" "$root/test-tone.wav"
 
 # Vendor audio-PD modules (fastrpc_shell_0 + codec modules) are served to the
