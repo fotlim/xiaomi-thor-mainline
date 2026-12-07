@@ -585,7 +585,8 @@ static void do_kmsg(void)
 		    khas(b, n, "qup") || khas(b, n, "fts5") || khas(b, n, "spi0.") ||
 		    khas(b, n, "bluetooth") || khas(b, n, "hci") ||
 		    khas(b, n, "qca") || khas(b, n, "serdev") ||
-		    khas(b, n, "q6apm") || khas(b, n, "asoc") ||
+		    khas(b, n, "q6apm") || khas(b, n, "qcom-apm") || khas(b, n, "asoc") ||
+		    khas(b, n, "GRAPH_OPEN") ||
 		    khas(b, n, "cs35l41") || khas(b, n, "soc_pcm") ||
 		    khas(b, n, "dpcm") || khas(b, n, "MultiMedia") ||
 		    khas(b, n, "DSP returned") ||
