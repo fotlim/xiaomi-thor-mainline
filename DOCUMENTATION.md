@@ -204,12 +204,13 @@ initramfs 里没有 TEE 解密钥，裸挂载只能看到密文；而且当前�
   `qcom/sm8450/Xiaomi-12S-Ultra-tplg.bin`；`/proc/asound/cards` 显示
   `0 [Xiaomi12SUltra]: sm8450 - Xiaomi-12S-Ultra`，PCM `MultiMedia1..4` 均出现。
 * **剩余问题**：`tinyplay` 已能越过 `PREPARE`（打开 `TERTIARY_TDM_RX_0 Audio Mixer MultiMedia1/2`、
-  `RX_CODEC_DMA_RX_0 Audio Mixer MultiMedia1/2` 后），但播放 15360 字节后
-  `cannot read/write stream data: Input/output error`；日志显示
-  `cs35l41 0-0042: Enable(1) failed: -110`、`PRE_PMU: SpkrRight Main AMP event failed: -110`。
-  q6apm-dai `graph_prepare ret=0`，但 `q6apm-lpass-dais` 只准备了 `RX_CODEC_DMA_RX_0`，
-  没有 `TERTIARY_TDM_RX_0` ⇒ speaker TDM BE 尚未进入 DPCM 路径，CS35L41 在 TDM bit clock
-  起来前做 DAPM power-up 导致 PUP_DONE 超时。详见 `out/STATUS-2026-12-07.md`。
+  `RX_CODEC_DMA_RX_0 Audio Mixer MultiMedia1/2` 后），但 speaker TDM 的
+  `q6apm_lpass_dai_prepare()` 现在在 `q6apm_graph_prepare()` 返回 `-22`：
+  DSP 的 `APM_CMD_GRAPH_PREPARE` 拒绝 TDM 图配置；CS35L41 的 `Enable(1) failed: -110`
+  是其下游表现（TDM BCLK 未起）。已修复 6.14 `q6apm_lpass_dais` 忘记设置
+  `cfg.q6tdm_ops` 的 bug（见 `scripts/_apply_tdmops.py`），TDM prepare 已能进入，
+  但 topology 的 `AUDIO_IF`/`I2S` TDM 模块参数仍不匹配。详见
+  `out/STATUS-2026-12-07.md`。
 * 旧结论“ADSP 音频服务全程 CMD timeout，需要厂商 audioadsprpcd”已被推翻：开源 `adsprpcd audiopd`
   + `qcom,vmids` 即可拉起 audio PD，q6apm/q6prm 不再超时。
 
