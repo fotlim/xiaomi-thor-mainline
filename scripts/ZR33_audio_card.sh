@@ -155,7 +155,7 @@ extra = r'''
 &sound {
 	compatible = "qcom,sm8450-sndcard";
 	model = "Xiaomi-12S-Ultra";
-	clocks = <&q6prmcc 39 0>;
+	clocks = <&q6prmcc 77 1>;
 	clock-names = "tdm_ibit";
 	audio-routing = "stream0.wrsh_ep1", "MultiMedia1 Playback",
 			"stream1.wrsh_ep1", "MultiMedia2 Playback";
