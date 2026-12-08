@@ -41,3 +41,12 @@ vendor/
 /out/mixset
 out/_debug_tmp/
 patches/audioreach-tdm-v4/
+
+# ===== 阶段 1.0 安全底座：设备指纹含 serialno（隐私），绝不入库 =====
+/out/security/device-snapshot-*.txt
+/out/security/raw/
+/out/security/*.bin
+/out/security/flash-guard.log
+/out/security/sec.log
+# 备份本体在仓库外（F:\thor\backup\），不进 git；仓库内只保留演练记录与 manifest 副本
+# 注意：out/security/manifest.sha256 与 out/security/recovery-drill-*.md 允许入库（无隐私）
