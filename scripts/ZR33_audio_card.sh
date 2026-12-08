@@ -247,6 +247,7 @@ extra += '''
 	pinctrl-0 = <&tert_tdm_sck &tert_tdm_ws &tert_tdm_sd0 &tert_tdm_sd1>;
 };
 '''
+extra += open('/mnt/f/thor/work/dts-mainline/scripts/wifi_nodes.dtsi').read()
 open(sys.argv[2], 'w', encoding='utf-8').write(s + extra)
 PY
 cpp -nostdinc -I "$K/include" -I "$Q" -I "$K/arch/arm64/boot/dts" -undef -D__DTS__ \

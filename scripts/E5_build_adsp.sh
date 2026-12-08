@@ -26,6 +26,9 @@ cp -f /mnt/f/thor/work/dts-mainline/firmware/qcom/sm8450/* "$W/root/lib/firmware
 du -sh "$W/root/lib/firmware/qcom/sm8450"
 mkdir -p "$W/root/lib/firmware/ath11k/WCN6855/hw2.0"
 cp -f /mnt/f/thor/work/dts-mainline/firmware/ath11k/WCN6855/hw2.0/* "$W/root/lib/firmware/ath11k/WCN6855/hw2.0/" || exit 1
+# WCN6855 on thor reports hw2.1; ath11k requests ath11k/WCN6855/hw2.1/*. Vendor fw is 2.1 content.
+mkdir -p "$W/root/lib/firmware/ath11k/WCN6855/hw2.1"
+cp -f /mnt/f/thor/work/dts-mainline/firmware/ath11k/WCN6855/hw2.0/* "$W/root/lib/firmware/ath11k/WCN6855/hw2.1/" || exit 1
 du -sh "$W/root/lib/firmware/ath11k"
 # GPU 固件：驱动按 qcom/<name> 查找，放到扁平 /lib/firmware/qcom/
 mkdir -p "$W/root/lib/firmware/qcom"
