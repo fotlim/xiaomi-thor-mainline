@@ -109,6 +109,101 @@ static void put_attr(char *buf, int *off, int type, const void *data, int dlen)
 	*off += NLA_ALIGN(na->nla_len);
 }
 
+static void wiphy_bands(int fd, int fam)
+{
+	char buf[NL_BUFSZ];
+	struct nlmsghdr *nh = (struct nlmsghdr *)buf;
+	struct genlmsghdr *gh;
+	int off, len, done = 0;
+	memset(buf, 0, sizeof(buf));
+	nh->nlmsg_len = NLMSG_LENGTH(GENL_HDRLEN);
+	nh->nlmsg_type = fam;
+	nh->nlmsg_flags = NLM_F_REQUEST | NLM_F_DUMP;
+	nh->nlmsg_seq = 11;
+	gh = (struct genlmsghdr *)NLMSG_DATA(nh);
+	gh->cmd = NL80211_CMD_GET_WIPHY;
+	gh->version = 0;
+	nh->nlmsg_len = NLMSG_LENGTH(GENL_HDRLEN);
+	if (send(fd, nh, nh->nlmsg_len, 0) < 0) { perror("send getwiphy"); return; }
+	while (!done) {
+		len = recv(fd, buf, sizeof(buf), 0);
+		if (len < 0) break;
+		for (nh = (struct nlmsghdr *)buf; NLMSG_OK(nh, len); nh = NLMSG_NEXT(nh, len)) {
+			int alen, widx = -1;
+			if (nh->nlmsg_type == NLMSG_DONE) { done = 1; break; }
+			if (nh->nlmsg_type == NLMSG_ERROR) { done = 1; break; }
+			gh = (struct genlmsghdr *)NLMSG_DATA(nh);
+			if (gh->cmd != NL80211_CMD_NEW_WIPHY) continue;
+			alen = nh->nlmsg_len - NLMSG_LENGTH(GENL_HDRLEN);
+			struct nlattr *na = (struct nlattr *)((char *)gh + GENL_HDRLEN);
+			for (; NLA_OK(na, alen); na = NLA_NEXT(na, alen)) {
+				int t = na->nla_type & NLA_TYPE_MASK;
+				if (t == NL80211_ATTR_WIPHY) widx = *(uint32_t *)NLA_DATA(na);
+				if (t != NL80211_ATTR_WIPHY_BANDS) continue;
+				/* iterate bands */
+				int blen = na->nla_len - NLA_HDRLEN;
+				struct nlattr *nb = (struct nlattr *)NLA_DATA(na);
+				int bi = 0;
+				for (; NLA_OK(nb, blen); nb = NLA_NEXT(nb, blen), bi++) {
+					int flen0 = nb->nla_len - NLA_HDRLEN;
+					struct nlattr *nf = (struct nlattr *)NLA_DATA(nb);
+					int minf = 0x7fffffff, maxf = 0, cnt = 0;
+					for (; NLA_OK(nf, flen0); nf = NLA_NEXT(nf, flen0)) {
+						int tf = nf->nla_type & NLA_TYPE_MASK;
+						if (tf != NL80211_BAND_ATTR_FREQS) continue;
+						int qlen = nf->nla_len - NLA_HDRLEN;
+						struct nlattr *nq = (struct nlattr *)NLA_DATA(nf);
+						for (; NLA_OK(nq, qlen); nq = NLA_NEXT(nq, qlen)) {
+							int zlen = nq->nla_len - NLA_HDRLEN;
+							struct nlattr *nz = (struct nlattr *)NLA_DATA(nq);
+							for (; NLA_OK(nz, zlen); nz = NLA_NEXT(nz, zlen)) {
+								int tz = nz->nla_type & NLA_TYPE_MASK;
+								if (tz == NL80211_FREQUENCY_ATTR_FREQ) {
+									int f = *(uint32_t *)NLA_DATA(nz);
+									if (f < minf) minf = f;
+									if (f > maxf) maxf = f;
+									cnt++;
+								}
+							}
+						}
+					}
+					printf("[wiphy%d band%d] freqs=%d  %d..%d MHz  %s\n",
+					       widx, bi, cnt, minf, maxf, maxf >= 5000 ? "HAS-5GHz" : "2.4GHz");
+				}
+			}
+		}
+	}
+}
+
+static int set_reg(int fd, int fam, const char *a2)
+{
+	char buf[NL_BUFSZ];
+	struct nlmsghdr *nh = (struct nlmsghdr *)buf;
+	struct genlmsghdr *gh;
+	int off, len;
+	memset(buf, 0, sizeof(buf));
+	nh->nlmsg_len = NLMSG_LENGTH(GENL_HDRLEN);
+	nh->nlmsg_type = fam;
+	nh->nlmsg_flags = NLM_F_REQUEST | NLM_F_ACK;
+	nh->nlmsg_seq = 9;
+	gh = (struct genlmsghdr *)NLMSG_DATA(nh);
+	gh->cmd = NL80211_CMD_REQ_SET_REG;
+	gh->version = 0;
+	off = NLMSG_LENGTH(GENL_HDRLEN);
+	put_attr(buf, &off, NL80211_ATTR_REG_ALPHA2, a2, strlen(a2) + 1);
+	nh->nlmsg_len = off;
+	if (send(fd, nh, nh->nlmsg_len, 0) < 0) { perror("send setreg"); return -1; }
+	len = recv(fd, buf, sizeof(buf), 0);
+	if (len >= 0) {
+		nh = (struct nlmsghdr *)buf;
+		if (nh->nlmsg_type == NLMSG_ERROR) {
+			struct nlmsgerr *e = (struct nlmsgerr *)NLMSG_DATA(nh);
+			printf("[set_reg %s ret=%d]\n", a2, e->error);
+		}
+	}
+	return 0;
+}
+
 static int scan(int fd, int fam, int ifidx)
 {
 	char buf[NL_BUFSZ];
@@ -221,6 +316,8 @@ int main(int argc, char **argv)
 	fam = genl_ctrl_resolve(fd, "nl80211");
 	if (fam < 0) { fprintf(stderr, "nl80211 family not found\n"); close(fd); return 1; }
 	printf("wifiscan: iface=%s ifindex=%d nl80211_fam=%d\n", ifname, ifidx, fam);
+	wiphy_bands(fd, fam);
+	set_reg(fd, fam, "CN");
 	int n = scan(fd, fam, ifidx);
 	close(fd);
 	return n >= 0 ? 0 : 1;
