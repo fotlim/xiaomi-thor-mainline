@@ -35,3 +35,4 @@ vendor/
 /out/*.wav
 /out/mixset
 out/_debug_tmp/
+patches/audioreach-tdm-v4/
