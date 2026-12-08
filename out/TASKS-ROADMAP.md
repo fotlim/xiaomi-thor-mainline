@@ -10,6 +10,9 @@
 > 目标：在写下第一个字节之前，先把"任何情况下都能把手机救回来"这条保险买到手——
 > 设备快照 → 关键分区备份 + 校验 → 救砖通道 → **真实恢复演练** → 刷写护栏。
 > 只有 1.0 门禁全部 ✅，才允许进入阶段 1 的写操作。
+>
+> **进度（2026-12-08 深夜）**：1.0 核心（快照 / 18 项分区备份 / **真实恢复演练** / 护栏）已完成；
+> 门禁仅余「官方线刷包」「备份第三份」两项。**经用户确认，按 90% 门禁先行推进阶段 1.1**（只动明文 `cust`，未碰 userdata/bootloader）。
 
 ---
 
@@ -18,7 +21,7 @@
 ```
 阶段 0  DTS 基线                [██████████] 100%  ✅ 完成
 阶段 1.0 安全底座（防砖）        [█████████░]  90%  🟡 演练已过，待官方线刷包/第三份备份
-阶段 1  userdata 持久化 RootFS   [░░░░░░░░░░]   0%  ⬜ 进行中
+阶段 1  userdata 持久化 RootFS   [██░░░░░░░░]  20%  🟡 1.1 完成（cust 根镜像就绪），1.2 待做
 阶段 2  Arch + Wayland 桌面      [░░░░░░░░░░]   0%  ⬜ 待开始
 阶段 3  Turnip + FEX + Steam     [░░░░░░░░░░]   0%  ⬜ 待开始
 ```
@@ -29,7 +32,7 @@
 |---|---|---|---|
 | 0 | 五大硬件点亮 | 显示/触摸/音频/Wi-Fi/BT 共存回归 PASS | ✅ `11ea654` |
 | **1.0** | **安全底座** | **分区全量备份 + 恢复演练成功 + 刷写守护** | **🟢 备份+演练通过，待官方包/第三份** |
-| 1 | 持久化 RootFS + 崩溃取证 | 重启后文件还在、能回 Android、按需触发崩溃能读回堆栈 | ⬜ |
+| 1 | 持久化 RootFS + 崩溃取证 | 重启后文件还在、能回 Android、按需触发崩溃能读回堆栈 | 🟡 1.1 完成(cust 根镜像) |
 | 2 | Arch + Wayland 可用桌面 | 开机进全屏桌面，触摸/网络/蓝牙/双扬声器同时工作 | ⬜ |
 | 3 | Steam 跑起来 | 硬件满帧 + Steam 登录 + 轻量游戏能玩且出音 | ⬜ |
 
@@ -243,19 +246,22 @@ guard_flash() {
 
 ### 1.1 摸清 userdata 分区并确认可写
 
-- [ ] **1.1.1** 从 `vendor-live-dt.dts` 与已存台账（`out/FACTS.md`）确认 `userdata` 的起始 LBA 与分区 UUID
-- [ ] **1.1.2** 在主线环境里枚举块设备：`ls /dev/block/` 或 `lsblk`，**确认 UFS 上是哪个 `/dev/sdX`**
-- [ ] **1.1.3** 做**只读性验证**：`dd if=/dev/sdX of=/dev/null bs=1M count=1` 成功即说明 UFS 驱动通路正常（此时**不要写**）
-- [ ] **1.1.4** 在 Android 侧建镜像文件：宿主机装 `adb`，`adb shell` 里在 `/data/local/tmp/` 或 `/sdcard` 下 `dd` 建一个稀疏文件
-      ```bash
-      # Android 侧（务必先看 df 剩余空间）
-      adb shell df -h /data
-      adb shell 'dd if=/dev/zero of=/data/local/tmp/thor-rootfs.img bs=1M count=1 seek=32767'   # 32 GiB 稀疏
-      adb shell 'mkfs.ext4 /data/local/tmp/thor-rootfs.img'     # 若无 mkfs，改在主线侧格式化
-      ```
-- [ ] **1.1.5** 记录镜像的**真实绝对分区偏移**（userdata 起始 + 文件 inode 块映射），供阶段 1.2 使用
+> ⚠️ **路线修正（2026-12-08，实机取证后）**：`userdata` 被 **dm-default-key（`aes-xts-plain64 … wrappedkey_v0`）硬件级加密**，裸读是密文；主线既解不开 f2fs 的 FBE、也解不开 dm-default-key 块级密文 → **「在 /data 建镜像文件、主线挂 userdata 读它」这条路走不通**。
+> 改用**明文 ext4 分区 `cust`（2 GiB）** 承载持久 rootfs：不动 userdata、Android 用户数据无损。详见 `F:\thor\work\lead-stage1\notes\1.1-userdata-recon.md`。
 
-**验证**：Android 里文件存在、`df` 显示占用很小（稀疏生效）；主线侧能看到同一块 UFS 上的对应数据。
+- [x] **1.1.1** 确认 `userdata` 的起始 LBA 与大小
+      → `start=24,104,960` 扇区（×512 ≈ 11.49 GiB 偏移），`size=970,067,928` 扇区（≈462.6 GiB），by-name `sda36`，f2fs on `dm-42`（uuid `c974c31a…`）。**关键发现：`dmctl table userdata` = default-key 加密。**
+- [x] **1.1.2** 枚举块设备：确认 UFS / by-name 映射
+      → 已在 Android 侧枚举 139 个 by-name（`out/security/device-snapshot-20261208.txt`）。**主线侧 `/dev/sdX` 映射待 1.2 引导时复核。**
+- [ ] **1.1.3** 主线侧只读性验证：`dd if=/dev/sdX of=/dev/null bs=1M count=1`（UFS 驱动通路）
+      → 待 1.2 引导主线内核时执行（Android 侧读取已正常）。
+- [x] **1.1.4** 建镜像文件（**改为放在明文 `cust`，非加密 userdata**）
+      → `cust`（sda27，2 GiB，ext4 明文）先全量备份（`cust.bin`, sha256 `1c472903…`，双份校验通过）；`e2fsck -f` + `resize2fs` 把 ext4 扩到整 2 GiB；在其中建 `thor-rootfs.img`（1.5 GiB，ext4，`e2fsck` 干净、可挂载、写读 `hello` 通过）。cust 现用量 1.5G/2.0G，余 512M。
+- [x] **1.1.5** 记录持久根镜像的落点（供 1.2 使用）
+      → `cust` 起始 LBA `1,650,688`（×512 = 845,152,256 B）；镜像路径 **`/dev/block/by-name/cust`（ext4 明文）上的 `/thor-rootfs.img`**；1.2 主线流程 = 挂 cust(ext4) → `losetup` 该文件 → `mount` → `switch_root`。
+
+**验证**：cust 内 `thor-rootfs.img` 存在、`df` 正常（1.5G 占用）；`e2fsck -fn` 干净；只读挂载读回 `hello`。
+**待 1.2 补**：主线侧实际 `losetup` + `switch_root` 跑通（这一步才真正证明「主线能读到该镜像」）。
 
 ---
 
