@@ -1702,6 +1702,52 @@ void _start(void)
 				} else {
 					wait_bounded(pid, 25);
 				}
+			} else if (seq(line, "join")) {
+				/* open-network connect + static IP + ping: join <ssid> */
+				s64 pid = sc5(SYS_clone, 17, 0, 0, 0, 0);
+
+				if (pid == 0) {
+					char *av[4];
+					char *ep[1];
+
+					sc3(SYS_dup3, gfd, 1, 0);
+					sc3(SYS_dup3, gfd, 2, 0);
+					av[0] = (char *)"/usr/bin/wifiscan";
+					av[1] = (char *)"join";
+					av[2] = arg;
+					av[3] = 0;
+					ep[0] = 0;
+					sc3(SYS_execve, (s64)"/usr/bin/wifiscan", (s64)av, (s64)ep);
+					put("[execve wifiscan join fail]\r\n");
+					sc1(SYS_exit, 127);
+					for (;;)
+						slp_ms(1000);
+				} else {
+					wait_bounded(pid, 60);
+				}
+			} else if (seq(line, "joinhex")) {
+				/* open connect with hex-encoded SSID: joinhex <hexbytes> */
+				s64 pid = sc5(SYS_clone, 17, 0, 0, 0, 0);
+
+				if (pid == 0) {
+					char *av[4];
+					char *ep[1];
+
+					sc3(SYS_dup3, gfd, 1, 0);
+					sc3(SYS_dup3, gfd, 2, 0);
+					av[0] = (char *)"/usr/bin/wifiscan";
+					av[1] = (char *)"joinhex";
+					av[2] = arg;
+					av[3] = 0;
+					ep[0] = 0;
+					sc3(SYS_execve, (s64)"/usr/bin/wifiscan", (s64)av, (s64)ep);
+					put("[execve wifiscan joinhex fail]\r\n");
+					sc1(SYS_exit, 127);
+					for (;;)
+						slp_ms(1000);
+				} else {
+					wait_bounded(pid, 60);
+				}
 			} else if (seq(line, "mix")) {
 				/* list all ALSA controls */
 				s64 pid = sc5(SYS_clone, 17, 0, 0, 0, 0);

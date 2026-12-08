@@ -1,6 +1,8 @@
-/* wifiscan.c — minimal static nl80211 scan tool (no libnl).
- * Brings <iface> up, triggers a scan, then dumps the scan results
- * (freq / signal dBm / SSID). Usage: wifiscan [iface]   (default wlan0)
+/* wifiscan.c — static raw-netlink nl80211 helper for WCN6855 bring-up.
+ *   wifiscan                      : bring wlan0 up, set reg CN, dump wiphy bands
+ *                                   (with per-channel DISABLED/NO_IR flags) + scan
+ *   wifiscan join <ssid> [ip/prefix gw] : open (no-auth) connect + static IP + ICMP ping
+ * No libnl. Runs as root (CAP_NET_ADMIN / CAP_NET_RAW).
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -10,7 +12,10 @@
 #include <stdint.h>
 #include <sys/socket.h>
 #include <sys/ioctl.h>
+#include <sys/time.h>
 #include <net/if.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
 #include <linux/netlink.h>
 #include <linux/genetlink.h>
 #include <linux/nl80211.h>
@@ -36,7 +41,7 @@
 #define NLA_TYPE_MASK ~(NLA_F_NESTED | NLA_F_NET_BYTEORDER)
 #endif
 
-#define NL_BUFSZ 8192
+#define NL_BUFSZ 16384
 
 static int nl_open(void)
 {
@@ -49,8 +54,7 @@ static int nl_open(void)
 	return fd;
 }
 
-/* resolve genetlink family id for name */
-static int genl_ctrl_resolve(int fd, const char *name)
+static int genl_resolve(int fd, const char *name)
 {
 	char buf[NL_BUFSZ];
 	struct nlmsghdr *nh = (struct nlmsghdr *)buf;
@@ -78,10 +82,9 @@ static int genl_ctrl_resolve(int fd, const char *name)
 		gh = (struct genlmsghdr *)NLMSG_DATA(nh);
 		na = (struct nlattr *)((char *)gh + GENL_HDRLEN);
 		alen = nh->nlmsg_len - NLMSG_LENGTH(GENL_HDRLEN);
-		for (; NLA_OK(na, alen); na = NLA_NEXT(na, alen)) {
-			if (na->nla_type == CTRL_ATTR_FAMILY_ID)
+		for (; NLA_OK(na, alen); na = NLA_NEXT(na, alen))
+			if ((na->nla_type & NLA_TYPE_MASK) == CTRL_ATTR_FAMILY_ID)
 				fam_id = *(uint16_t *)NLA_DATA(na);
-		}
 	}
 	return fam_id;
 }
@@ -105,8 +108,40 @@ static void put_attr(char *buf, int *off, int type, const void *data, int dlen)
 	struct nlattr *na = (struct nlattr *)(buf + *off);
 	na->nla_type = type;
 	na->nla_len = NLA_HDRLEN + dlen;
-	if (dlen) memcpy(NLA_DATA(na), data, dlen);
+	if (dlen && data) memcpy(NLA_DATA(na), data, dlen);
 	*off += NLA_ALIGN(na->nla_len);
+}
+
+static void reg_get(int fd, int fam)
+{
+	char buf[NL_BUFSZ];
+	struct nlmsghdr *nh = (struct nlmsghdr *)buf;
+	struct genlmsghdr *gh;
+	int len;
+	memset(buf, 0, sizeof(buf));
+	nh->nlmsg_len = NLMSG_LENGTH(GENL_HDRLEN);
+	nh->nlmsg_type = fam;
+	nh->nlmsg_flags = NLM_F_REQUEST;
+	nh->nlmsg_seq = 5;
+	gh = (struct genlmsghdr *)NLMSG_DATA(nh);
+	gh->cmd = NL80211_CMD_GET_REG;
+	gh->version = 0;
+	nh->nlmsg_len = NLMSG_LENGTH(GENL_HDRLEN);
+	if (send(fd, nh, nh->nlmsg_len, 0) < 0) { perror("send getreg"); return; }
+	len = recv(fd, buf, sizeof(buf), 0);
+	if (len <= 0) return;
+	for (nh = (struct nlmsghdr *)buf; NLMSG_OK(nh, len); nh = NLMSG_NEXT(nh, len)) {
+		int alen;
+		gh = (struct genlmsghdr *)NLMSG_DATA(nh);
+		if (gh->cmd != NL80211_CMD_GET_REG) continue;
+		alen = nh->nlmsg_len - NLMSG_LENGTH(GENL_HDRLEN);
+		struct nlattr *na = (struct nlattr *)((char *)gh + GENL_HDRLEN);
+		for (; NLA_OK(na, alen); na = NLA_NEXT(na, alen)) {
+			int t = na->nla_type & NLA_TYPE_MASK;
+			if (t == NL80211_ATTR_REG_ALPHA2)
+				printf("[reg country = \"%s\"]\n", (char *)NLA_DATA(na));
+		}
+	}
 }
 
 static void wiphy_bands(int fd, int fam)
@@ -114,7 +149,7 @@ static void wiphy_bands(int fd, int fam)
 	char buf[NL_BUFSZ];
 	struct nlmsghdr *nh = (struct nlmsghdr *)buf;
 	struct genlmsghdr *gh;
-	int off, len, done = 0;
+	int len, done = 0;
 	memset(buf, 0, sizeof(buf));
 	nh->nlmsg_len = NLMSG_LENGTH(GENL_HDRLEN);
 	nh->nlmsg_type = fam;
@@ -130,8 +165,7 @@ static void wiphy_bands(int fd, int fam)
 		if (len < 0) break;
 		for (nh = (struct nlmsghdr *)buf; NLMSG_OK(nh, len); nh = NLMSG_NEXT(nh, len)) {
 			int alen, widx = -1;
-			if (nh->nlmsg_type == NLMSG_DONE) { done = 1; break; }
-			if (nh->nlmsg_type == NLMSG_ERROR) { done = 1; break; }
+			if (nh->nlmsg_type == NLMSG_DONE || nh->nlmsg_type == NLMSG_ERROR) { done = 1; break; }
 			gh = (struct genlmsghdr *)NLMSG_DATA(nh);
 			if (gh->cmd != NL80211_CMD_NEW_WIPHY) continue;
 			alen = nh->nlmsg_len - NLMSG_LENGTH(GENL_HDRLEN);
@@ -140,35 +174,41 @@ static void wiphy_bands(int fd, int fam)
 				int t = na->nla_type & NLA_TYPE_MASK;
 				if (t == NL80211_ATTR_WIPHY) widx = *(uint32_t *)NLA_DATA(na);
 				if (t != NL80211_ATTR_WIPHY_BANDS) continue;
-				/* iterate bands */
 				int blen = na->nla_len - NLA_HDRLEN;
 				struct nlattr *nb = (struct nlattr *)NLA_DATA(na);
 				int bi = 0;
 				for (; NLA_OK(nb, blen); nb = NLA_NEXT(nb, blen), bi++) {
 					int flen0 = nb->nla_len - NLA_HDRLEN;
 					struct nlattr *nf = (struct nlattr *)NLA_DATA(nb);
-					int minf = 0x7fffffff, maxf = 0, cnt = 0;
+					int cnt = 0, dis = 0, minf = 0x7fffffff, maxf = 0;
 					for (; NLA_OK(nf, flen0); nf = NLA_NEXT(nf, flen0)) {
-						int tf = nf->nla_type & NLA_TYPE_MASK;
-						if (tf != NL80211_BAND_ATTR_FREQS) continue;
+						if ((nf->nla_type & NLA_TYPE_MASK) != NL80211_BAND_ATTR_FREQS) continue;
 						int qlen = nf->nla_len - NLA_HDRLEN;
 						struct nlattr *nq = (struct nlattr *)NLA_DATA(nf);
 						for (; NLA_OK(nq, qlen); nq = NLA_NEXT(nq, qlen)) {
 							int zlen = nq->nla_len - NLA_HDRLEN;
 							struct nlattr *nz = (struct nlattr *)NLA_DATA(nq);
+							int f = -1, d = 0, noir = 0;
 							for (; NLA_OK(nz, zlen); nz = NLA_NEXT(nz, zlen)) {
 								int tz = nz->nla_type & NLA_TYPE_MASK;
-								if (tz == NL80211_FREQUENCY_ATTR_FREQ) {
-									int f = *(uint32_t *)NLA_DATA(nz);
-									if (f < minf) minf = f;
-									if (f > maxf) maxf = f;
-									cnt++;
-								}
+								if (tz == NL80211_FREQUENCY_ATTR_FREQ) f = *(uint32_t *)NLA_DATA(nz);
+								else if (tz == NL80211_FREQUENCY_ATTR_DISABLED) d = 1;
+								else if (tz == NL80211_FREQUENCY_ATTR_NO_IR ||
+									 tz == NL80211_FREQUENCY_ATTR_PASSIVE_SCAN) noir = 1;
 							}
+							if (f < 0) continue;
+							cnt++; if (d) dis++;
+							if (f < minf) minf = f;
+							if (f > maxf) maxf = f;
+							if (bi >= 1 && f >= 5000)
+								printf("[5G] %d MHz %s%s\n", f,
+								       d ? "DISABLED" : "enabled", noir ? " NO_IR" : "");
 						}
 					}
-					printf("[wiphy%d band%d] freqs=%d  %d..%d MHz  %s\n",
-					       widx, bi, cnt, minf, maxf, maxf >= 5000 ? "HAS-5GHz" : "2.4GHz");
+					printf("[wiphy%d band%d] freqs=%d %d..%d MHz%s%s\n", widx, bi,
+					       cnt, minf, maxf,
+					       maxf >= 5000 ? " (5GHz)" : " (2.4GHz)",
+					       dis ? " some-DISABLED" : " all-enabled");
 				}
 			}
 		}
@@ -210,8 +250,6 @@ static int scan(int fd, int fam, int ifidx)
 	struct nlmsghdr *nh = (struct nlmsghdr *)buf;
 	struct genlmsghdr *gh;
 	int off, len;
-
-	/* TRIGGER_SCAN */
 	memset(buf, 0, sizeof(buf));
 	nh->nlmsg_len = NLMSG_LENGTH(GENL_HDRLEN);
 	nh->nlmsg_type = fam;
@@ -229,13 +267,12 @@ static int scan(int fd, int fam, int ifidx)
 		nh = (struct nlmsghdr *)buf;
 		if (nh->nlmsg_type == NLMSG_ERROR) {
 			struct nlmsgerr *e = (struct nlmsgerr *)NLMSG_DATA(nh);
-			if (e->error) { printf("trigger_scan error: %d (%s)\n", e->error, strerror(-e->error)); }
+			if (e->error) printf("trigger_scan error: %d (%s)\n", e->error, strerror(-e->error));
 		}
 	}
 	printf("[scan triggered, waiting...]\n");
-	sleep(4);
+	sleep(5);
 
-	/* GET_SCAN dump */
 	memset(buf, 0, sizeof(buf));
 	nh->nlmsg_len = NLMSG_LENGTH(GENL_HDRLEN);
 	nh->nlmsg_type = fam;
@@ -252,29 +289,21 @@ static int scan(int fd, int fam, int ifidx)
 	int count = 0, done = 0;
 	while (!done) {
 		len = recv(fd, buf, sizeof(buf), 0);
-		if (len < 0) { perror("recv getscan"); break; }
+		if (len < 0) break;
 		for (nh = (struct nlmsghdr *)buf; NLMSG_OK(nh, len); nh = NLMSG_NEXT(nh, len)) {
-			int alen;
-			int freq = 0; int sig = 0; char ssid[64] = ""; unsigned char bssid[6] = {0};
-			if (nh->nlmsg_type == NLMSG_DONE) { done = 1; break; }
-			if (nh->nlmsg_type == NLMSG_ERROR) { done = 1; break; }
+			int alen, freq = 0, sig = 0;
+			char ssid[64] = ""; unsigned char bssid[6] = {0};
+			if (nh->nlmsg_type == NLMSG_DONE || nh->nlmsg_type == NLMSG_ERROR) { done = 1; break; }
 			gh = (struct genlmsghdr *)NLMSG_DATA(nh);
 			if (gh->cmd != NL80211_CMD_NEW_SCAN_RESULTS) continue;
 			alen = nh->nlmsg_len - NLMSG_LENGTH(GENL_HDRLEN);
 			struct nlattr *na = (struct nlattr *)((char *)gh + GENL_HDRLEN);
 			for (; NLA_OK(na, alen); na = NLA_NEXT(na, alen)) {
 				int t = na->nla_type & NLA_TYPE_MASK;
-				struct nlattr *pa;
-				int plen;
-				if (t == NL80211_ATTR_BSS) {
-					pa = (struct nlattr *)NLA_DATA(na);
-					plen = na->nla_len - NLA_HDRLEN;
-				} else if (t <= 40) { /* already bss-level attrs (direct) */
-					pa = na;
-					plen = -1; /* signal single */
-				} else {
-					continue;
-				}
+				struct nlattr *pa; int plen;
+				if (t == NL80211_ATTR_BSS) { pa = (struct nlattr *)NLA_DATA(na); plen = na->nla_len - NLA_HDRLEN; }
+				else if (t <= 40) { pa = na; plen = -1; }
+				else continue;
 				for (; plen < 0 || NLA_OK(pa, plen); pa = (plen < 0 ? NULL : NLA_NEXT(pa, plen))) {
 					int tt = pa->nla_type & NLA_TYPE_MASK;
 					void *d = NLA_DATA(pa);
@@ -283,13 +312,12 @@ static int scan(int fd, int fam, int ifidx)
 					else if (tt == NL80211_BSS_BSSID) memcpy(bssid, d, 6);
 					else if (tt == NL80211_BSS_INFORMATION_ELEMENTS) {
 						int ilen = pa->nla_len - NLA_HDRLEN;
-						unsigned char *ie = (unsigned char *)d;
-						int p = 0;
+						unsigned char *ie = (unsigned char *)d; int p = 0;
 						while (p + 2 <= ilen) {
-							int id = ie[p], elen = ie[p + 1];
-							if (p + 2 + elen > ilen) break;
-							if (id == 0) { int n = elen > 63 ? 63 : elen; memcpy(ssid, &ie[p + 2], n); ssid[n] = 0; }
-							p += 2 + elen;
+							int id = ie[p], el = ie[p + 1];
+							if (p + 2 + el > ilen) break;
+							if (id == 0) { int n = el > 63 ? 63 : el; memcpy(ssid, &ie[p + 2], n); ssid[n] = 0; }
+							p += 2 + el;
 						}
 					}
 					if (plen < 0) break;
@@ -304,18 +332,165 @@ static int scan(int fd, int fam, int ifidx)
 	return count;
 }
 
+/* ---- open network connect + static IP + ICMP ping ---- */
+static int nl_connect_open(int fd, int fam, int ifidx, const char *ssid)
+{
+	char buf[NL_BUFSZ];
+	struct nlmsghdr *nh = (struct nlmsghdr *)buf;
+	struct genlmsghdr *gh;
+	int off, len;
+	memset(buf, 0, sizeof(buf));
+	nh->nlmsg_len = NLMSG_LENGTH(GENL_HDRLEN);
+	nh->nlmsg_type = fam;
+	nh->nlmsg_flags = NLM_F_REQUEST | NLM_F_ACK;
+	nh->nlmsg_seq = 21;
+	gh = (struct genlmsghdr *)NLMSG_DATA(nh);
+	gh->cmd = NL80211_CMD_CONNECT;
+	gh->version = 0;
+	off = NLMSG_LENGTH(GENL_HDRLEN);
+	put_attr(buf, &off, NL80211_ATTR_IFINDEX, &ifidx, 4);
+	put_attr(buf, &off, NL80211_ATTR_SSID, ssid, strlen(ssid));
+	uint32_t authtype = NL80211_AUTHTYPE_OPEN_SYSTEM;
+	put_attr(buf, &off, NL80211_ATTR_AUTH_TYPE, &authtype, 4);
+	nh->nlmsg_len = off;
+	if (send(fd, nh, nh->nlmsg_len, 0) < 0) { perror("send connect"); return -1; }
+	/* wait for the actual NL80211_CMD_CONNECT event (association result),
+	 * not just the ACK. */
+	struct timeval tv = { 2, 0 };
+	setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+	int connected = 0;
+	for (int i = 0; i < 12 && !connected; i++) {
+		len = recv(fd, buf, sizeof(buf), 0);
+		if (len < 0) { if (errno == EAGAIN || errno == EWOULDBLOCK) continue; break; }
+		for (nh = (struct nlmsghdr *)buf; NLMSG_OK(nh, len); nh = NLMSG_NEXT(nh, len)) {
+			if (nh->nlmsg_type == NLMSG_ERROR) {
+				struct nlmsgerr *e = (struct nlmsgerr *)NLMSG_DATA(nh);
+				if (e->error == 0) continue; /* ACK, keep waiting for event */
+				printf("connect err=%d (%s)\n", e->error, strerror(-e->error));
+				return -1;
+			}
+			struct genlmsghdr *g2 = (struct genlmsghdr *)NLMSG_DATA(nh);
+			if (g2->cmd == NL80211_CMD_CONNECT) {
+				printf("connect event received (assoc result)\n");
+				connected = 1;
+				break;
+			}
+		}
+	}
+	printf("connect ssid=\"%s\" %s\n", ssid, connected ? "ASSOCIATED" : "FAILED/TIMEOUT");
+	return connected ? 0 : -1;
+}
+
+static int set_static_ip(const char *ifname, const char *ip, int prefix, const char *gw)
+{
+	int s = socket(AF_INET, SOCK_DGRAM, 0);
+	struct ifreq ifr;
+	struct sockaddr_in *sin;
+	if (s < 0) return -1;
+	memset(&ifr, 0, sizeof(ifr));
+	strncpy(ifr.ifr_name, ifname, IFNAMSIZ - 1);
+	sin = (struct sockaddr_in *)&ifr.ifr_addr;
+	sin->sin_family = AF_INET;
+	inet_pton(AF_INET, ip, &sin->sin_addr);
+	if (ioctl(s, SIOCSIFADDR, &ifr) < 0) perror("SIOCSIFADDR");
+	memset(&ifr.ifr_addr, 0, sizeof(ifr.ifr_addr));
+	sin = (struct sockaddr_in *)&ifr.ifr_netmask;
+	sin->sin_family = AF_INET;
+	uint32_t m = prefix ? (0xffffffffu << (32 - prefix)) : 0;
+	sin->sin_addr.s_addr = htonl(m);
+	if (ioctl(s, SIOCSIFNETMASK, &ifr) < 0) perror("SIOCSIFNETMASK");
+	if (ioctl(s, SIOCGIFFLAGS, &ifr) < 0) perror("SIOCGIFFLAGS");
+	ifr.ifr_flags |= IFF_UP | IFF_RUNNING;
+	if (ioctl(s, SIOCSIFFLAGS, &ifr) < 0) perror("SIOCSIFFLAGS");
+	close(s);
+	printf("ip %s/%d set (gw %s)\n", ip, prefix, gw ? gw : "-");
+	return 0;
+}
+
+static unsigned short icmp_cksum(void *data, int len)
+{
+	unsigned int sum = 0; unsigned short *p = data;
+	while (len > 1) { sum += *p++; len -= 2; }
+	if (len == 1) sum += *(unsigned char *)p;
+	sum = (sum >> 16) + (sum & 0xffff);
+	sum += (sum >> 16);
+	return (unsigned short)~sum;
+}
+
+static int icmp_ping(const char *dst, int count, int payload)
+{
+	int s = socket(AF_INET, SOCK_RAW, IPPROTO_ICMP);
+	struct sockaddr_in to;
+	struct timeval tv = { 1, 0 };
+	int ok = 0, i;
+	if (s < 0) { perror("raw socket"); return -1; }
+	setsockopt(s, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+	memset(&to, 0, sizeof(to));
+	to.sin_family = AF_INET;
+	inet_pton(AF_INET, dst, &to.sin_addr);
+	int pktsz = 8 + payload;
+	unsigned char *pkt = malloc(pktsz);
+	unsigned char *rb = malloc(1500);
+	for (i = 0; i < count; i++) {
+		memset(pkt, 0, pktsz);
+		pkt[0] = 8; pkt[1] = 0; /* echo request */
+		pkt[4] = (i >> 8) & 0xff; pkt[5] = i & 0xff;
+		memset(pkt + 8, 0x41 + (i & 0xf), payload);
+		unsigned short cs = icmp_cksum(pkt, pktsz);
+		pkt[2] = cs & 0xff; pkt[3] = cs >> 8;
+		if (sendto(s, pkt, pktsz, 0, (struct sockaddr *)&to, sizeof(to)) < 0) { perror("sendto"); break; }
+		int n = recv(s, rb, 1500, 0);
+		if (n > 0) { ok++; }
+	}
+	printf("ping %s: %d/%d replies (payload=%d)\n", dst, ok, count, payload);
+	close(s); free(pkt); free(rb);
+	return ok;
+}
+
 int main(int argc, char **argv)
 {
-	const char *ifname = (argc > 1) ? argv[1] : "wlan0";
-	int fam, fd, ifidx;
+	const char *ifname = "wlan0";
+	int ifidx, fd, fam;
+	int is_join = (argc >= 2 && (!strcmp(argv[1], "join") || !strcmp(argv[1], "joinhex")));
+	if (is_join) {
+		static char ssidbuf[128];
+		const char *ssid;
+		const char *ip = (argc >= 4) ? argv[3] : "192.168.43.100";
+		const char *gw = (argc >= 5) ? argv[4] : "192.168.43.1";
+		if (!strcmp(argv[1], "joinhex") && argc >= 3) {
+			int n = 0, i; const char *h = argv[2]; ssid = ssidbuf;
+			for (i = 0; h[i] && h[i + 1] && n < 127; i += 2) {
+				int hi = (h[i] <= '9') ? h[i] - '0' : (h[i] | 0x20) - 'a' + 10;
+				int lo = (h[i+1] <= '9') ? h[i+1] - '0' : (h[i+1] | 0x20) - 'a' + 10;
+				ssidbuf[n++] = (char)((hi << 4) | lo);
+			}
+			ssidbuf[n] = 0;
+		} else {
+			ssid = (argc >= 3) ? argv[2] : "";
+		}
+		if (if_up(ifname) < 0) return 1;
+		ifidx = if_nametoindex(ifname);
+		fd = nl_open(); if (fd < 0) return 1;
+		fam = genl_resolve(fd, "nl80211"); if (fam < 0) return 1;
+		set_reg(fd, fam, "CN");
+		if (nl_connect_open(fd, fam, ifidx, ssid) < 0) { close(fd); return 2; }
+		close(fd);
+		sleep(2);
+		set_static_ip(ifname, ip, 24, gw);
+		sleep(1);
+		icmp_ping(gw, 20, 56);
+		icmp_ping(gw, 10, 1400);
+		return 0;
+	}
+	/* default: scan */
 	if (if_up(ifname) < 0) return 1;
 	ifidx = if_nametoindex(ifname);
 	if (!ifidx) { fprintf(stderr, "no ifindex for %s\n", ifname); return 1; }
-	fd = nl_open();
-	if (fd < 0) return 1;
-	fam = genl_ctrl_resolve(fd, "nl80211");
+	fd = nl_open(); if (fd < 0) return 1;
+	fam = genl_resolve(fd, "nl80211");
 	if (fam < 0) { fprintf(stderr, "nl80211 family not found\n"); close(fd); return 1; }
 	printf("wifiscan: iface=%s ifindex=%d nl80211_fam=%d\n", ifname, ifidx, fam);
+	reg_get(fd, fam);
 	wiphy_bands(fd, fam);
 	set_reg(fd, fam, "CN");
 	int n = scan(fd, fam, ifidx);
