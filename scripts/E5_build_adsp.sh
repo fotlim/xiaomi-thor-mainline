@@ -43,6 +43,9 @@ cp -f /mnt/f/thor/work/dts-mainline/firmware/qcom/sm8450/hpbtfw21.tlv /mnt/f/tho
 # WCN6855 的 GF 版本需要 hpnv21g.bin（soc_id 带 QCA_HSP_GF_SOC_ID 时驱动自动选 g 变体）
 cp -f /mnt/f/thor/work/dts-mainline/firmware/qcom/sm8450/hpnv21g.bin "$W/root/lib/firmware/qca/" || exit 1
 ls -l "$W/root/lib/firmware/qca/"
+# regulatory.db (wireless-regdb) -> /lib/firmware (cfg80211 world/country rules)
+cp -f /mnt/f/thor/work/dts-mainline/firmware/regdb/regulatory.db /mnt/f/thor/work/dts-mainline/firmware/regdb/regulatory.db.p7s "$W/root/lib/firmware/" || exit 1
+ls -l "$W/root/lib/firmware/regulatory.db"
 
 if [[ -n ${THOR_AUDIO_ROOT:-} ]]; then
   echo "=== ⓪b 音频运行时（fastrpc/adsprpcd）==="
