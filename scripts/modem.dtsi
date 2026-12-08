@@ -1,0 +1,10 @@
+/* MPSS (Modem) remoteproc enable.
+ * Node already exists in sm8450.dtsi (remoteproc_mpss, qcom,sm8450-mpss-pas),
+ * default status=disabled. Deps present in DTB: mpss_mem (memory@8bc00000),
+ * AOSS qmp, smp2p-modem, cx/mss power domains. PAS default firmware "modem.mdt"
+ * -> /lib/firmware/modem.mdt + modem.bXX (staged from the phone).
+ */
+&remoteproc_mpss {
+	status = "okay";
+	firmware-name = "modem.mdt";
+};
