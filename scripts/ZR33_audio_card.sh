@@ -100,7 +100,7 @@ extra = r'''
 		cirrus,boost-ind-nanohenry = <1000>;
 		cirrus,boost-cap-microfarad = <15>;
 		cirrus,gpio2-src-select = <4>;
-		cirrus,gpio2-output-enable;
+		cirrus,gpio2-output-high;
 		cirrus,asp-sdout-hiz = <3>;
 		cirrus,right-channel-amp;
 		sound-name-prefix = "SpkrRight";
@@ -121,7 +121,7 @@ extra = r'''
 		cirrus,boost-ind-nanohenry = <1000>;
 		cirrus,boost-cap-microfarad = <15>;
 		cirrus,gpio2-src-select = <4>;
-		cirrus,gpio2-output-enable;
+		cirrus,gpio2-output-high;
 		cirrus,asp-sdout-hiz = <3>;
 		sound-name-prefix = "SpkrLeft";
 		#sound-dai-cells = <1>;
@@ -155,8 +155,8 @@ extra = r'''
 &sound {
 	compatible = "qcom,sm8450-sndcard";
 	model = "Xiaomi-12S-Ultra";
-	clocks = <&q6prmcc 5 1>;
-	clock-names = "tdm_ibit";
+	clocks = <&q6prmcc 39 1>, <&q6prmcc 102 0>, <&q6prmcc 103 0>;
+	clock-names = "tdm_ibit", "lpass_hw_macro", "lpass_hw_dcodec";
 	audio-routing = "stream0.wrsh_ep1", "MultiMedia1 Playback",
 			"stream1.wrsh_ep1", "MultiMedia2 Playback";
 
@@ -210,29 +210,33 @@ extra = r'''
 };
 '''
 extra += '''
-/* Tertiary TDM pins: vendor GPIO19/20/21/22, mainline i2s3 functions */
-&lpass_tlmm {
+/* Tertiary TDM to CS35L41: main TLMM GPIO121/122/123/124, mi2s2 functions.
+ * Matches vendor tert_tdm_pinctrl + working liuqin reference.
+ * (Previously mis-wired onto LPASS LPI gpio19-22 / i2s3 — wrong pad bank.) */
+&tlmm {
 	tert_tdm_sck: tert-tdm-sck-state {
-		pins = "gpio19";
-		function = "i2s3_clk";
+		pins = "gpio121";
+		function = "mi2s2_sck";
 		drive-strength = <8>;
 		bias-disable;
+		output-high;
 	};
 	tert_tdm_ws: tert-tdm-ws-state {
-		pins = "gpio20";
-		function = "i2s3_ws";
+		pins = "gpio123";
+		function = "mi2s2_ws";
 		drive-strength = <8>;
 		bias-disable;
+		output-high;
 	};
 	tert_tdm_sd0: tert-tdm-sd0-state {
-		pins = "gpio21";
-		function = "i2s3_data";
+		pins = "gpio122";
+		function = "mi2s2_data0";
 		drive-strength = <8>;
 		bias-disable;
 	};
 	tert_tdm_sd1: tert-tdm-sd1-state {
-		pins = "gpio22";
-		function = "i2s3_data";
+		pins = "gpio124";
+		function = "mi2s2_data1";
 		drive-strength = <8>;
 		bias-disable;
 	};
