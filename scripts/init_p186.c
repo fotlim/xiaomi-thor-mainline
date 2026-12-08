@@ -1657,6 +1657,40 @@ void _start(void)
 				} else {
 					wait_bounded(pid, 20);
 				}
+			} else if (seq(line, "suspd")) {
+				/* suspd <sec>: arm delayed device-suspend N seconds later (child),
+				 * so the operator can physically unplug USB-C (removing dwc3's
+				 * active-connection suspend) before it triggers. Child then plays
+				 * a 3s tone after resume as non-USB feedback. */
+				int sec = 0, q2 = 0;
+				while (arg[q2] >= '0' && arg[q2] <= '9') { sec = sec * 10 + (arg[q2] - '0'); q2++; }
+				if (sec <= 0) sec = 5;
+				{ s64 f = sc4(SYS_openat, -100, (s64)"/sys/power/pm_async", O_WRONLY, 0); if (f >= 0) { sc3(SYS_write, f, (s64)"0", 1); sc1(SYS_close, f); } }
+				{ s64 f = sc4(SYS_openat, -100, (s64)"/sys/module/kernel/parameters/initcall_debug", O_WRONLY, 0); if (f >= 0) { sc3(SYS_write, f, (s64)"1", 1); sc1(SYS_close, f); } }
+				{ s64 f = sc4(SYS_openat, -100, (s64)"/sys/power/pm_test", O_WRONLY, 0); if (f >= 0) { sc3(SYS_write, f, (s64)"devices", 7); sc1(SYS_close, f); } }
+				s64 dpid = sc5(SYS_clone, 17, 0, 0, 0, 0);
+
+				if (dpid == 0) {
+					char *av2[17];
+					char *ep2[1];
+
+					slp_ms((long)sec * 1000);
+					{ s64 f = sc4(SYS_openat, -100, (s64)"/sys/power/state", O_WRONLY, 0); if (f >= 0) { sc3(SYS_write, f, (s64)"freeze", 6); sc1(SYS_close, f); } }
+					sc3(SYS_dup3, gfd, 1, 0);
+					sc3(SYS_dup3, gfd, 2, 0);
+					av2[0] = (char *)"/usr/bin/tinyplay"; av2[1] = (char *)"/test-tone.wav";
+					av2[2] = (char *)"-D"; av2[3] = (char *)"0"; av2[4] = (char *)"-d"; av2[5] = (char *)"0";
+					av2[6] = (char *)"-p"; av2[7] = (char *)"4800"; av2[8] = (char *)"-n"; av2[9] = (char *)"30";
+					av2[10] = (char *)"-c"; av2[11] = (char *)"2"; av2[12] = (char *)"-r"; av2[13] = (char *)"48000";
+					av2[14] = (char *)"-b"; av2[15] = (char *)"16"; av2[16] = 0; ep2[0] = 0;
+					sc3(SYS_execve, (s64)"/usr/bin/tinyplay", (s64)av2, (s64)ep2);
+					sc1(SYS_exit, 127);
+					for (;;)
+						slp_ms(1000);
+				}
+				put("[suspd armed: UNPLUG USB-C NOW, suspend in ");
+				putn((long)sec);
+				put("s]\r\n");
 			} else if (seq(line, "susptest")) {
 				/* Arm single-threaded device-suspend (initcall_debug) and, in a
 				 * child, play the test tone ~7s later as a NON-USB feedback so we
