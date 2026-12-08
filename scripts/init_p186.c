@@ -916,6 +916,34 @@ void _start(void)
 		put("\r\n");
 	}
 
+	/* ---- one-shot auto suspend test (only when cmdline contains "autosusp") ---- */
+	{
+		s64 cf = sc4(SYS_openat, -100, (s64)"/proc/cmdline", O_RDONLY, 0);
+		static char cb[1024];
+		s64 cn = -1;
+		int autot = 0;
+
+		if (cf >= 0) { cn = sc3(SYS_read, cf, (s64)cb, sizeof(cb) - 1); sc1(SYS_close, cf); }
+		if (cn > 0) { cb[cn] = 0; if (khas(cb, cn, "autosusp")) autot = 1; }
+		if (autot) {
+			s64 f, w;
+			long i;
+			static u32 arow[1440];
+			put("[autosusp] booted: BLUE=ready, unplug USB within 15s\r\n");
+			f = sc4(SYS_openat, -100, (s64)"/dev/fb0", O_RDWR, 0);
+			if (f >= 0) { for (i = 0; i < 1440; i++) arow[i] = 0xff0000ffu; for (i = 0; i < 3200; i++) { w = sc3(SYS_write, f, (s64)arow, 1440*4); if (w != 1440*4) break; } sc1(SYS_close, f); }
+			slp_ms(15000);
+			f = sc4(SYS_openat, -100, (s64)"/sys/power/pm_async", O_WRONLY, 0); if (f >= 0) { sc3(SYS_write, f, (s64)"0", 1); sc1(SYS_close, f); }
+			f = sc4(SYS_openat, -100, (s64)"/sys/module/kernel/parameters/initcall_debug", O_WRONLY, 0); if (f >= 0) { sc3(SYS_write, f, (s64)"1", 1); sc1(SYS_close, f); }
+			f = sc4(SYS_openat, -100, (s64)"/sys/power/pm_test", O_WRONLY, 0); if (f >= 0) { sc3(SYS_write, f, (s64)"devices", 7); sc1(SYS_close, f); }
+			put("[autosusp] freeze(devices)...\r\n");
+			f = sc4(SYS_openat, -100, (s64)"/sys/power/state", O_WRONLY, 0); if (f >= 0) { sc3(SYS_write, f, (s64)"freeze", 6); sc1(SYS_close, f); }
+			put("[autosusp] RESUMED -> paint GREEN\r\n");
+			f = sc4(SYS_openat, -100, (s64)"/dev/fb0", O_RDWR, 0);
+			if (f >= 0) { for (i = 0; i < 1440; i++) arow[i] = 0xff00ff00u; for (i = 0; i < 3200; i++) { w = sc3(SYS_write, f, (s64)arow, 1440*4); if (w != 1440*4) break; } sc1(SYS_close, f); }
+		}
+	}
+
 	put("\r\n=== THOR mainline console (line mode) ===\r\n");
 	put("udc=");
 	put(udc);
