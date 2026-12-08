@@ -24,6 +24,8 @@ out/local/
 *.tmp
 __pycache__/
 *.pyc
+# 由 scripts/gen_dts_report.py 生成的 docx（可再生，不入库）
+out/*.docx
 # vendor 固件（22MB，从手机拉取，不入库）
 firmware/
 # vendor 音频运行时（/vendor/dsp/adsp，从手机拉取，不入库）
