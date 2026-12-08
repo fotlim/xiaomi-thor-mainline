@@ -112,6 +112,38 @@ static void put_attr(char *buf, int *off, int type, const void *data, int dlen)
 	*off += NLA_ALIGN(na->nla_len);
 }
 
+static void reg_get_wiphy(int fd, int fam, int widx)
+{
+	char buf[NL_BUFSZ];
+	struct nlmsghdr *nh = (struct nlmsghdr *)buf;
+	struct genlmsghdr *gh;
+	int off, len;
+	memset(buf, 0, sizeof(buf));
+	nh->nlmsg_len = NLMSG_LENGTH(GENL_HDRLEN);
+	nh->nlmsg_type = fam;
+	nh->nlmsg_flags = NLM_F_REQUEST;
+	nh->nlmsg_seq = 6;
+	gh = (struct genlmsghdr *)NLMSG_DATA(nh);
+	gh->cmd = NL80211_CMD_GET_REG;
+	gh->version = 0;
+	off = NLMSG_LENGTH(GENL_HDRLEN);
+	put_attr(buf, &off, NL80211_ATTR_WIPHY, &widx, 4);
+	nh->nlmsg_len = off;
+	if (send(fd, nh, nh->nlmsg_len, 0) < 0) { perror("send getreg_wiphy"); return; }
+	len = recv(fd, buf, sizeof(buf), 0);
+	if (len <= 0) return;
+	for (nh = (struct nlmsghdr *)buf; NLMSG_OK(nh, len); nh = NLMSG_NEXT(nh, len)) {
+		int alen;
+		gh = (struct genlmsghdr *)NLMSG_DATA(nh);
+		if (gh->cmd != NL80211_CMD_GET_REG) continue;
+		alen = nh->nlmsg_len - NLMSG_LENGTH(GENL_HDRLEN);
+		struct nlattr *na = (struct nlattr *)((char *)gh + GENL_HDRLEN);
+		for (; NLA_OK(na, alen); na = NLA_NEXT(na, alen))
+			if ((na->nla_type & NLA_TYPE_MASK) == NL80211_ATTR_REG_ALPHA2)
+				printf("[phy%d reg country = \"%s\"]\n", widx, (char *)NLA_DATA(na));
+	}
+}
+
 static void reg_get(int fd, int fam)
 {
 	char buf[NL_BUFSZ];
@@ -523,6 +555,19 @@ int main(int argc, char **argv)
 	const char *ifname = "wlan0";
 	int ifidx, fd, fam;
 	int is_join = (argc >= 2 && (!strcmp(argv[1], "join") || !strcmp(argv[1], "joinhex")));
+	if (argc >= 2 && !strcmp(argv[1], "regcheck")) {
+		/* strict order: iface up -> reg set CN -> wait -> read phy0 reg (with WIPHY) + flags */
+		if (if_up(ifname) < 0) return 1;
+		fd = nl_open(); if (fd < 0) return 1;
+		fam = genl_resolve(fd, "nl80211"); if (fam < 0) return 1;
+		printf("regcheck: set CN then wait 2s...\n");
+		set_reg(fd, fam, "CN");
+		sleep(2);
+		reg_get_wiphy(fd, fam, 0);
+		wiphy_bands(fd, fam);
+		close(fd);
+		return 0;
+	}
 	if (is_join) {
 		static char ssidbuf[128];
 		const char *ssid;
