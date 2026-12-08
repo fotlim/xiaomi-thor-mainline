@@ -17,7 +17,7 @@
 
 ```
 阶段 0  DTS 基线                [██████████] 100%  ✅ 完成
-阶段 1.0 安全底座（防砖）        [██████░░░░]  60%  🟡 快照/备份已完成，待恢复演练
+阶段 1.0 安全底座（防砖）        [█████████░]  90%  🟡 演练已过，待官方线刷包/第三份备份
 阶段 1  userdata 持久化 RootFS   [░░░░░░░░░░]   0%  ⬜ 进行中
 阶段 2  Arch + Wayland 桌面      [░░░░░░░░░░]   0%  ⬜ 待开始
 阶段 3  Turnip + FEX + Steam     [░░░░░░░░░░]   0%  ⬜ 待开始
@@ -28,7 +28,7 @@
 | 阶段 | 目标 | 完成判据（一句话） | 状态 |
 |---|---|---|---|
 | 0 | 五大硬件点亮 | 显示/触摸/音频/Wi-Fi/BT 共存回归 PASS | ✅ `11ea654` |
-| **1.0** | **安全底座** | **分区全量备份 + 恢复演练成功 + 刷写守护** | **🟡 快照/备份完成，待演练** |
+| **1.0** | **安全底座** | **分区全量备份 + 恢复演练成功 + 刷写守护** | **🟢 备份+演练通过，待官方包/第三份** |
 | 1 | 持久化 RootFS + 崩溃取证 | 重启后文件还在、能回 Android、按需触发崩溃能读回堆栈 | ⬜ |
 | 2 | Arch + Wayland 可用桌面 | 开机进全屏桌面，触摸/网络/蓝牙/双扬声器同时工作 | ⬜ |
 | 3 | Steam 跑起来 | 硬件满帧 + Steam 登录 + 轻量游戏能玩且出音 | ⬜ |
@@ -130,7 +130,8 @@ adb pull /data/local/tmp/boot_a.bin     F:\thor\backup\partition\
 
 ### 1.0.3 可救回的刷写通道（三选一，必须至少有一个可用）
 
-- [ ] **通道①：fastboot（默认，最基础）** —— 已在用，`fastboot boot` + `fastboot flash` 都能救。**确认 `fastboot devices` 能识别**。
+- [x] **通道①：fastboot（默认，最基础）** —— 已在用，`fastboot boot` + `fastboot flash` 都能救。**确认 `fastboot devices` 能识别**。
+      → 已验证：`fastboot devices` 识别 `REDACTED`，恢复演练中实际用 `fastboot flash` 成功救回。
 - [ ] **通道②：小米官方线刷/救砖工具** —— 提前下载 thor 的**官方 fastboot 包**并解压备用。**这一步不能等出事再做**（出事时可能连不上网）。
       - 存档到 `F:\thor\backup\official-fastboot-thor\`，记下版本号。
 - [ ] **通道③：EDL（应急测试点）** —— thor 的 EDL 进入方式（通常关机后按住音量上下）。**不要真按进去**，只需确认方案存在、知道路径。
@@ -143,15 +144,19 @@ adb pull /data/local/tmp/boot_a.bin     F:\thor\backup\partition\
 
 > **不演练的备份等于没有备份。** 必须在"还没做什么危险操作"时，先练一次。
 
-- [ ] **1.0.4.1** 挑一个**小且安全**的分区做演练对象（推荐 `dtbo_a` 或 `boot_a`——可回刷、不影响数据）
-- [ ] **1.0.4.2** 备份 → 拉回 → **故意破坏**（例如 `fastboot flash dtbo_a 一个错误文件`）
-- [ ] **1.0.4.3** 用备份**恢复** → 开机验证 Android 正常
-- [ ] **1.0.4.4** 记录演练日志：`out/security/recovery-drill-2026XXXX.md`（含命令、耗时、结果）
+- [x] **1.0.4.1** 挑一个**小且安全**的分区做演练对象（推荐 `dtbo_a` 或 `boot_a`——可回刷、不影响数据）
+      → 选 `dtbo_a`（sde18，24 MiB）
+- [x] **1.0.4.2** 备份 → 拉回 → **故意破坏**（例如 `fastboot flash dtbo_a 一个错误文件`）
+      → 刷入 1 MiB 全零错误镜像；`fastboot reboot` 后 90s adb 不出现、停在 fastboot
+- [x] **1.0.4.3** 用备份**恢复** → 开机验证 Android 正常
+      → 刷回 `dtbo_a.bin`；重启 14s 后 adb 出现，Android 16 正常；读回 dtbo_a sha256 与备份一致
+- [x] **1.0.4.4** 记录演练日志：`out/security/recovery-drill-2026XXXX.md`（含命令、耗时、结果）
+      → `out/security/recovery-drill-20261208.md`
 
 **验证**：
-- [ ] 破坏后 Android **确实起不来**（证明演练是真破坏，不是走过场）
-- [ ] 恢复后 Android **完全正常**（证明备份可用）
-- [ ] `fastboot getvar all` 与快照对比**无异常变化**
+- [x] 破坏后 Android **确实起不来**（证明演练是真破坏，不是走过场）
+- [x] 恢复后 Android **完全正常**（证明备份可用）
+- [x] `fastboot getvar all` 与快照对比**无异常变化**（unlocked=yes / current-slot=a / slot-count=2 不变）
 
 ---
 
@@ -226,7 +231,7 @@ guard_flash() {
 - [x] `unlocked = yes` 已确认
 - [x] 关键分区（persist/vbmeta/dtbo/boot）已备份且**校验和匹配**
 - [ ] 官方 fastboot 线刷包已下载备用
-- [ ] **恢复演练已真实做过一次，成功**
+- [x] **恢复演练已真实做过一次，成功**
 - [x] 护栏脚本已就位，后续脚本引用它
 - [ ] 官方线刷包与备份均存在**第二份副本**（备份已双份；官方包待补）
 
