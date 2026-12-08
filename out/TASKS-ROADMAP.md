@@ -17,7 +17,7 @@
 
 ```
 阶段 0  DTS 基线                [██████████] 100%  ✅ 完成
-阶段 1.0 安全底座（防砖）        [░░░░░░░░░░]   0%  🔒 必须先做
+阶段 1.0 安全底座（防砖）        [██████░░░░]  60%  🟡 快照/备份已完成，待恢复演练
 阶段 1  userdata 持久化 RootFS   [░░░░░░░░░░]   0%  ⬜ 进行中
 阶段 2  Arch + Wayland 桌面      [░░░░░░░░░░]   0%  ⬜ 待开始
 阶段 3  Turnip + FEX + Steam     [░░░░░░░░░░]   0%  ⬜ 待开始
@@ -28,7 +28,7 @@
 | 阶段 | 目标 | 完成判据（一句话） | 状态 |
 |---|---|---|---|
 | 0 | 五大硬件点亮 | 显示/触摸/音频/Wi-Fi/BT 共存回归 PASS | ✅ `11ea654` |
-| **1.0** | **安全底座** | **分区全量备份 + 恢复演练成功 + 刷写守护** | **🔒 门禁** |
+| **1.0** | **安全底座** | **分区全量备份 + 恢复演练成功 + 刷写守护** | **🟡 快照/备份完成，待演练** |
 | 1 | 持久化 RootFS + 崩溃取证 | 重启后文件还在、能回 Android、按需触发崩溃能读回堆栈 | ⬜ |
 | 2 | Arch + Wayland 可用桌面 | 开机进全屏桌面，触摸/网络/蓝牙/双扬声器同时工作 | ⬜ |
 | 3 | Steam 跑起来 | 硬件满帧 + Steam 登录 + 轻量游戏能玩且出音 | ⬜ |
@@ -65,11 +65,16 @@
 
 ### 1.0.1 设备状态快照（写代码前先拍照）
 
-- [ ] **记录设备指纹**：`fastboot getvar all` 输出**完整存档**（含 `serialno`、`product`、`slot-count`、`current-slot`、`unlocked`）
-- [ ] **记录分区表**：`adb shell cat /proc/partitions` + `adb shell ls -l /dev/block/by-name/` 存成文本
-- [ ] **确认解锁状态**：`fastboot getvar unlocked` 必须为 `yes`；**若未解锁，整个项目停止**（解锁后才能刷任何东西，也才能救）
-- [ ] **确认双 slot**：`fastboot getvar current-slot`（thor 是 A/B 设备，这是天然的安全网）
-- [ ] **存一份到本地**：`out/security/device-snapshot-2026XXXX.txt`
+- [x] **记录设备指纹**：`fastboot getvar all` 输出**完整存档**（含 `serialno`、`product`、`slot-count`、`current-slot`、`unlocked`）
+      → 已存档：`product=thor` `serialno=REDACTED` `slot-count=2` `current-slot=a` `unlocked=yes` `secure=yes`
+- [x] **记录分区表**：`adb shell cat /proc/partitions` + `adb shell ls -l /dev/block/by-name/` 存成文本
+      → 已存档：139 个 by-name 分区（userdata=sda36 462.6GiB，boot_a/b，dtbo_a/b…）
+- [x] **确认解锁状态**：`fastboot getvar unlocked` 必须为 `yes`；**若未解锁，整个项目停止**（解锁后才能刷任何东西，也才能救）
+      → **`unlocked: yes`**（Android 侧 `verifiedbootstate=orange` 亦佐证已解锁）
+- [x] **确认双 slot**：`fastboot getvar current-slot`（thor 是 A/B 设备，这是天然的安全网）
+      → **`current-slot: a`**，`slot-count: 2`
+- [x] **存一份到本地**：`out/security/device-snapshot-2026XXXX.txt`
+      → `out/security/device-snapshot-20261208.txt`（含 serialno，已 .gitignore）
 
 > ⚠️ **绝不泄露**：`serialno` 是你的设备身份证，存档可以，**别 commit 到公开仓库**（写进 `.gitignore`）。
 
@@ -115,6 +120,11 @@ adb pull /data/local/tmp/boot_a.bin     F:\thor\backup\partition\
   - 绝不 `dd` 到裸分区（只写新建文件）
   - 记录文件的**绝对路径**，出问题直接 `rm` 即可
 - 若坚持要 userdata 全量：确保宿主机剩余 **≥ 分区大小 + 20%**，并接受数小时耗时。
+
+> ✅ **已完成（2026-12-08）**：`scripts/security/sec.ps1 backup` 备份了 **18 个分区**，全部 `sha256` 校验通过且各有**两份副本**：
+> `persist, persistbak, devinfo, vbmeta_a/b, dtbo_a/b, boot_a/b, metadata, modem_a/b, modemst1/2, fsg, fsc, bluetooth_a/b`。
+> 主副本 `F:\thor\backup\partition\`、备副本 `F:\thor\backup2\partition\`，校验和见 `out/security/manifest.sha256`。
+> 总大小约 1.4 GiB（其中 modem_a/b 各 380 MiB）。userdata（462.6 GiB）按方案**不整分区 dd**，阶段 1 只写新建的可删镜像文件。
 
 ---
 
@@ -192,9 +202,13 @@ guard_flash() {
 ### 1.0.7 备份存放策略
 
 - [ ] **本地三份**：`F:\thor\backup\partition\`（主）、`F:\thor\backup2\`（备）、外置盘或 NAS（第三份）
-- [ ] **校验和**：备份完立刻 `sha256sum`，存到 `out/security/manifest.sha256`
-- [ ] **不进 git**：备份目录写进 `.gitignore`（体积大且有隐私）
-- [ ] **定期重验**：每次阶段开始前 `sha256sum -c manifest.sha256` 确认备份没烂
+      → 主/备两份已就绪（脚本自动双写）；**第三份（外置/NAS）待人工拷一份**。
+- [x] **校验和**：备份完立刻 `sha256sum`，存到 `out/security/manifest.sha256`
+      → 已生成（18 项），两副本均 `verify` 通过。
+- [x] **不进 git**：备份目录写进 `.gitignore`（体积大且有隐私）
+      → 已写入 `.gitignore`（快照/备份/日志排除，仅留 manifest 与演练记录）。
+- [x] **定期重验**：每次阶段开始前 `sha256sum -c manifest.sha256` 确认备份没烂
+      → `sec.ps1 verify` 已跑通（bad=0 missing=0）。
 
 ---
 
@@ -208,13 +222,13 @@ guard_flash() {
 
 ### 阶段 1.0 门禁检查表（全部 ✅ 才放行）
 
-- [ ] 设备指纹已存档
-- [ ] `unlocked = yes` 已确认
-- [ ] 关键分区（persist/vbmeta/dtbo/boot）已备份且**校验和匹配**
+- [x] 设备指纹已存档
+- [x] `unlocked = yes` 已确认
+- [x] 关键分区（persist/vbmeta/dtbo/boot）已备份且**校验和匹配**
 - [ ] 官方 fastboot 线刷包已下载备用
 - [ ] **恢复演练已真实做过一次，成功**
-- [ ] 护栏脚本已就位，后续脚本引用它
-- [ ] 官方线刷包与备份均存在**第二份副本**
+- [x] 护栏脚本已就位，后续脚本引用它
+- [ ] 官方线刷包与备份均存在**第二份副本**（备份已双份；官方包待补）
 
 ---
 

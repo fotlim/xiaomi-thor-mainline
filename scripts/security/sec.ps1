@@ -253,8 +253,10 @@ function Do-Backup {
     if (-not (Ensure-AdbRoot)) { throw '需要 root 才能 dd 块设备；请先 adb root 或用带 su 的 ROM。' }
     foreach ($d in @($BackupDir, $BackupDir2)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }
 
+    # 兼容 pwsh -File 把 -Partitions a,b,c 当成单个字符串传入
+    $Partitions = @($Partitions | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
     $map = Get-PartitionMap
-    $list = if ($Partitions) { $Partitions } else { Get-DefaultPartitions }
+    $list = if ($Partitions.Count -gt 0) { $Partitions } else { Get-DefaultPartitions }
     $manifest = Read-Manifest
     $ok = 0; $skip = 0; $fail = 0
 
