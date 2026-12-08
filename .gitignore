@@ -14,6 +14,9 @@ out/local/
 
 # ===== 每次实验重新生成的中间件（保留 out/experiments 下的历史证据）=====
 /out/*.dtb
+/out/*.slack
+/out/**/*.dtb
+/out/**/*.dtb.slack
 /out/*.dts
 /out/*.gz
 /out/*.txt
