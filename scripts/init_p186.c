@@ -965,7 +965,7 @@ void _start(void)
 			}
 
 			if (seq(line, "h") || seq(line, "help")) {
-				put("h v s d l k p c b\r\ncat <path>   (file or dir)\r\ncatf <path>  (in child)\r\nramoops / ramhead\r\nkall         (dump all kmsg)\r\naud          (load fastrpc.ko + start adsprpcd audiopd)\r\nq6load       (load QDSP6/APR module set)\r\nfrhc         (fastrpc-healthcheck)\r\nmix          (list ALSA controls)\r\nmixon        (enable AudioReach mixer routes)\r\ntone         (play /test-tone.wav)\r\ntone24       (play S24_LE 24-in-32 tone)\r\nfb           (reboot)\r\n");
+				put("h v s d l k p c b\r\ncat <path>   (file or dir)\r\ncatf <path>  (in child)\r\nramoops / ramhead\r\nkall         (dump all kmsg)\r\naud          (load fastrpc.ko + start adsprpcd audiopd)\r\nq6load       (load QDSP6/APR module set)\r\nfrhc         (fastrpc-healthcheck)\r\nmix          (list ALSA controls)\r\nmixon        (enable AudioReach mixer routes)\r\ntone         (play /test-tone.wav)\r\ntone24       (play S24_LE 24-in-32 tone)\r\nwlan         (bring up wlan0 + nl80211 scan)\r\nfb           (reboot)\r\n");
 			} else if (seq(line, "v")) {
 				do_version();
 			} else if (seq(line, "s")) {
@@ -1679,6 +1679,28 @@ void _start(void)
 						slp_ms(1000);
 				} else {
 					wait_bounded(pid, 20);
+				}
+			} else if (seq(line, "wlan")) {
+				/* bring up wlan0 and run an nl80211 scan via /usr/bin/wifiscan */
+				s64 pid = sc5(SYS_clone, 17, 0, 0, 0, 0);
+
+				if (pid == 0) {
+					char *av[3];
+					char *ep[1];
+
+					sc3(SYS_dup3, gfd, 1, 0);
+					sc3(SYS_dup3, gfd, 2, 0);
+					av[0] = (char *)"/usr/bin/wifiscan";
+					av[1] = (char *)"wlan0";
+					av[2] = 0;
+					ep[0] = 0;
+					sc3(SYS_execve, (s64)"/usr/bin/wifiscan", (s64)av, (s64)ep);
+					put("[execve wifiscan fail]\r\n");
+					sc1(SYS_exit, 127);
+					for (;;)
+						slp_ms(1000);
+				} else {
+					wait_bounded(pid, 25);
 				}
 			} else if (seq(line, "mix")) {
 				/* list all ALSA controls */

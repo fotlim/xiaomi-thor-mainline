@@ -24,10 +24,8 @@
 / {
 	wcn6855_pmu: wcn6855-pmu {
 		compatible = "qcom,wcn6855-pmu";
-		pinctrl-0 = <&wlan_en_state>, <&xo_clk_state>;
+		pinctrl-0 = <&xo_clk_state>;
 		pinctrl-names = "default";
-		wlan-enable-gpios = <&tlmm 80 GPIO_ACTIVE_HIGH>;
-		swctrl-gpios = <&tlmm 82 GPIO_ACTIVE_HIGH>;
 		xo-clk-gpios = <&tlmm 204 GPIO_ACTIVE_HIGH>;
 		vddio-supply = <&pm8350_s10>;
 		vddaon-supply = <&pmr735a_s2>;
