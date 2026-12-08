@@ -354,31 +354,21 @@ static int nl_connect_open(int fd, int fam, int ifidx, const char *ssid)
 	put_attr(buf, &off, NL80211_ATTR_AUTH_TYPE, &authtype, 4);
 	nh->nlmsg_len = off;
 	if (send(fd, nh, nh->nlmsg_len, 0) < 0) { perror("send connect"); return -1; }
-	/* wait for the actual NL80211_CMD_CONNECT event (association result),
-	 * not just the ACK. */
-	struct timeval tv = { 2, 0 };
+	/* read the ACK (request accepted); association completes asynchronously,
+	 * the caller sleeps then verifies by ping. */
+	struct timeval tv = { 3, 0 };
 	setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
-	int connected = 0;
-	for (int i = 0; i < 12 && !connected; i++) {
-		len = recv(fd, buf, sizeof(buf), 0);
-		if (len < 0) { if (errno == EAGAIN || errno == EWOULDBLOCK) continue; break; }
-		for (nh = (struct nlmsghdr *)buf; NLMSG_OK(nh, len); nh = NLMSG_NEXT(nh, len)) {
-			if (nh->nlmsg_type == NLMSG_ERROR) {
-				struct nlmsgerr *e = (struct nlmsgerr *)NLMSG_DATA(nh);
-				if (e->error == 0) continue; /* ACK, keep waiting for event */
-				printf("connect err=%d (%s)\n", e->error, strerror(-e->error));
+	len = recv(fd, buf, sizeof(buf), 0);
+	if (len > 0) {
+		nh = (struct nlmsghdr *)buf;
+		if (nh->nlmsg_type == NLMSG_ERROR) {
+			struct nlmsgerr *e = (struct nlmsgerr *)NLMSG_DATA(nh);
+			printf("CONNECT ack err=%d%s\n", e->error, e->error ? "" : " (accepted)");
+			if (e->error && e->error != -114 /* EALREADY */)
 				return -1;
-			}
-			struct genlmsghdr *g2 = (struct genlmsghdr *)NLMSG_DATA(nh);
-			if (g2->cmd == NL80211_CMD_CONNECT) {
-				printf("connect event received (assoc result)\n");
-				connected = 1;
-				break;
-			}
 		}
 	}
-	printf("connect ssid=\"%s\" %s\n", ssid, connected ? "ASSOCIATED" : "FAILED/TIMEOUT");
-	return connected ? 0 : -1;
+	return 0;
 }
 
 static int set_static_ip(const char *ifname, const char *ip, int prefix, const char *gw)
@@ -447,6 +437,87 @@ static int icmp_ping(const char *dst, int count, int payload)
 	return ok;
 }
 
+/* minimal DHCP client: DISCOVER->OFFER->REQUEST->ACK, returns ip/mask/gw */
+static int prefix_from_mask(unsigned char *m)
+{
+	int i, p = 0;
+	for (i = 0; i < 4; i++) { unsigned char b = m[i]; while (b & 0x80) { p++; b <<= 1; } }
+	return p;
+}
+
+static int dhcp_configure(const char *ifname, char *ip_out, char *gw_out, int *plen)
+{
+	int s = socket(AF_INET, SOCK_DGRAM, 0), one = 1, rc = -1;
+	unsigned char pkt[320], rbuf[600], yiaddr[4] = {0}, mask[4] = {255,255,255,0}, gw[4] = {0}, sid[4] = {0}, mac[6] = {0};
+	struct ifreq ifr; struct sockaddr_in a, to; struct timeval tv = {3,0};
+	unsigned xid = (unsigned)(getpid() ^ 0x51ab37c9), o, n; int i, try, offered = 0, acked = 0;
+	if (s < 0) return -1;
+	setsockopt(s, SOL_SOCKET, SO_BROADCAST, &one, sizeof one);
+	setsockopt(s, SOL_SOCKET, SO_REUSEADDR, &one, sizeof one);
+	setsockopt(s, SOL_SOCKET, SO_BINDTODEVICE, ifname, strlen(ifname));
+	setsockopt(s, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof tv);
+	memset(&a, 0, sizeof a); a.sin_family = AF_INET; a.sin_port = htons(68); a.sin_addr.s_addr = INADDR_ANY;
+	if (bind(s, (void *)&a, sizeof a) < 0) { perror("dhcp bind"); close(s); return -1; }
+	{ int c = socket(AF_INET, SOCK_DGRAM, 0); memset(&ifr,0,sizeof ifr); strncpy(ifr.ifr_name,ifname,IFNAMSIZ-1);
+	  if (ioctl(c, SIOCGIFHWADDR, &ifr) == 0) memcpy(mac, ifr.ifr_hwaddr.sa_data, 6); close(c); }
+	memset(&to, 0, sizeof to); to.sin_family = AF_INET; to.sin_port = htons(67); to.sin_addr.s_addr = INADDR_BROADCAST;
+
+	for (try = 0; try < 3 && !offered; try++) {
+		memset(pkt, 0, sizeof pkt);
+		pkt[0] = 1; pkt[1] = 1; pkt[2] = 6; pkt[3] = 0;
+		pkt[4] = xid >> 24; pkt[5] = xid >> 16; pkt[6] = xid >> 8; pkt[7] = xid;
+		pkt[10] = 0x80; memcpy(pkt + 28, mac, 6);
+		pkt[236] = 0x63; pkt[237] = 0x82; pkt[238] = 0x53; pkt[239] = 0x63;
+		o = 240; pkt[o++] = 53; pkt[o++] = 1; pkt[o++] = 1;
+		pkt[o++] = 55; pkt[o++] = 3; pkt[o++] = 1; pkt[o++] = 3; pkt[o++] = 6;
+		pkt[o++] = 255;
+		if (sendto(s, pkt, o, 0, (void *)&to, sizeof to) < 0) continue;
+		n = recv(s, rbuf, sizeof rbuf, 0);
+		if ((int)n > 0 && rbuf[0] == 2 && !memcmp(rbuf + 4, pkt + 4, 4)) {
+			int p = 240; memcpy(yiaddr, rbuf + 16, 4);
+			while (p < (int)n && rbuf[p] != 255) {
+				int opt, len; if (rbuf[p] == 0) { p++; continue; }
+				opt = rbuf[p]; len = rbuf[p+1];
+				if (opt == 1 && len >= 4) memcpy(mask, rbuf + p + 2, 4);
+				else if (opt == 3 && len >= 4) memcpy(gw, rbuf + p + 2, 4);
+				else if (opt == 54 && len >= 4) memcpy(sid, rbuf + p + 2, 4);
+				p += 2 + len;
+			}
+			offered = 1;
+		}
+	}
+	if (!offered) { printf("DHCP: no OFFER (data path may be down)\n"); close(s); return -1; }
+	/* REQUEST */
+	memset(pkt, 0, sizeof pkt);
+	pkt[0]=1; pkt[1]=1; pkt[2]=6; pkt[4]=xid>>24; pkt[5]=xid>>16; pkt[6]=xid>>8; pkt[7]=xid;
+	pkt[10]=0x80; memcpy(pkt+28, mac, 6); pkt[236]=0x63;pkt[237]=0x82;pkt[238]=0x53;pkt[239]=0x63;
+	o=240; pkt[o++]=53;pkt[o++]=1;pkt[o++]=3;
+	pkt[o++]=50;pkt[o++]=4; memcpy(pkt+o, yiaddr, 4); o+=4;
+	if (sid[0]||sid[1]||sid[2]||sid[3]) { pkt[o++]=54;pkt[o++]=4; memcpy(pkt+o, sid, 4); o+=4; }
+	pkt[o++]=55;pkt[o++]=3;pkt[o++]=1;pkt[o++]=3;pkt[o++]=6; pkt[o++]=255;
+	sendto(s, pkt, o, 0, (void*)&to, sizeof to);
+	for (i = 0; i < 3 && !acked; i++) {
+		n = recv(s, rbuf, sizeof rbuf, 0);
+		if ((int)n > 0 && rbuf[0] == 2 && !memcmp(rbuf+4, pkt+4, 4)) {
+			int p = 240;
+			while (p < (int)n && rbuf[p] != 255) {
+				int opt, len; if (rbuf[p]==0){p++;continue;} opt=rbuf[p]; len=rbuf[p+1];
+				if (opt == 53 && len >= 1 && rbuf[p+2] == 5) acked = 1;
+				if (opt == 1 && len>=4) memcpy(mask, rbuf+p+2, 4);
+				if (opt == 3 && len>=4) memcpy(gw, rbuf+p+2, 4);
+				p += 2 + len;
+			}
+		}
+	}
+	*plen = prefix_from_mask(mask);
+	sprintf(ip_out, "%u.%u.%u.%u", yiaddr[0], yiaddr[1], yiaddr[2], yiaddr[3]);
+	sprintf(gw_out, "%u.%u.%u.%u", gw[0], gw[1], gw[2], gw[3]);
+	printf("DHCP: ip=%s/%d gw=%s %s\n", ip_out, *plen, gw_out, acked ? "ACKED" : "OFFER-only");
+	rc = 0;
+	close(s);
+	return rc;
+}
+
 int main(int argc, char **argv)
 {
 	const char *ifname = "wlan0";
@@ -475,11 +546,19 @@ int main(int argc, char **argv)
 		set_reg(fd, fam, "CN");
 		if (nl_connect_open(fd, fam, ifidx, ssid) < 0) { close(fd); return 2; }
 		close(fd);
-		sleep(2);
-		set_static_ip(ifname, ip, 24, gw);
-		sleep(1);
-		icmp_ping(gw, 20, 56);
-		icmp_ping(gw, 10, 1400);
+		sleep(8); /* allow open-network auth+assoc to complete */
+		{ FILE *fp = fopen("/sys/class/net/wlan0/operstate", "r");
+		  if (fp) { char st[32] = ""; if (fgets(st, sizeof st, fp)) printf("[wlan0 operstate=%s]", st); fclose(fp); } }
+		{ char dip[32] = "", dgw[32] = ""; int dplen = 24;
+		  if (dhcp_configure(ifname, dip, dgw, &dplen) < 0) {
+			strncpy(dip, ip, sizeof dip - 1); strncpy(dgw, gw, sizeof dgw - 1); dplen = 24;
+			printf("DHCP failed -> static %s/%d gw %s\n", dip, dplen, dgw);
+		  }
+		  set_static_ip(ifname, dip, dplen, dgw);
+		  sleep(1);
+		  icmp_ping(dgw, 20, 56);
+		  icmp_ping(dgw, 10, 1400);
+		}
 		return 0;
 	}
 	/* default: scan */
