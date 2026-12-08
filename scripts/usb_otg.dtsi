@@ -1,12 +1,14 @@
-/* USB OTG via pmic-glink UCSI Type-C connector.
- * USB2/eUSB2 (high-speed) only on Thor. First pass: wire ONLY the role-switch
- * HS endpoint (no orientation-switch / DP AltMode endpoints) to avoid
- * fw_devlink defer on absent QMP-SS/redriver nodes.
- * role-switch-default-mode="peripheral" keeps the NCM gadget alive until the
- * UCSI typec port is ready.
+/* USB OTG via pmic-glink UCSI Type-C connector (USB2/eUSB2, HS only).
+ * Canonical hdk-style bidirectional endpoints (the resulting fw_devlink
+ * "Failed to create device link (0x180)" is a known-benign cycle message that
+ * upstream SM8450 devices also print; it does NOT block probing).
+ * KEY FIX: pmic-glink must carry "qcom,sm8450-pmic-glink" so ucsi_glink applies
+ * the UCSI_DELAY_DEVICE_PDOS quirk for this SoC.
  */
 / {
 	pmic-glink {
+		compatible = "qcom,sm8450-pmic-glink", "qcom,pmic-glink";
+
 		connector@0 {
 			compatible = "usb-c-connector";
 			reg = <0>;
@@ -35,8 +37,6 @@
 	role-switch-default-mode = "peripheral";
 };
 
-/* NOTE: deliberately NO back-reference from usb_1_dwc3_hs to the connector
- * endpoint — a bidirectional endpoint creates an fw_devlink supplier cycle
- * (connector <-> dwc3) that blocks the connector from probing, so the UCSI
- * typec port never appears. Connector -> dwc3 (one direction) is enough for
- * usb_role_switch_get() on the dwc3 side. */
+&usb_1_dwc3_hs {
+	remote-endpoint = <&pmic_glink_hs_in>;
+};
