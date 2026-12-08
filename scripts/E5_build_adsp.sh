@@ -118,7 +118,7 @@ fdt.setprop(ch, 'linux,initrd-start', struct.pack('>2I', addr >> 32, addr & 0xff
 fdt.setprop(ch, 'linux,initrd-end',   struct.pack('>2I', (addr+size) >> 32, (addr+size) & 0xffffffff))
 fdt.setprop_str(ch, 'bootargs',
     __import__('os').environ.get('BOOTARGS',
-    'console=tty0 loglevel=8 ignore_loglevel panic=10 iomem=relaxed fbcon=font:TER16x32 no_console_suspend'))
+    'console=tty0 loglevel=8 ignore_loglevel panic=30 iomem=relaxed fbcon=font:TER16x32 no_console_suspend'))
 open(dst, 'wb').write(bytes(fdt.as_bytearray()))
 print('  wrote', dst)
 PY

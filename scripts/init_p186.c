@@ -1657,6 +1657,36 @@ void _start(void)
 				} else {
 					wait_bounded(pid, 20);
 				}
+			} else if (seq(line, "susptest")) {
+				/* Arm single-threaded device-suspend (initcall_debug) and, in a
+				 * child, play the test tone ~7s later as a NON-USB feedback so we
+				 * can tell "devices stage returned" from "wedged" even when the
+				 * dwc3 USB gadget/console drops during suspend. */
+				{ s64 f = sc4(SYS_openat, -100, (s64)"/sys/power/pm_async", O_WRONLY, 0); if (f >= 0) { sc3(SYS_write, f, (s64)"0", 1); sc1(SYS_close, f); } }
+				{ s64 f = sc4(SYS_openat, -100, (s64)"/sys/module/kernel/parameters/initcall_debug", O_WRONLY, 0); if (f >= 0) { sc3(SYS_write, f, (s64)"1", 1); sc1(SYS_close, f); } }
+				{ s64 f = sc4(SYS_openat, -100, (s64)"/sys/power/pm_test", O_WRONLY, 0); if (f >= 0) { sc3(SYS_write, f, (s64)"devices", 7); sc1(SYS_close, f); } }
+				s64 spid = sc5(SYS_clone, 17, 0, 0, 0, 0);
+
+				if (spid == 0) {
+					char *av[17];
+					char *ep[1];
+
+					slp_ms(7000);
+					sc3(SYS_dup3, gfd, 1, 0);
+					sc3(SYS_dup3, gfd, 2, 0);
+					av[0] = (char *)"/usr/bin/tinyplay"; av[1] = (char *)"/test-tone.wav";
+					av[2] = (char *)"-D"; av[3] = (char *)"0"; av[4] = (char *)"-d"; av[5] = (char *)"0";
+					av[6] = (char *)"-p"; av[7] = (char *)"4800"; av[8] = (char *)"-n"; av[9] = (char *)"30";
+					av[10] = (char *)"-c"; av[11] = (char *)"2"; av[12] = (char *)"-r"; av[13] = (char *)"48000";
+					av[14] = (char *)"-b"; av[15] = (char *)"16"; av[16] = 0; ep[0] = 0;
+					sc3(SYS_execve, (s64)"/usr/bin/tinyplay", (s64)av, (s64)ep);
+					sc1(SYS_exit, 127);
+					for (;;)
+						slp_ms(1000);
+				}
+				put("[susptest: freeze (devices, single-thread, initcall_debug)]\r\n");
+				{ s64 f = sc4(SYS_openat, -100, (s64)"/sys/power/state", O_WRONLY, 0); if (f >= 0) { sc3(SYS_write, f, (s64)"freeze", 6); sc1(SYS_close, f); } }
+				put("[susptest: RESUMED]\r\n");
 			} else if (seq(line, "tone24")) {
 				/* play S24_LE (24-in-32) tone via s24play on card0/device0 */
 				s64 pid = sc5(SYS_clone, 17, 0, 0, 0, 0);
@@ -1747,6 +1777,27 @@ void _start(void)
 						slp_ms(1000);
 				} else {
 					wait_bounded(pid, 60);
+				}
+			} else if (seq(line, "regcheck")) {
+				s64 pid = sc5(SYS_clone, 17, 0, 0, 0, 0);
+
+				if (pid == 0) {
+					char *av[3];
+					char *ep[1];
+
+					sc3(SYS_dup3, gfd, 1, 0);
+					sc3(SYS_dup3, gfd, 2, 0);
+					av[0] = (char *)"/usr/bin/wifiscan";
+					av[1] = (char *)"regcheck";
+					av[2] = 0;
+					ep[0] = 0;
+					sc3(SYS_execve, (s64)"/usr/bin/wifiscan", (s64)av, (s64)ep);
+					put("[execve regcheck fail]\r\n");
+					sc1(SYS_exit, 127);
+					for (;;)
+						slp_ms(1000);
+				} else {
+					wait_bounded(pid, 30);
 				}
 			} else if (seq(line, "mix")) {
 				/* list all ALSA controls */
