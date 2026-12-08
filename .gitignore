@@ -34,3 +34,4 @@ vendor/
 /out/audio-modules-full/
 /out/*.wav
 /out/mixset
+out/_debug_tmp/
