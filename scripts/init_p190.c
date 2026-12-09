@@ -1294,7 +1294,7 @@ void _start(void)
 			}
 
 			if (seq(line, "h") || seq(line, "help")) {
-				put("h v s d l k p c b\r\ncat <path>   (file or dir)\r\ncatf <path>  (in child)\r\nramoops / ramhead\r\nkall         (dump all kmsg)\r\naud          (load fastrpc.ko + start adsprpcd audiopd)\r\nq6load       (load QDSP6/APR module set)\r\nfrhc         (fastrpc-healthcheck)\r\nmix          (list ALSA controls)\r\nmixon        (enable AudioReach mixer routes)\r\ntone         (play /test-tone.wav)\r\ntone24       (play S24_LE 24-in-32 tone)\r\nwlan         (bring up wlan0 + nl80211 scan)\r\nfb           (reboot)\r\nmountroot    (mount cust ext4 -> losetup thor-rootfs.img -> /newroot)\r\nswitchroot   (chroot /newroot + exec /sbin/init; keeps shell if missing)\r\narch         (mountroot + bind dev/proc/sys/run + chroot /newroot -> /bin/bash)\r\nsync         (fsync/sync)\r\nmkdir <path> (create dir)\r\ntail <path> [bytes] (read file tail, default 8K)\r\nramfind <text> (search ramoops region for ASCII text)\r\nkgrep <text> (print matching lines from /dev/kmsg)\r\n");
+				put("h v s d l k p c b\r\ncat <path>   (file or dir)\r\ncatf <path>  (in child)\r\nramoops / ramhead\r\nkall         (dump all kmsg)\r\naud          (load fastrpc.ko + start adsprpcd audiopd)\r\nq6load       (load QDSP6/APR module set)\r\nfrhc         (fastrpc-healthcheck)\r\nmix          (list ALSA controls)\r\nmixon        (enable AudioReach mixer routes)\r\ntone         (play /test-tone.wav)\r\ntone24       (play S24_LE 24-in-32 tone)\r\nwlan         (bring up wlan0 + nl80211 scan)\r\nfb           (reboot)\r\nmountroot    (mount cust ext4 -> losetup thor-rootfs.img -> /newroot)\r\nswitchroot   (chroot /newroot + exec /sbin/init; keeps shell if missing)\r\narch         (mountroot + bind dev/proc/sys/run + chroot /newroot -> /bin/bash)\r\nsync         (fsync/sync)\r\nmkdir <path> (create dir)\r\ntail <path> [bytes] (read file tail, default 8K)\r\nramfind <text> (search ramoops region for ASCII text)\r\nkgrep <text> (print matching lines from /dev/kmsg)\r\nreb          (normal reboot to Android)\r\n");
 			} else if (seq(line, "v")) {
 				do_version();
 			} else if (seq(line, "s")) {
@@ -2287,6 +2287,10 @@ void _start(void)
 				do_ramfind(rn);
 			} else if (seq(line, "mountroot")) {
 				do_mountroot();
+			} else if (seq(line, "reb")) {
+				/* 普通重启（回 Android），比 fb 的 bootloader reason 可靠 */
+				put("[reboot]\r\n");
+				sc4(SYS_reboot, 0xfee1dead, 672274793, 0x01234567, 0);
 			} else if (seq(line, "arch")) {
 				do_arch();
 			} else if (seq(line, "switchroot")) {
