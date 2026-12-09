@@ -6,7 +6,7 @@ param(
 	[int]$BootWaitSec = 40
 )
 
-$pt = 'C:\Users\user\android-toolchain\sdk\platform-tools'
+$pt = Join-Path $env:USERPROFILE 'android-toolchain\sdk\platform-tools'
 $sc = 'F:\thor\work\dts-mainline\scripts\ZB2_serial.ps1'
 
 function Log($m) { Write-Output ("[" + (Get-Date -Format 'HH:mm:ss') + "] " + $m) }

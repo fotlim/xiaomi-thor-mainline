@@ -50,7 +50,7 @@ if (-not (Test-Path $SecDir)) { New-Item -ItemType Directory -Force -Path $SecDi
 . (Join-Path $LibDir 'guard.ps1')
 
 $PtCandidates = @(
-    'C:\Users\user\android-toolchain\sdk\platform-tools',
+    (Join-Path $env:USERPROFILE 'android-toolchain\sdk\platform-tools'),
     (Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools')
 ) | Where-Object { Test-Path $_ }
 $Pt = if ($PtCandidates) { @($PtCandidates)[0] } else { $null }
