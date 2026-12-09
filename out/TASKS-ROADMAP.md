@@ -135,8 +135,9 @@ adb pull /data/local/tmp/boot_a.bin     F:\thor\backup\partition\
 
 - [x] **通道①：fastboot（默认，最基础）** —— 已在用，`fastboot boot` + `fastboot flash` 都能救。**确认 `fastboot devices` 能识别**。
       → 已验证：`fastboot devices` 识别 `REDACTED`，恢复演练中实际用 `fastboot flash` 成功救回。
-- [ ] **通道②：小米官方线刷/救砖工具** —— 提前下载 thor 的**官方 fastboot 包**并解压备用。**这一步不能等出事再做**（出事时可能连不上网）。
+- [x] **通道②：小米官方线刷/救砖工具** —— 提前下载 thor 的**官方 fastboot 包**并解压备用。**这一步不能等出事再做**（出事时可能连不上网）。
       - 存档到 `F:\thor\backup\official-fastboot-thor\`，记下版本号。
+      → 已归档：`thor_images_OS3.0.6.0.VLACNXM_20260520.0000.00_15.0_cn_1ca7c6c2d7.tgz`（7.45 GiB，sha256 `e43e7c4c…`，硬链接）
 - [ ] **通道③：EDL（应急测试点）** —— thor 的 EDL 进入方式（通常关机后按住音量上下）。**不要真按进去**，只需确认方案存在、知道路径。
 
 > **判定**：三条通道至少有 **2 条可用**（fastboot + 官方包），才算过关。
@@ -233,7 +234,7 @@ guard_flash() {
 - [x] 设备指纹已存档
 - [x] `unlocked = yes` 已确认
 - [x] 关键分区（persist/vbmeta/dtbo/boot）已备份且**校验和匹配**
-- [ ] 官方 fastboot 线刷包已下载备用
+- [x] 官方 fastboot 线刷包已下载备用
 - [x] **恢复演练已真实做过一次，成功**
 - [x] 护栏脚本已就位，后续脚本引用它
 - [ ] 官方线刷包与备份均存在**第二份副本**（备份已双份；官方包待补）
