@@ -1003,6 +1003,44 @@ static void do_ramfind(const char *needle)
 	sc1(SYS_close, mf);
 }
 
+static void do_arch(void)
+{
+	if (do_mountroot() != 0)
+		return;
+
+	mkdirat("/run");
+	mkdirat("/newroot/dev");
+	mkdirat("/newroot/proc");
+	mkdirat("/newroot/sys");
+	mkdirat("/newroot/run");
+	/* bind 而不是 move：即使 exec 失败，老 root 的 /dev 仍在 */
+	sc5(SYS_mount, (s64)"/dev", (s64)"/newroot/dev", 0, 4096, 0);
+	sc5(SYS_mount, (s64)"/proc", (s64)"/newroot/proc", 0, 4096, 0);
+	sc5(SYS_mount, (s64)"/sys", (s64)"/newroot/sys", 0, 4096, 0);
+	sc5(SYS_mount, (s64)"/run", (s64)"/newroot/run", 0, 4096, 0);
+
+	put("[arch] chroot /newroot -> /bin/bash\r\n");
+	sc1(SYS_chroot, (s64)"/newroot");
+	sc1(SYS_chdir, (s64)"/");
+
+	sc3(SYS_dup3, gfd, 0, 0);
+	sc3(SYS_dup3, gfd, 1, 0);
+	sc3(SYS_dup3, gfd, 2, 0);
+	{
+		char *av[3];
+		char *ep[3];
+
+		av[0] = (char *)"/bin/bash";
+		av[1] = (char *)"-i";
+		av[2] = 0;
+		ep[0] = (char *)"TERM=dumb";
+		ep[1] = (char *)"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin";
+		ep[2] = 0;
+		sc3(SYS_execve, (s64)"/bin/bash", (s64)av, (s64)ep);
+	}
+	put("[arch] execve /bin/bash failed\r\n");
+}
+
 void _start(void)
 {
 	static char line[240];
@@ -1224,7 +1262,7 @@ void _start(void)
 			}
 
 			if (seq(line, "h") || seq(line, "help")) {
-				put("h v s d l k p c b\r\ncat <path>   (file or dir)\r\ncatf <path>  (in child)\r\nramoops / ramhead\r\nkall         (dump all kmsg)\r\naud          (load fastrpc.ko + start adsprpcd audiopd)\r\nq6load       (load QDSP6/APR module set)\r\nfrhc         (fastrpc-healthcheck)\r\nmix          (list ALSA controls)\r\nmixon        (enable AudioReach mixer routes)\r\ntone         (play /test-tone.wav)\r\ntone24       (play S24_LE 24-in-32 tone)\r\nwlan         (bring up wlan0 + nl80211 scan)\r\nfb           (reboot)\r\nmountroot    (mount cust ext4 -> losetup thor-rootfs.img -> /newroot)\r\nswitchroot   (chroot /newroot + exec /sbin/init; keeps shell if missing)\r\nsync         (fsync/sync)\r\nmkdir <path> (create dir)\r\ntail <path> [bytes] (read file tail, default 8K)\r\nramfind <text> (search ramoops region for ASCII text)\r\n");
+				put("h v s d l k p c b\r\ncat <path>   (file or dir)\r\ncatf <path>  (in child)\r\nramoops / ramhead\r\nkall         (dump all kmsg)\r\naud          (load fastrpc.ko + start adsprpcd audiopd)\r\nq6load       (load QDSP6/APR module set)\r\nfrhc         (fastrpc-healthcheck)\r\nmix          (list ALSA controls)\r\nmixon        (enable AudioReach mixer routes)\r\ntone         (play /test-tone.wav)\r\ntone24       (play S24_LE 24-in-32 tone)\r\nwlan         (bring up wlan0 + nl80211 scan)\r\nfb           (reboot)\r\nmountroot    (mount cust ext4 -> losetup thor-rootfs.img -> /newroot)\r\nswitchroot   (chroot /newroot + exec /sbin/init; keeps shell if missing)\r\narch         (mountroot + bind dev/proc/sys/run + chroot /newroot -> /bin/bash)\r\nsync         (fsync/sync)\r\nmkdir <path> (create dir)\r\ntail <path> [bytes] (read file tail, default 8K)\r\nramfind <text> (search ramoops region for ASCII text)\r\n");
 			} else if (seq(line, "v")) {
 				do_version();
 			} else if (seq(line, "s")) {
@@ -2211,6 +2249,8 @@ void _start(void)
 				do_ramfind(rn);
 			} else if (seq(line, "mountroot")) {
 				do_mountroot();
+			} else if (seq(line, "arch")) {
+				do_arch();
 			} else if (seq(line, "switchroot")) {
 				do_switchroot();
 			} else if (seq(line, "cat")) {
