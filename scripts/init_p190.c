@@ -1041,6 +1041,38 @@ static void do_arch(void)
 	put("[arch] execve /bin/bash failed\r\n");
 }
 
+static void do_kgrep(const char *needle)
+{
+	static char b[1024];
+	s64 fd, n, total = 0, hits = 0;
+
+	if (!needle[0]) {
+		put("[usage: kgrep <text>]\r\n");
+		return;
+	}
+	fd = sc4(SYS_openat, -100, (s64)"/dev/kmsg", O_RDONLY | O_NONBLOCK, 0);
+	if (fd < 0) {
+		put("[no /dev/kmsg]\r\n");
+		return;
+	}
+	for (;;) {
+		n = sc3(SYS_read, fd, (s64)b, 1023);
+		if (n <= 0)
+			break;
+		total += n;
+		if (khas(b, n, needle)) {
+			sc3(SYS_write, gfd, (s64)b, n);
+			hits++;
+		}
+	}
+	sc1(SYS_close, fd);
+	put("\r\n[kgrep total=");
+	putn(total);
+	put(" hits=");
+	putn(hits);
+	put("]\r\n");
+}
+
 void _start(void)
 {
 	static char line[240];
@@ -1262,7 +1294,7 @@ void _start(void)
 			}
 
 			if (seq(line, "h") || seq(line, "help")) {
-				put("h v s d l k p c b\r\ncat <path>   (file or dir)\r\ncatf <path>  (in child)\r\nramoops / ramhead\r\nkall         (dump all kmsg)\r\naud          (load fastrpc.ko + start adsprpcd audiopd)\r\nq6load       (load QDSP6/APR module set)\r\nfrhc         (fastrpc-healthcheck)\r\nmix          (list ALSA controls)\r\nmixon        (enable AudioReach mixer routes)\r\ntone         (play /test-tone.wav)\r\ntone24       (play S24_LE 24-in-32 tone)\r\nwlan         (bring up wlan0 + nl80211 scan)\r\nfb           (reboot)\r\nmountroot    (mount cust ext4 -> losetup thor-rootfs.img -> /newroot)\r\nswitchroot   (chroot /newroot + exec /sbin/init; keeps shell if missing)\r\narch         (mountroot + bind dev/proc/sys/run + chroot /newroot -> /bin/bash)\r\nsync         (fsync/sync)\r\nmkdir <path> (create dir)\r\ntail <path> [bytes] (read file tail, default 8K)\r\nramfind <text> (search ramoops region for ASCII text)\r\n");
+				put("h v s d l k p c b\r\ncat <path>   (file or dir)\r\ncatf <path>  (in child)\r\nramoops / ramhead\r\nkall         (dump all kmsg)\r\naud          (load fastrpc.ko + start adsprpcd audiopd)\r\nq6load       (load QDSP6/APR module set)\r\nfrhc         (fastrpc-healthcheck)\r\nmix          (list ALSA controls)\r\nmixon        (enable AudioReach mixer routes)\r\ntone         (play /test-tone.wav)\r\ntone24       (play S24_LE 24-in-32 tone)\r\nwlan         (bring up wlan0 + nl80211 scan)\r\nfb           (reboot)\r\nmountroot    (mount cust ext4 -> losetup thor-rootfs.img -> /newroot)\r\nswitchroot   (chroot /newroot + exec /sbin/init; keeps shell if missing)\r\narch         (mountroot + bind dev/proc/sys/run + chroot /newroot -> /bin/bash)\r\nsync         (fsync/sync)\r\nmkdir <path> (create dir)\r\ntail <path> [bytes] (read file tail, default 8K)\r\nramfind <text> (search ramoops region for ASCII text)\r\nkgrep <text> (print matching lines from /dev/kmsg)\r\n");
 			} else if (seq(line, "v")) {
 				do_version();
 			} else if (seq(line, "s")) {
@@ -2241,6 +2273,12 @@ void _start(void)
 					do_tail(tpath, tb);
 				else
 					put("[usage: tail <path> [bytes]]\r\n");
+			} else if (seq(line, "kgrep")) {
+				const char *gn = arg;
+
+				while (*gn == ' ')
+					gn++;
+				do_kgrep(gn);
 			} else if (seq(line, "ramfind")) {
 				const char *rn = arg;
 
