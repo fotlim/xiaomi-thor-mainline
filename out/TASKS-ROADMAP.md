@@ -21,7 +21,7 @@
 ```
 阶段 0  DTS 基线                [██████████] 100%  ✅ 完成
 阶段 1.0 安全底座（防砖）        [█████████░]  90%  🟡 演练已过，待官方线刷包/第三份备份
-阶段 1  userdata 持久化 RootFS   [███████░░░]  70%  🟢 1.1–1.4 完成（持久化+Android回归），1.5 ramoops 待
+阶段 1  userdata 持久化 RootFS   [██████████] 100%  ✅ 1.1–1.4 通过；1.5 ramoops 定论为平台限制
 阶段 2  Arch + Wayland 桌面      [░░░░░░░░░░]   0%  ⬜ 待开始
 阶段 3  Turnip + FEX + Steam     [░░░░░░░░░░]   0%  ⬜ 待开始
 ```
@@ -32,7 +32,7 @@
 |---|---|---|---|
 | 0 | 五大硬件点亮 | 显示/触摸/音频/Wi-Fi/BT 共存回归 PASS | ✅ `11ea654` |
 | **1.0** | **安全底座** | **分区全量备份 + 恢复演练成功 + 刷写守护** | **🟢 备份+演练通过，待官方包/第三份** |
-| 1 | 持久化 RootFS + 崩溃取证 | 重启后文件还在、能回 Android、按需触发崩溃能读回堆栈 | 🟢 持久化+Android回归通过，1.5 ramoops 待 |
+| 1 | 持久化 RootFS + 崩溃取证 | 重启后文件还在、能回 Android、按需触发崩溃能读回堆栈 | ✅ 持久化+Android回归通过；1.5 平台限制(见 STATUS) |
 | 2 | Arch + Wayland 可用桌面 | 开机进全屏桌面，触摸/网络/蓝牙/双扬声器同时工作 | ⬜ |
 | 3 | Steam 跑起来 | 硬件满帧 + Steam 登录 + 轻量游戏能玩且出音 | ⬜ |
 
@@ -313,32 +313,38 @@ guard_flash() {
 ### 1.5 ramoops 高地址重定位 + 自动热重启取证（本阶段核心验收 C）
 
 > **背景**：现 `ramoops@a7000000 + 0x400000`，在 `fastboot boot` RAM 环境下会被引导加载/内核踩踏。
+> **实测结论（2026-12-09）**：**平台硬限制** —— 高地址 + `reboot=warm` + 物理按键绕过 Android 三项全满足，复位后 ramoops 标记仍丢失、pstore 空。Thor/Gunyah 复位清 DRAM，免串口取证在 fastboot-boot 下不可用。详见 `out/STATUS-2026-12-09.md`。
 
-- [ ] **1.5.1** 从 `out/FACTS.md` 的 39 段保留区里，挑一个**在 `fastboot boot` 全生命周期内不被写的高地址空洞**
-- [ ] **1.5.2** 改 DTS：`ramoops@新地址`，`record-size/pmsg-size/console-size` 各按需（建议 record 2 MiB / pmsg 2 MiB / console 2 MiB，总量 ≤ 8 MiB）
-- [ ] **1.5.3** 确保该区在主线 DTS 里标 `no-map`，同时 **Android 的 DTB 不要引用**它（避免 Android 侧踩踏）
-- [ ] **1.5.4** 内核开 `CONFIG_PSTORE=y / PSTORE_RAM=y / PSTORE_CONSOLE=y / PSTORE_DEFAULT_KMSG_BYTES`
-- [ ] **1.5.5** 配**自动热重启**：`CONFIG_PANIC_TIMEOUT=10` + `panic_on_oops=1`（或 sysfs `kernel.panic=10`），保证崩溃后自动重启**而不是停在原地**
-- [ ] **1.5.6** 加一个**受控崩溃触发器**（写在现有 init 的调试壳里）：
-      ```
-      命令 `crash`  →  echo c > /proc/sysrq-trigger
-      命令 `oops`   →  触发一次内核 WARN/OOPS（可用 `echo 1 > /sys/kernel/debug/...` 或自定义模块）
-      ```
+- [x] **1.5.1** 从 `out/FACTS.md` 的 39 段保留区里，挑一个**在 `fastboot boot` 全生命周期内不被写的高地址空洞**
+      → 选 `0x900000000`（8 MiB），验证位于真机 `System RAM` 且 `iomem` 显示 `900000000-9007fffff : reserved`
+- [x] **1.5.2** 改 DTS：`ramoops@新地址`，`record-size/pmsg-size/console-size` 各按需
+      → `scripts/ramoops_high.py` 生成：record/console/pmsg 各 2 MiB（共 8 MiB）
+- [x] **1.5.3** 该区在主线 DTS 标 `no-map`，Android 的 DTB 不引用它
+      → 已加 `no-map` + `mem-type=<1>`（非缓存）
+- [x] **1.5.4** 内核开 `CONFIG_PSTORE=y / PSTORE_RAM=y / PSTORE_CONSOLE=y / PSTORE_DEFAULT_KMSG_BYTES`
+      → 基线已有；init 补挂 `pstorefs` 到 `/sys/fs/pstore`
+- [x] **1.5.5** 配**自动热重启**：`CONFIG_PANIC_TIMEOUT=10` + cmdline `panic=10 reboot=warm`
+      → 已重编并上机确认 `/proc/sys/kernel/panic=10`、cmdline 含 `reboot=warm`
+- [x] **1.5.6** 加**受控崩溃触发器**（写在现有 init 的调试壳里）
+      → 用现有 `write /proc/sysrq-trigger c` 触发 panic（等价 crash 触发器）
 
 **验证**（三步都过）：
-1. `crash` 触发后机器自动重启，不卡死
-2. 重新进主线，`cat /sys/fs/pstore/*` 或 `cat /sys/fs/pstore/console-ramoops-0` **读回完整堆栈**
-3. 重启返 Android 后镜像仍在（再做一次 1.4）
+1. `crash` 触发后机器自动重启，不卡死 → ✅（panic=10 自动重启）
+2. 重新进主线，`cat /sys/fs/pstore/*` 读回完整堆栈 → ❌ **平台限制**：复位清 DRAM，pstore 恒空
+3. 重启返 Android 后镜像仍在（再做一次 1.4）→ ✅（cust / `thor-rootfs.img` 完好）
+
+> **1.5 处置**：按预设判据记录为**平台硬限制**并收口阶段 1；崩溃取证继续走 USB 串口控制台。
 
 ---
 
 ### 阶段 1 交付物
 
 - `scripts/security/sec.ps1` + `guard.sh/.ps1` —— 安全底座（已完成）
-- `scripts/init_p190.c` —— 含 `mountroot`（cust→losetup→/newroot）/`switchroot`/`sync`/`mkdir`
-- `out/boot/thor-persist.img` —— 持久化测试镜像（92 MB，含 init_p190）
+- `scripts/init_p190.c` —— 含 `mountroot`（cust→losetup→/newroot）/`switchroot`/`sync`/`mkdir`/`tail`/`ramfind` + pstorefs 挂载
+- `scripts/ramoops_high.py` —— ramoops 高地址重定位（0x900000000，8 MiB）
+- `out/boot/thor-persist.img`（92 MB）/ `out/boot/thor-persist-high.img`（91 MB）
 - `scripts/E5_build_adsp.sh` —— 新增 `THOR_SKIP_MODEM=1`（压 boot 体积）
-- `out/STATUS-2026-12-09.md` —— 1.2/1.3/1.4 实测日志
+- `out/STATUS-2026-12-09.md` —— 1.2/1.3/1.4 实测 + 1.5 平台限制定论
 
 ### 阶段 1 风险
 

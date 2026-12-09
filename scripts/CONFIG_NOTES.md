@@ -37,4 +37,11 @@ bash scripts/BUILD_unified.sh debug            # Suspend 摸底镜像 → out/bo
   本次提取结果：11 279 行；`CONFIG_BLK_DEV_LOOP=y`、`CONFIG_EXT4_FS=y`、`CONFIG_OVERLAY_FS=m`、`CONFIG_DRM_MSM=y`、`CONFIG_ARM_SMMU=y`、`CONFIG_IKCONFIG=y`。
 - **恢复**：`cp /home/builder/ik.config /var/tmp/kbuild/.config`（污染版已备份为 `.config.polluted-20261209`）→ `make olddefconfig` → `make Image`。
 - **现状**：内核树已按基线 config 恢复；`OVERLAY_FS` 仍为 `=m`，阶段 2 需要 overlay 时再改 `=y` 重编。
+
+## 阶段 1.5/2 追加（2026-12-09）
+
+- 已开启：`CONFIG_OVERLAY_FS=y`（阶段 2 铺路）、`CONFIG_PANIC_TIMEOUT=10`；基线原有 `PSTORE*`、`BLK_DEV_LOOP=y`、`EXT4_FS=y`。重编后 `Image = 50,514,432 B`。
+- boot cmdline 追加：`panic=10 reboot=warm`。
+- ramoops 高地址 DTB：`scripts/ramoops_high.py <in.dtb> <out.dtb>` → 节点 `ramoops@0x900000000`（8 MiB，record/console/pmsg 各 2 MiB，`no-map`，`mem-type=1` 非缓存）。
+- 结论：高地址 + `reboot=warm` + 绕过 Android 后，复位仍清 DRAM → pstore 取证在 fastboot-boot 下不可用（平台限制）；崩溃取证走 USB 串口。
 ```

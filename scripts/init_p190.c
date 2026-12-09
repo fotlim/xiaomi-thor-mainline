@@ -118,8 +118,8 @@ static inline s64 sc6(s64 n, s64 a, s64 b, s64 c, s64 d, s64 e, s64 f)
 #define O_CREAT  0x40
 #define O_NONBLOCK 0x800
 
-#define RAMOOPS_BASE 0xa7000000L
-#define RAMOOPS_LEN  0x400000L
+#define RAMOOPS_BASE 0x900000000L
+#define RAMOOPS_LEN  0x800000L
 
 static s64 gfd = -1;
 
@@ -915,6 +915,94 @@ static void do_switchroot(void)
 	put("[switchroot] execve /sbin/init failed\r\n");
 }
 
+static void do_tail(const char *path, long n)
+{
+	static char buf[1024];
+	s64 fd, sz, r;
+
+	fd = openat_(path, O_RDONLY);
+	if (fd < 0) {
+		put("[open ");
+		putn(fd);
+		put("]\r\n");
+		return;
+	}
+	sz = sc3(SYS_lseek, fd, 0, 2);	/* SEEK_END */
+	if (sz < 0) {
+		put("[lseek ");
+		putn(sz);
+		put("]\r\n");
+		sc1(SYS_close, fd);
+		return;
+	}
+	if (n <= 0 || n > 65536)
+		n = 8192;
+	if (sz > n)
+		sc3(SYS_lseek, fd, sz - n, 0);
+	else
+		sc3(SYS_lseek, fd, 0, 0);
+	put("[tail ");
+	put(path);
+	put(" size=");
+	putn(sz);
+	put(" ->]\r\n");
+	for (;;) {
+		r = sc3(SYS_read, fd, (s64)buf, 1024);
+		if (r <= 0)
+			break;
+		sc3(SYS_write, gfd, (s64)buf, r);
+	}
+	sc1(SYS_close, fd);
+	put("\r\n[end]\r\n");
+}
+
+static void do_ramfind(const char *needle)
+{
+	s64 mf, mp;
+	char *b;
+	long i, nl = 0, hits = 0;
+
+	while (needle[nl])
+		nl++;
+	if (nl <= 0) {
+		put("[usage: ramfind <text>]\r\n");
+		return;
+	}
+	mf = sc4(SYS_openat, -100, (s64)"/dev/mem", O_RDWR, 0);
+	put("[ramfind ");
+	put(needle);
+	put("] mem=");
+	putn(mf);
+	if (mf < 0) {
+		put("\r\n");
+		return;
+	}
+	mp = sc6(SYS_mmap, 0, RAMOOPS_LEN, 3, 1, mf, RAMOOPS_BASE);
+	put(" mmap=");
+	putn(mp);
+	put("\r\n");
+	if (mp > 0 || mp < -4096) {
+		b = (char *)mp;
+		for (i = 0; i < RAMOOPS_LEN - nl; i++) {
+			long j = 0;
+
+			while (j < nl && b[i + j] == needle[j])
+				j++;
+			if (j == nl) {
+				put("hit @0x");
+				puthex((u32)(RAMOOPS_BASE + i));
+				put("\r\n");
+				if (++hits >= 8)
+					break;
+			}
+		}
+		put("hits=");
+		putn(hits);
+		put("\r\n");
+	}
+	sc1(SYS_close, mf);
+}
+
 void _start(void)
 {
 	static char line[240];
@@ -932,6 +1020,9 @@ void _start(void)
 	sc5(SYS_mount, (s64)"configfs", (s64)"/sys/kernel/config", (s64)"configfs", 0, 0);
 	mkdirat("/sys/kernel/debug");
 	sc5(SYS_mount, (s64)"debugfs", (s64)"/sys/kernel/debug", (s64)"debugfs", 0, 0);
+	/* pstorefs：ramoops 已注册，但需用户态挂上才能看到 console-ramoops-0 等 */
+	mkdirat("/sys/fs/pstore");
+	sc5(SYS_mount, (s64)"pstore", (s64)"/sys/fs/pstore", (s64)"pstore", 0, 0);
 
 	/* gadget */
 	udc[0] = 0;
@@ -1133,7 +1224,7 @@ void _start(void)
 			}
 
 			if (seq(line, "h") || seq(line, "help")) {
-				put("h v s d l k p c b\r\ncat <path>   (file or dir)\r\ncatf <path>  (in child)\r\nramoops / ramhead\r\nkall         (dump all kmsg)\r\naud          (load fastrpc.ko + start adsprpcd audiopd)\r\nq6load       (load QDSP6/APR module set)\r\nfrhc         (fastrpc-healthcheck)\r\nmix          (list ALSA controls)\r\nmixon        (enable AudioReach mixer routes)\r\ntone         (play /test-tone.wav)\r\ntone24       (play S24_LE 24-in-32 tone)\r\nwlan         (bring up wlan0 + nl80211 scan)\r\nfb           (reboot)\r\nmountroot    (mount cust ext4 -> losetup thor-rootfs.img -> /newroot)\r\nswitchroot   (chroot /newroot + exec /sbin/init; keeps shell if missing)\r\nsync         (fsync/sync)\r\nmkdir <path> (create dir)\r\n");
+				put("h v s d l k p c b\r\ncat <path>   (file or dir)\r\ncatf <path>  (in child)\r\nramoops / ramhead\r\nkall         (dump all kmsg)\r\naud          (load fastrpc.ko + start adsprpcd audiopd)\r\nq6load       (load QDSP6/APR module set)\r\nfrhc         (fastrpc-healthcheck)\r\nmix          (list ALSA controls)\r\nmixon        (enable AudioReach mixer routes)\r\ntone         (play /test-tone.wav)\r\ntone24       (play S24_LE 24-in-32 tone)\r\nwlan         (bring up wlan0 + nl80211 scan)\r\nfb           (reboot)\r\nmountroot    (mount cust ext4 -> losetup thor-rootfs.img -> /newroot)\r\nswitchroot   (chroot /newroot + exec /sbin/init; keeps shell if missing)\r\nsync         (fsync/sync)\r\nmkdir <path> (create dir)\r\ntail <path> [bytes] (read file tail, default 8K)\r\nramfind <text> (search ramoops region for ASCII text)\r\n");
 			} else if (seq(line, "v")) {
 				do_version();
 			} else if (seq(line, "s")) {
@@ -1332,14 +1423,14 @@ void _start(void)
 				put("\r\nramtext: mem=");
 				putn(mf4);
 				if (mf4 >= 0) {
-					mp4 = sc6(SYS_mmap, 0, 0x400000, 3, 1, mf4, 0xa7000000L);
+					mp4 = sc6(SYS_mmap, 0, RAMOOPS_LEN, 3, 1, mf4, RAMOOPS_BASE);
 					put(" mmap=");
 					putn(mp4);
 					put("\r\n");
 					if (mp4 > 0 || mp4 < -4096) {
 						b4 = (char *)mp4;
 						/* 先找最后一段可打印文本的起点 */
-						for (i4 = 0; i4 < 0x400000; i4++) {
+						for (i4 = 0; i4 < RAMOOPS_LEN; i4++) {
 							char ch = b4[i4];
 
 							if (ch >= 32 && ch < 127) {
@@ -1360,8 +1451,8 @@ void _start(void)
 							long from = start4;
 							long to = start4 + 0x4000;
 
-							if (to > 0x400000)
-								to = 0x400000;
+							if (to > RAMOOPS_LEN)
+								to = RAMOOPS_LEN;
 							for (i4 = from; i4 < to; i4++) {
 								char ch = b4[i4];
 
@@ -2091,6 +2182,33 @@ void _start(void)
 				put(" = ");
 				putn(mr);
 				put("]\r\n");
+			} else if (seq(line, "tail")) {
+				char tpath[200];
+				int tl = 0, tp = 0;
+				long tb = 8192;
+
+				while (arg[tp] == ' ')
+					tp++;
+				while (arg[tp] && arg[tp] != ' ' && tl < 190)
+					tpath[tl++] = arg[tp++];
+				tpath[tl] = 0;
+				while (arg[tp] == ' ')
+					tp++;
+				if (arg[tp] >= '0' && arg[tp] <= '9') {
+					tb = 0;
+					while (arg[tp] >= '0' && arg[tp] <= '9')
+						tb = tb * 10 + (arg[tp++] - '0');
+				}
+				if (tl > 0)
+					do_tail(tpath, tb);
+				else
+					put("[usage: tail <path> [bytes]]\r\n");
+			} else if (seq(line, "ramfind")) {
+				const char *rn = arg;
+
+				while (*rn == ' ')
+					rn++;
+				do_ramfind(rn);
 			} else if (seq(line, "mountroot")) {
 				do_mountroot();
 			} else if (seq(line, "switchroot")) {
