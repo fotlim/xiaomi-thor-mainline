@@ -23,7 +23,7 @@
 阶段 1.0 安全底座（防砖）        [█████████░]  90%  🟡 演练已过，待官方线刷包/第三份备份
 阶段 1  userdata 持久化 RootFS   [██████████] 100%  ✅ 1.1–1.4 通过；1.5 ramoops 定论为平台限制
 阶段 2  Arch + Wayland 桌面      [░░░░░░░░░░]   0%  ⬜ 待开始
-阶段 3  Turnip + FEX + Steam     [░░░░░░░░░░]   0%  ⬜ 待开始
+阶段 3  Turnip + FEX + Steam     [██░░░░░░░░]  20%  🔴 3.1 卡 GPU/GMU RSC（Turnip 已达标）
 ```
 
 > 🔒 = 门禁阶段。未通过则后续一律不得开始。
@@ -34,7 +34,7 @@
 | **1.0** | **安全底座** | **分区全量备份 + 恢复演练成功 + 刷写守护** | **🟢 备份+演练通过，待官方包/第三份** |
 | 1 | 持久化 RootFS + 崩溃取证 | 重启后文件还在、能回 Android、按需触发崩溃能读回堆栈 | ✅ 持久化+Android回归通过；1.5 平台限制(见 STATUS) |
 | 2 | Arch + Wayland 可用桌面 | 开机进全屏桌面，触摸/网络/蓝牙/双扬声器同时工作 | ⬜ |
-| 3 | Steam 跑起来 | 硬件满帧 + Steam 登录 + 轻量游戏能玩且出音 | ⬜ |
+| 3 | Steam 跑起来 | 硬件满帧 + Steam 登录 + 轻量游戏能玩且出音 | 🔴 3.1 停在 GPU/GMU RSC |
 
 ---
 
@@ -435,19 +435,20 @@ guard_flash() {
 
 ### 3.1 Mesa Turnip 基线验证（生死判定，最先做）
 
-- [ ] **3.1.1** 装 `mesa`（Arch aarch64 自带，确认编译含 `freedreno`/`turnip`）
-- [ ] **3.1.2** `vulkaninfo --summary` 抓报告
-- [ ] **3.1.3** → **核对三件事**：
-      1. deviceName 含 **Adreno 730**（不是 `llvmpipe`）
-      2. `apiVersion` 至少 1.2，理想 1.3
-      3. 扩展列表含 `VK_KHR_dynamic_rendering`、`VK_EXT_robustness2`、`VK_EXT_descriptor_indexing`
+- [x] **3.1.1** 装 `mesa`（Arch aarch64 自带，确认编译含 `freedreno`/`turnip`）
+      → 镜像内 `mesa` + `vulkan-freedreno`，ICD `freedreno_icd.json`
+- [x] **3.1.2** `vulkaninfo --summary` 抓报告
+      → Turnip Adreno (TM) 730 / API 1.4.363 / Mesa 26.3.1
+- [x] **3.1.3** 核对三件事
+      → deviceName=Adreno 730 ✅；apiVersion=1.4.363 ✅；`VK_KHR_dynamic_rendering`/`VK_EXT_robustness2`/`VK_EXT_descriptor_indexing` 全在 ✅
 - [ ] **3.1.4** `vkcube` 或 `vkcube-wayland` 跑起来
+      → ❌ **失败（黑屏）**：`vkcube --wsi display` 活满 30s 但无画面；dmesg `Unable to power on the GPU RSC` + `GMU OOB timeout`
 
 **验证（阶段 3 第一个硬门槛）**：
-- [ ] `vkcube` 满帧转动
-- [ ] `dmesg | grep -E 'gpu.*(hang|timeout|fault)|smmu|iommu fault'` 为空
+- [ ] `vkcube` 满帧转动 → ❌
+- [ ] `dmesg | grep ...` 为空 → ❌（GPU RSC/OOB 报错）
 
-> ⚠️ **如果 vkcube 不过，直接停在阶段 3.1，不要往下走。** 这是整条路的生死线。
+> ⚠️ **vkcube 不过，停在阶段 3.1，不往下走。** 当前定性：Turnip 层通过，卡在**内核 msm/GMU RSC 上电**；下一步补 GPU DT（`gpu_icc_path`、power-domains/电压投票、chipid/rev、pwrlevels）后再验。详见 `out/STATUS-2026-12-09.md`。
 
 ---
 
