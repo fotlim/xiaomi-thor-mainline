@@ -47,9 +47,14 @@ ls -l "$W/root/lib/firmware/qca/"
 cp -f /mnt/f/thor/work/dts-mainline/firmware/regdb/regulatory.db /mnt/f/thor/work/dts-mainline/firmware/regdb/regulatory.db.p7s "$W/root/lib/firmware/" || exit 1
 ls -l "$W/root/lib/firmware/regulatory.db"
 # MPSS modem firmware (modem.mdt + modem.bXX) -> /lib/firmware (PAS default "modem.mdt")
-mkdir -p "$W/root/lib/firmware"
-cp -f /mnt/f/thor/work/dts-mainline/firmware/modems/* "$W/root/lib/firmware/" || exit 1
-ls "$W/root/lib/firmware/"modem.mdt >/dev/null 2>&1 && echo "modem fw staged: $(ls /mnt/f/thor/work/dts-mainline/firmware/modems | wc -l) files"
+# THOR_SKIP_MODEM=1 可跳过（fastboot boot 有 ~114MB 上限，只做持久化/显示等测试时不需要 modem）
+if [[ "${THOR_SKIP_MODEM:-0}" != "1" ]]; then
+  mkdir -p "$W/root/lib/firmware"
+  cp -f /mnt/f/thor/work/dts-mainline/firmware/modems/* "$W/root/lib/firmware/" || exit 1
+  ls "$W/root/lib/firmware/"modem.mdt >/dev/null 2>&1 && echo "modem fw staged: $(ls /mnt/f/thor/work/dts-mainline/firmware/modems | wc -l) files"
+else
+  echo "  [skip] modem firmware (THOR_SKIP_MODEM=1)"
+fi
 
 if [[ -n ${THOR_AUDIO_ROOT:-} ]]; then
   echo "=== ⓪b 音频运行时（fastrpc/adsprpcd）==="

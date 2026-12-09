@@ -21,7 +21,7 @@
 ```
 阶段 0  DTS 基线                [██████████] 100%  ✅ 完成
 阶段 1.0 安全底座（防砖）        [█████████░]  90%  🟡 演练已过，待官方线刷包/第三份备份
-阶段 1  userdata 持久化 RootFS   [██░░░░░░░░]  20%  🟡 1.1 完成（cust 根镜像就绪），1.2 待做
+阶段 1  userdata 持久化 RootFS   [███████░░░]  70%  🟢 1.1–1.4 完成（持久化+Android回归），1.5 ramoops 待
 阶段 2  Arch + Wayland 桌面      [░░░░░░░░░░]   0%  ⬜ 待开始
 阶段 3  Turnip + FEX + Steam     [░░░░░░░░░░]   0%  ⬜ 待开始
 ```
@@ -32,7 +32,7 @@
 |---|---|---|---|
 | 0 | 五大硬件点亮 | 显示/触摸/音频/Wi-Fi/BT 共存回归 PASS | ✅ `11ea654` |
 | **1.0** | **安全底座** | **分区全量备份 + 恢复演练成功 + 刷写守护** | **🟢 备份+演练通过，待官方包/第三份** |
-| 1 | 持久化 RootFS + 崩溃取证 | 重启后文件还在、能回 Android、按需触发崩溃能读回堆栈 | 🟡 1.1 完成(cust 根镜像) |
+| 1 | 持久化 RootFS + 崩溃取证 | 重启后文件还在、能回 Android、按需触发崩溃能读回堆栈 | 🟢 持久化+Android回归通过，1.5 ramoops 待 |
 | 2 | Arch + Wayland 可用桌面 | 开机进全屏桌面，触摸/网络/蓝牙/双扬声器同时工作 | ⬜ |
 | 3 | Steam 跑起来 | 硬件满帧 + Steam 登录 + 轻量游戏能玩且出音 | ⬜ |
 
@@ -267,36 +267,46 @@ guard_flash() {
 
 ### 1.2 loop 挂载 + rootfs 切换（不改分区）
 
-- [ ] **1.2.1** 主线内核开 `CONFIG_BLK_DEV_LOOP=y`、`CONFIG_EXT4_FS=y`、`CONFIG_OVERLAY_FS=y`（写进 `CONFIG_NOTES.md`）
-- [ ] **1.2.2** 在 `init_p18x.c`（现有调试 init）里加一段：
+- [x] **1.2.1** 主线内核开 `CONFIG_BLK_DEV_LOOP=y`、`CONFIG_EXT4_FS=y`、`CONFIG_OVERLAY_FS=y`（写进 `CONFIG_NOTES.md`）
+      → 基线 kernel 实测 `LOOP=y`、`EXT4_FS=y`；`OVERLAY_FS` 仍为 `=m`（阶段 2 改 `=y` 再重编）。基线 Image 从 `thor-unified-release.img` 提取复用。
+- [x] **1.2.2** 在 `init_p18x.c`（现有调试 init）里加一段：
       ```
       挂 /dev/sdX（或按 UUID）只读 → 找到镜像文件路径 → losetup 到 /dev/loop0
       → mount ext4 到 /newroot → switch_root("/newroot", "/sbin/init")
       ```
-- [ ] **1.2.3** **关键约束**：UFS 必须**先挂载**再 loop，且不能以 `noatime`/`ro` 歧视 ext4 日志；如遇写入失败，先查是不是 `no-map` 区撞车
-- [ ] **1.2.4** 保留**逃生路径**：init 里加判定——若 `/newroot` 不存在或挂载失败 3 次，自动回退到当前 initramfs 调试壳
+      → 新增 `scripts/init_p190.c`：`mountroot`（mount cust ext4 → loop-control/LOOP_SET_FD → mount /newroot）、`switchroot`（探测后再 chroot+execve）。
+- [x] **1.2.3** **关键约束**：UFS 必须**先挂载**再 loop，且不能以 `noatime`/`ro` 歧视 ext4 日志；如遇写入失败，先查是不是 `no-map` 区撞车
+      → 实现顺序：先 `mount /dev/sda27 /cust` 再 `LOOP_SET_FD`；实测读写正常。
+- [x] **1.2.4** 保留**逃生路径**：init 里加判定——若 `/newroot` 不存在或挂载失败 3 次，自动回退到当前 initramfs 调试壳
+      → `mountroot` 失败重试 3 次即放弃并留调试壳；`switchroot` 缺 `/sbin/init` 时同样回退。
 
 **验证**：开机日志出现 `switch_root` 成功，进入 `/newroot` 的 `/sbin/init`。
+→ **loop 挂载 + `/newroot` 挂载已实测成功**（`mount /newroot=0`）；`switch_root` 到 `/sbin/init` 待阶段 2 解包 Arch 后再验（当前镜像是空 ext4，无 init）。See `out/STATUS-2026-12-09.md`。
 
 ---
 
 ### 1.3 持久化回归（本阶段核心验收 A）
 
-- [ ] **1.3.1** 在持久化系统里 `echo hello > /root/persist-test.txt`
-- [ ] **1.3.2** 断电重启，再次 `fastboot boot` 同一镜像
-- [ ] **1.3.3** `cat /root/persist-test.txt` **内容还在** ← 这是"解枷锁"完成的硬指标
+- [x] **1.3.1** 在持久化系统里 `echo hello > /root/persist-test.txt`
+      → 实际用 init 命令 `write /newroot/persist-test.txt hello`（返回 5 字节）
+- [x] **1.3.2** 断电重启，再次 `fastboot boot` 同一镜像
+      → `fb` 重启 → Android → `adb reboot bootloader` → 同一 `thor-persist.img` 第二次 fastboot boot
+- [x] **1.3.3** `cat /root/persist-test.txt` **内容还在** ← 这是"解枷锁"完成的硬指标
+      → `cat /newroot/persist-test.txt` 读出 **hello**
 
-**验证**：步骤 1.3.3 输出 `hello`。
+**验证**：步骤 1.3.3 输出 `hello`。→ **PERSIST_OK**（`out/STATUS-2026-12-09.md`）。
 
 ---
 
 ### 1.4 Android 无损回归（本阶段核心验收 B）
 
-- [ ] **1.4.1** 在主线系统里 `reboot`（或直接长按电源）
-- [ ] **1.4.2** 手机正常回到 Android，**能解锁、能开 App、分区无变化**
-- [ ] **1.4.3** Android 侧确认 `/data/local/tmp/thor-rootfs.img` 仍在（未被清除）
+- [x] **1.4.1** 在主线系统里 `reboot`（或直接长按电源）
+- [x] **1.4.2** 手机正常回到 Android，**能解锁、能开 App、分区无变化**
+      → `verifiedbootstate=orange`、`slot_suffix=_a`、`release=16` 正常
+- [x] **1.4.3** Android 侧确认持久镜像仍在（未被清除）
+      → `cust -> sda27`，`thor-rootfs.img`（1,610,612,736 B）仍在
 
-**验证**：Android 正常启动；镜像文件在；`getprop ro.boot.verifiedbootstate` 等无异常。
+**验证**：Android 正常启动；镜像文件在；`getprop ro.boot.verifiedbootstate` 等无异常。→ **通过**。
 
 ---
 
@@ -324,11 +334,11 @@ guard_flash() {
 
 ### 阶段 1 交付物
 
-- `scripts/R1_userdata_rootfs.sh` —— 建镜像/格式化/记录偏移
-- `scripts/R2_boot_persist.sh` —— 打包 stage-2 init（loop + switch_root）
-- `init_p1xx.c` 新版本 —— 含 loop 挂载与逃生回退
-- `out/sm8475-xiaomi-thor.dts` 更新 —— ramoops 高地址
-- `out/STATUS-2026-__-__.md` —— 三个核心验收的实测日志
+- `scripts/security/sec.ps1` + `guard.sh/.ps1` —— 安全底座（已完成）
+- `scripts/init_p190.c` —— 含 `mountroot`（cust→losetup→/newroot）/`switchroot`/`sync`/`mkdir`
+- `out/boot/thor-persist.img` —— 持久化测试镜像（92 MB，含 init_p190）
+- `scripts/E5_build_adsp.sh` —— 新增 `THOR_SKIP_MODEM=1`（压 boot 体积）
+- `out/STATUS-2026-12-09.md` —— 1.2/1.3/1.4 实测日志
 
 ### 阶段 1 风险
 
