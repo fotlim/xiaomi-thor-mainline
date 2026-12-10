@@ -138,6 +138,67 @@
   - `FEX .../bin/sh -c "echo FEX_X86_OK; uname -m"` → `FEX_X86_OK` / `x86_64`（rc=0）
 - **待办（Steam）**：① 需要**重编 FEX 带 thunks**（`-DBUILD_THUNKS=true`，Vulkan/图形 thunk，依赖 libdrm/vulkan-headers/xxhash 等 aarch64 交叉库）；② 在 rootfs64 里安装 **Steam x86_64 客户端**（需 guest 网络/离线包）；③ 用 cage/XWayland + Vulkan thunk 拉起，命中 Turnip Adreno 730。④ PID1 加固（tini 无包，自编 reaper 或改 init）。
 
+## 十八、Stage3.2 步骤1（Ubuntu24.04 多架构 + FEX 64/32 + 公网）—— 完成 ✅（2026-12-10 19:1x）
+- RootFS：FEX 官方 `https://rootfs.fex-emu.gg/Ubuntu_24_04/2026-08-11/Ubuntu_24_04.sqsh`(525MB) 用 `unsquashfs` 解包为全目录 **`/mnt/steamstore/ubuntu24`(1.9G)**（避开 FUSE）。含 i386+x86_64 双架构（`lib/ld-linux.so.2`→i386、`lib64`、`lib32`、`libx32`、`chroot`、`graphics_provider.json`）。
+- 公网：Windows 已有 **`thorUSB` NAT(192.168.42.0/24)**；guest `/etc/resolv.conf` 写 `223.5.5.5 / 8.8.8.8`。
+- 真机验证（FEX,RootFS=/mnt/store/ubuntu24）：
+  - 64 位：`FEX .../bin/uname -a` → `... x86_64 x86_64 x86_64 GNU/Linux` ✅
+  - 32 位：`FEX .../usr/lib/i386-linux-gnu/ld-linux.so.2` → i386 加载器执行（missing program name）✅
+  - DNS/公网：`FEX .../bin/bash -c "getent hosts archive.ubuntu.com"` → 返回 IPv6 地址 ✅
+- 备注：FEX 运行期配置已改 `RootFS=/mnt/store/ubuntu24`；`/root/store-up.sh` 里默认仍写 rootfs64，**待下次部署时把默认改成 ubuntu24**。
+
+## 十九、Stage3.2 步骤2（FEX Thunks 构建）—— PC 交叉 2 轮止损，转手机本地
+- 目标：`-DBUILD_THUNKS=true` 交叉构建 Vulkan/图形 thunks（宿主 aarch64 + 客机 x86_64 双侧库）。
+- 轮1：卡 **thunkgen 宿主工具依赖 OpenSSL/FFI/zlib/libxml2**（交叉 `FIND_ROOT_PATH_MODE_LIBRARY ONLY` 找的是 aarch64 sysroot，主机工具找不到）。
+- 轮2：装 host dev 库 + 放宽 `FIND_ROOT_PATH_MODE_*=BOTH` 后，OpenSSL 通过，但卡 **宿主 OpenGL 缺失**(`ThunkLibs/HostLibs` 需 OPENGL_opengl/glx LIBRARY)；另外 **FFI/Terminfo/ZLIB 的 aarch64 交叉库也缺**。
+- 判定：命中用户预案的「多架构头/库对齐」深水区，**PC 交叉 ≤2 轮止损**达成 → 按预案转**手机本地编译**。
+- 手机本地编译**前置/难点**：Arch(aarch64) 需装 `base-devel clang cmake ninja libclang`+aarch64 vulkan/drm/wayland/x11 dev；**客机 x86_64 thunk 库仍需 x86_64 交叉编译器**（Arch 需额外 x86_64 交叉工具链，非默认）——建议在 40G NFS 目录用 FEX 源码本地编，或先在 PC 把 x86_64 交叉工具链补齐再试第3轮（已超止损，需用户另行授权）。
+- 结论：**步骤2 暂未完成**（Thunks 未产出），步骤1 已达成；Steam(步骤3/4) 依赖 Thunks，暂不能验 Vulkan 透传。
+
+## 二十、决定：无需 Thunks，客机 Turnip 已直通 A730（2026-12-10 19:2x）✅
+- 零编译快测（现有无 thunks FEX + Ubuntu24 rootfs，`FEX .../vulkaninfo`，x86_64）：
+  ```
+  GPU0: Turnip Adreno (TM) 730 | DRIVER_ID_MESA_TURNIP | turnip Mesa driver | Mesa 26.1.6
+  GPU1: llvmpipe (software)
+  ```
+- 说明：FEX 原生仿真 msm DRM ioctl，客机 Turnip 直接驱动 **Adreno 730 硬件**，**不需要 FEX Thunks**。
+- **路线**：按用户分流 A → **跳过 Thunks，直奔 Steam**；Thunks 降级为后续性能优化项。步骤3/4 打通。
+- 备注：vulkaninfo 运行时需设 `XDG_RUNTIME_DIR`；dzn/其它 ICD 会尝试并 skip，freedreno 正常枚举。
+
+## 廿一、Steam 运行模型关键发现：FEX 不做路径重映射 → 必须 binfmt+chroot（2026-12-10 19:4x）
+- 现象：`FEX /usr/lib/steam/bin_steam.sh` 报 `cd /usr/lib/steam: No such file`；FEX 客机里 `/etc/os-release`=Arch、`uname`=aarch64、`/usr/lib/steam` 不存在 → **FEX 只翻译指令+按 RootFS 加载库，不重映射绝对文件路径**。
+- 已备好：Ubuntu24 rootfs 补了 **i386 `libnss3/libnspr4/libxtst6`**（`apt-get download`+`dpkg-deb -x` 绕过 stripped-rootfs 的 dpkg 坑）；`steam` uid1001 非 root 用户 + `/mnt/store/steam-home`(NFS) + FEX 配置；`su steam FEX vulkaninfo`→**Turnip A730** ✅；Steam deb(20MB)已解包进 ubuntu24。
+- **正确运行模型（下一步）**：`binfmt_misc + chroot ubuntu24`——① 拷 aarch64 `FEX`+`libFEXCore.so` 进 `ubuntu24/usr/{bin,lib}`；② 注册 `x86_64`/`i386` binfmt → `/usr/bin/FEX`；③ `FEX_ROOTFS=/ chroot /mnt/store/ubuntu24 /bin/bash`；④ root chroot 后 setuid `steam`，`cage`/XWayland 显示；⑤ steam `-cef-disable-gpu -no-cef-sandbox`。
+- 未完成：binfmt 注册与 chroot-Steam 拉起尚待实施；Steam 登录/出图未验证。
+
+## 廿二、binfmt 验证暴露两阻塞（2026-12-10 19:4x）
+- 实测（boot-and-run 直接跑 sb.sh）：
+  1. **`/mnt/store` 未挂**（该 RunCmd 没先跑 store-up）→ ubuntu24 访问不到（易修：先 mount NFS）。
+  2. **内核缺 `CONFIG_BINFMT_MISC`**：`mount -t binfmt_misc` → `unknown filesystem type 'binfmt_misc'`。→ **binfmt+chroot 模型无法工作**（chroot 内 x86 子进程无法经 FEX 透明执行）。
+- **下一步（必须）**：`CONFIG_BINFMT_MISC=y`（内核 .config）→ 重编 Image + 重打 boot.img → 重启验证 `mount binfmt_misc` 可用；再 chroot ubuntu24（先挂 /mnt/store）+ 注册 x86_64/i386 → FEX，降权 steam 拉起 Steam。
+- 现状：设备已回 Android、adb 在线；i386 运行库已补齐；FEX/Turnip(vulkaninfo)=A730 已验证。
+
+## 廿三、chroot 模型不可行 → 正确为「宿主 binfmt + FEX RootFS + bind-mount」 （2026-12-10 19:5x）
+- 已开启 `CONFIG_BINFMT_MISC=y` 并重编 Image + boot.img（已可用）。
+- 实测：`mount binfmt_misc` OK、注册 `fex-x86_64/fex-i386` OK（reg rc=0）。但 `chroot /mnt/store/ubuntu24 /bin/uname` → **failed to run: No such file**。
+- 根因：**FEX 是 aarch64 二进制，ubuntu24 是 x86_64 rootfs**；chroot 内无 aarch64 动态加载器 → FEX 无法在 x86 chroot 内运行；且 aarch64 与 x86_64 的 `libc.so.6` 同名，不能混装。
+- **正确模型**：不 chroot。宿主(Arch aarch64) 注册 binfmt x86→`/usr/bin/FEX`（aarch64 原生可跑，宿主库齐全）；`FEX` 配置 `RootFS=/mnt/store/ubuntu24` 供 x86 库；**Steam 的绝对路径（/usr/lib/steam、/usr/bin/steam、/usr/share/steam 等）用 bind-mount 从 ubuntu24 映射到宿主同名路径**；子进程 x86 exec → 宿主 binfmt → FEX（HOME/RootFS 生效）。非 root 用 steam 用户，cage/XWayland 供显示。
+- 未完成：bind-mount 映射与 Steam 首次拉起/登录仍待实施。设备回 Android。
+
+## 廿四、收尾断点 + 下轮架构精修（FEXBash Overlay，免多目录 bind-mount）（2026-12-10 20:0x）
+- 用户精修（纠正廿三的实现细节）：FEX `RootFS` 是 **Overlay 覆盖模型**，只对**运行在 FEX 内的 x86 进程**生效，并刻意透传宿主 `/etc/os-release` 等；因此之前 os-release=Arch 属**预期**。真正 `FEX <hostpath>` 找不到 `/usr/lib/steam`，是因为 `/usr/bin/steam`、`bin_steam.sh` 是 **shell 脚本**，被宿主 aarch64 `/bin/bash` 执行、没进 FEX Overlay；且脚本内 `uname -m` 会返回 aarch64 触发 Valve 架构异常分支。
+- **更干净落地（下轮首选）**：用 **`FEXBash`**（由 FEX 启动客机 x86_64 `/bin/bash`）执行 `bin_steam.sh` → 脚本链整体在 FEX Overlay 内，`/usr/lib/steam` 自动解析到 ubuntu24，`uname -m`=x86_64，零宿主目录污染。仅当自编 FEX 无 FEXBash 时，才退回单目录 `mount --bind ubuntu24/usr/lib/steam /usr/lib/steam` 兜底。
+- 下轮前置排雷：① `XDG_CONFIG_HOME` 隔离后 FEX 读 `$XDG_CONFIG_HOME/fex-emu/Config.json`，显式导出 `FEX_ROOTFS=/mnt/store/ubuntu24` 最稳；② 检查 `CONFIG_USER_NS=y`（Proton pressure-vessel 需要）；③ 花屏/黑块加 `TU_DEBUG=sysmem`。
+- **本轮断点状态（最理想停靠点）**：设备回 Android、adb 在线；内核已 `CONFIG_BINFMT_MISC=y`（Image+boot.img 已重打）；cust rootfs 含 FEX/thorinit/store-up；`/mnt/store`(40G NFS)=`ubuntu24`(1.9G, i386+amd64, steam.deb 已解包, libnss3/nspr4/xtst6 i386 已补) + `rootfs64`(旧，可弃) + `steam-home`(uid1001)。下轮：FEXBash 零污染起 Steam 首启。
+- 归属：内核 binfmt_misc + 下轮 Steam 落地 = 线二；线一/线三冻结（Steam 点亮后再补 qrtr-ns/pd-mapper 音频）。
+
+
+
+
+
+
+
+
 
 
 
