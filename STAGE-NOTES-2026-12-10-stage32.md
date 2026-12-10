@@ -1,0 +1,143 @@
+# Stage 3.2 轻量起步记录 · 2026-12-10 下午
+
+> 设备 thor/14436a9d，仓库 HEAD `0e1c0d1`。目标：在现有 1.5GiB Arch 上先起轻量 Wayland 合成器 + PipeWire，验证桌面/音频/硬件渲染。
+
+## 一、已完成（持久产物）
+- **rootfs 扩容安装**（`F:\thor\work\archimg\thor-rootfs.img`，ext4 1.5GiB）：装入
+  `weston 15.0.1`、`pipewire 1.6.12`、`wireplumber 0.5.19`、`alsa-utils 1.2.16`、`seatd 0.9.3`、`libinput`（原有 mesa 26.3.1 + vulkan-freedreno）。占用 860M→1.1G，剩 396M。
+- **已部署到设备 cust**：push 到 /data/local/tmp → `dd` 进 `/dev/block/sda27` 的 `thor-rootfs.img`（1,610,612,736B，e2fsck 干净）。可用脚本 `lead-stage1\tmp\{install-wayland,fsck-image}.sh` + push+dd。
+- **Arch 正常 boot**：`fastboot boot out/boot/thor-persist-high.img` → 串口 `arch` → mountroot(loop cust/thor-rootfs.img)→chroot /bin/bash。DRM：`/dev/dri/card1`，`card1-DSI-1 = connected`，fb0=`msmdrmfb`。
+- **硬件渲染（面板）已验证**：`vkcube --wsi display` 在面板跑满 5s（rc=124=被 timeout 杀），日志 `Selected GPU 0: Turnip Adreno(TM) 730 ... 1.4.363 (26.3.1)`。→ 显示 + Adreno/Turnip 出图 OK。
+- **weston 合成器可运行（headless 后端）**：`weston --backend=headless` 正常初始化，`Output 'headless' enabled`，`desktop-shell.so` 启动。→ 合成器本体 OK。
+
+## 二、卡点：weston 上「DRM/面板」后端缺 seat
+- weston 15 的 drm 后端强制用 **libseat** 拿 seat；本系统 **没有 logind**（`arch` 是 chroot→bash，非 systemd），且 **Arch 的 libseat 未编译 builtin 后端**，`weston-launch` 在 weston 15 已移除。
+- 用 `seatd -g root`：libseat 能连上（"Seat opened with backend 'seatd'", "session control granted"），但随后 **`ERROR: could not open DRM device '/dev/dri/card1'`**；seatd debug 显示 "No clients on seat0 to activate / Closing active VT / Removed client"——VT-bound seat 在这种串口控制台环境下无法正常激活，客户端随即被踢。
+- 试 `openvt -f -c 1 -w -- seatd` 想给它一个真 VT：结果**把 PID1 的 bash 挂起**（串口只回显不执行），最后靠重启恢复。**教训：不要从串口 openvt -f 切 VT。**
+
+## 三、下一步方案（待办）
+1. **给 libseat 编 builtin 后端**（首选，最小改动）：交叉编译 `libseat.so.1`（`-Dbuiltin=enabled`）替换进 rootfs，`LIBSEAT_BACKEND=builtin weston --backend=drm --drm-device=/dev/dri/card1`。builtin 以 root 直接开 DRM/设 master，不依赖 logind/seatd。
+   - 现状：GitLab archive 被代理返回 HTML；git clone 卡住；改从 GitHub `kennylevinson/seatd` 源构建（进行中）。
+2. **改为启动 systemd**（更彻底）：让 `arch` 的 switchroot 执行 `/sbin/init`（systemd），由 logind 提供 seat，weston 上电自启。需改 `init_p190.c` 的 arch 命令并重建 boot.img。
+3. 备选：仍用 seatd，但由 systemd 服务或正确 VT 会话启动（避免手工 openvt）。
+
+## 四、PipeWire（未上机验证）
+- 已装 pipewire/wireplumber/alsa-utils；`/root/atest.sh` 已写入（起 pipewire+wireplumber，`pw-cli ls Node`、`aplay -l`）。
+- 注意：mainline 音频受 ADSP/codec 限制，PipeWire 能起但可能无真实声卡节点；需上机看 `aplay -l`。
+
+## 六、尝试修 seat（libseat builtin + shim）——仍上不了 DRM，结论
+- 交叉编译 **libseat 0.9.1**（GitHub `kennylevinsen/seatd`，`-Dlibseat-builtin=enabled -Dlibseat-seatd=disabled -Dlibseat-logind=disabled`），替换 rootfs `/usr/lib/libseat.so.1`（136KB aarch64）。
+- `LIBSEAT_BACKEND=builtin weston --backend=drm`：能 "Started embedded seatd / session control granted"，但**仍 `ERROR: could not open DRM device '/dev/dri/card1'`**。
+- 写 `libseat-shim.so`（LD_PRELOAD，把 `libseat_open_device` 直接 `open(path,O_RDWR)`）：`LD_DEBUG=bindings` 证实已绑定到 shim，但 **weston 根本不调用 `libseat_open_device`**（shim 日志无任何记录），却仍报“打不开 card1”；而同环境下 root 直接 `open("/dev/dri/card1")` = 成功。
+- **结论**：weston 15 的 drm 后端在这条路径上**绕过了 libseat**、自己开 DRM 失败（疑似 weston15 与 card1/KMS 或本内核 DRM 交互问题），**不是 seat 层能解决的**。后续应：换回**带 weston-launch 的旧版 weston（≤13.x）**、或用 **cage/sway（同样依赖 libseat，需另解）**、或读 weston15 `drm_device_open` 源码定位。
+
+## 七、今日结论 / 下一步
+- 已达成：rootfs 装好 weston+pipewire；Arch 正常 boot；**面板 vkcube 硬件渲染（Turnip 730）通过**；weston 合成器本体（headless）可运行。
+- 未达成：**weston 上 DRM/面板**（seat + weston15 drm 后端双重坑）。这是 Stage 3.2 桌面合成为主的卡点。
+- 下一步（建议）：① 换 weston 13（有 weston-launch，绕开 libseat）先上 DRM 桌面；② 或深挖 weston15 drm_device_open；③ PipeWire 上机验证（`/root/atest.sh`）；④ 之后才 FEX/Steam。
+- 设备状态：已回 Android（adb 在线）。rootfs（含 weston/pipewire/shim）已持久化在 cust。
+
+## 八、突破：cage（wlroots）成功上 DRM 面板 ✅
+
+关键洞察：**wlroots 系合成器（cage/sway）确实调用 `libseat_open_device`**（weston 15 不走这条路），所以我们的 builtin libseat + `libseat-shim.so` 组合对 cage 生效。
+
+- 安装 `cage 0.3.1` + `wlroots0.20`。
+- 运行：
+  ```
+  LD_PRELOAD=/usr/lib/libseat-shim.so LIBSEAT_BACKEND=builtin \
+  WLR_BACKENDS=drm WLR_DRM_DEVICES=/dev/dri/card1 WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=gles2 \
+  cage -- /usr/bin/weston-simple-egl
+  ```
+- 结果（真机验证）：
+  - shim：`libseat_open_device(/dev/dri/card1) fd=13`（成功打开，绕过 seatd 设备开失败）。
+  - DRM：`Initializing DRM backend for /dev/dri/card1 (msm)`，2 CRTC / 8 plane，`DSI-1 connected`，`Modesetting 1440x3200@59.977Hz`。
+  - EGL/GL：`EGL driver msm`，`GL renderer FD730`，`GLES 3.2 Mesa 26.3.1`（Turnip/freedreno 硬件渲染）。
+  - 进程：cage(235/238)+ weston-simple-egl(252) 存活；**dmesg 中 DPU DSC 帧持续提交：5s=152 帧 ≈ 30fps** → 面板上有活动 Wayland 合成器画面。
+- 残留小问题（非阻塞）：`Failed to allocate shm file for format table`（linux-dmabuf 格式表），`Cannot find Xwayland binary /usr/bin/Xwayland`（cage 尝试起 Xwayland，缺 xorg-xwayland）——不影响主画面；后续可装 `xorg-xwayland` 消掉。
+- **待固化**：把上述启动写成 `/root/wstart.sh`（含 XDG_RUNTIME_DIR、env、cage -- 客户端），作为以后 autostart 入口。
+- **用户目视确认（2026-12-10 14:xx）**：手机屏幕看到**旋转的三角形/面**，cage + weston-simple-egl 出图；同时 dmesg 4s=122 帧 ≈ 30fps。→ **Stage 3.2「Wayland 合成器 + 硬件渲染上屏」目标达成（已目视验证）。**
+
+## 七、今日结论 / 下一步（更新）
+- ✅ 已达成：rootfs 装好 weston+pipewire+cage；Arch 正常 boot；**面板 vkcube 硬件渲染**；**cage Wayland 合成器在面板以 ~30fps 硬件渲染运行**（Stage 3.2 核心桌面目标达成，真机待用户目视确认）。
+- ⏳ 待办：① 固化 `/root/wstart.sh` 启动脚本（并考虑 autostart）；② 装 `xorg-xwayland` 消 XWayland 报错；③ PipeWire 上机验证（`/root/atest.sh`）；④ 之后 FEX-Emu/Steam（需解决 >1.5GiB 存储）。
+- 设备状态：此刻在 mainline/Arch 且 **cage 正在跑**（面板有画面）；adb 不可用（RAM 启动）；需要回 Android 时串口 `reb`。
+
+## 五、复现手柄
+- 装/改 rootfs：`sudo bash lead-stage1\tmp\install-wayland.sh`；写脚本 `write-wtest2.sh`；fsck `fsck-image.sh`。
+- 部署：`adb root; adb push thor-rootfs.img /data/local/tmp/rootfs-new.img; adb shell 'mount /dev/block/by-name/cust /mnt/leadcust; dd if=/data/local/tmp/rootfs-new.img of=/mnt/leadcust/thor-rootfs.img bs=4M; sync; umount /mnt/leadcust'`。
+- 引导+跑：`powershell -File lead-stage1\tmp\boot-and-run.ps1 -RunCmd 'sh /root/wtest2.sh' -RunMs 34000`。
+- 恢复：串口 `arch` 后 shell 若挂起，重启设备（本机 22:59 断电或长按电源）即可回 Android（mainline 仅 RAM 运行，不写分区）。
+
+## 九、第二轮进展（14:xx，继续）
+- **装 `xorg-xwayland 24.1.15`**：cage 的 `Cannot find Xwayland` 报错消失（Steam/X11 后续要用）。
+- **固化启动脚本 `/root/wstart.sh`**：内置 XDG_RUNTIME_DIR、`LIBSEAT_BACKEND=builtin`、`LD_PRELOAD=/usr/lib/libseat-shim.so`、`WLR_BACKENDS=drm`、`WLR_DRM_DEVICES=/dev/dri/card1`、`WLR_LIBINPUT_NO_DEVICES=1`、`WLR_RENDERER=gles2`，最后 `exec cage -- "$CLIENT"`（默认 weston-simple-egl，可传参）。实测启动即 `GL renderer FD730` + `Modesetting 1440x3200`。
+- **修 dmabuf 告警**：`/dev/shm` 之前不存在 → `Failed to allocate shm file for format table`。在 wstart.sh 里 `mkdir -p /dev/shm` + `mount -t tmpfs -o mode=1777,size=256M tmpfs /dev/shm`，**dmabuf 报错消失**（对后续零拷贝/视频/Steam 有用）。
+- **PipeWire 上机验证**：`/root/atest.sh` → `pw-cli ls Node` 有 `Dummy-Driver`/`Freewheel-Driver`（**pipewire 守护进程能起**），但 `aplay -l` = **no soundcards found** → mainline 下无实际声卡（ADSP/codec 缺失），音频只能起图、无输出。
+- **GMU flake 影响 demo**：连续暖重启下，两次验证启动都命中 GMU 抖（`Timeout waiting for GMU OOB set PERFCOUNTER/GPU_SET` → `preemption timed out / hangcheck recover`）：合成器起、DRM modeset 成功，但 GPU 不渲染帧（dsc 计数=0）。→ **demo 需要「GPU 正常」的那次启动**（用户此前已目视看到旋转三角，证明能力 OK）；暖重启会放大抖率。
+- **设备卡死自愈**：Arch 的 PID1 bash 偶发被挂起（串口只回显不执行）→ **约 30–60s 硬件看门狗自动重启回 Android**，等待即可，无需手动。
+- 现状：设备已回 Android、adb 在线；cust 内 rootfs 含 weston/pipewire/cage/xorg-xwayland/shim/wstart.sh，全部持久化。
+
+## 十、音频恢复进展（2026-12-10 15:xx，按用户纠偏「优先捡回音频」）
+- 结论纠偏成立：**不是缺驱动/config**。当前内核音频/ADSP 配置齐全且与统一基线逐项一致；缺的是 Arch rootfs 里的 固件+模块+运行时（已补齐）。
+- 已把音频栈补进 Arch rootfs（`archimg/thor-rootfs.img`，已部署）：
+  - 固件：`/lib/firmware/qcom/sm8450/adsp.*`、`/lib/firmware/cirrus/cs35l41-*`
+  - 运行时：`/usr/bin/adsprpcd`、`/usr/lib/libadsprpc.so`、`libadsp_default_listener.so`、`/usr/lib/rfsa/adsp/*`(42)、`/usr/share/qcom/*.jsn`
+  - 内核模块：`/lib/thor-audio/*.ko`（41 个，**符号依赖自动拓扑排序**）+ `/root/audio-up.sh`
+  - 机器驱动：`qcom,sm8450-sndcard` 由 **`snd-soc-sc8280xp.ko`** 提供（项目给 sc8280xp.c 加了 sm8450 兼容）。
+- 真机结果（`/root/audio-up.sh`）：
+  - ✅ **ADSP remoteproc: `adsp state=running`**（固件来自 initramfs）
+  - ✅ **两个 CS35L41 扬声器功放 probe 成功**（i2c 0x42/0x43, Rev B2）
+  - ✅ 41 个模块**全部 insmod 成功**（无符号错误）
+  - ❌ 仍无 sound card：`aplay -l` 空；`/sys/bus/gprbus` 不存在；**`gpr` 平台设备未生成**（DT 里 `glink-edge/gpr/service@1=q6apm`、`service@2=q6prm` 存在但没枚举成设备）→ ASoC 组件只有 cs35l41+dummy，缺 q6apm/q6afe/q6asm/q6prm 与 wcd938x/rxmacro/txmacro → machine 卡注册不了。
+  - ⚠️ fastrpc：`no reserved DMA memory for FASTRPC`（DT fastrpc 节点缺 memory-region）；`/sys/bus/soundwire/devices` 空（SoundWire 从设备 wcd938x 等未枚举）。
+- **下一步（音频）**：① 让 GPR 总线/驱动起来（apr.ko 的 gpr 支持 / gpr 设备枚举）→ q6apm/q6prm 组件出现；② SoundWire 从设备枚举（wcd938x/rxmacro/txmacro）；③ 组件齐后 machine 卡注册 → PipeWire 接管；④ 再解决 fastrpc reserved-mem 让 adsprpcd/APM 真正出声。
+
+## 十一、存储（方案 C）结论与待执行
+- **NBD 是 `=m` 且 Arch 无 modules → 不可直接用；NFSv4 `=y` 内建 → 采用 NFSv4**（用户允许的「次选」）。
+- 待执行：PC 侧 F 盘建 32–64GiB 稀疏 ext4 镜像 → WSL 内挂载并导出 NFSv4（经 USB3-NCM 网段）→ 手机 Arch 挂载到数据目录 → 验证读写/符号链接/权限。**尚未开始**（本轮先做音频）。
+
+## 十二、存储方案 C（NFSv4）—— 完成并真机验证 ✅（2026-12-10 15:4x）
+- PC：F 盘建 **40GiB 稀疏 ext4 镜像** `F:\thor\work\nfsstore\steam-store.img`，WSL loop 挂到 `/mnt/steamstore`。
+- WSL：`networkingMode=mirrored`（.wslconfig 确认）；装 `nfs-kernel-server`，`modprobe nfsd`（WSL 内核自带 nfsd.ko），`/etc/exports` 导出 `/mnt/steamstore 192.168.42.0/24(fsid=0,...rw,no_root_squash)`，nfsd threads=8、tcp 2049 监听。
+- Windows：NCM 网卡「以太网 5 (UsbNcm Host Device #2)」= 192.168.42.1/24（已自动获得）；加了防火墙放行 TCP 2049。（ICMP 仍被防火墙拦，ping 不通属正常，TCP 通即可。）
+- 手机 Arch：`usb0=192.168.42.2/24`；`mount -t nfs4 -o vers=4.2,addr=192.168.42.1,nolock 192.168.42.1:/ /mnt/store` → **成功，40G**。
+- **验证**：顺序写 210MB/7.7s ≈ **27.2 MB/s**；软链接✅ 硬链接(links=2)✅ 权限 751✅ flock 文件锁✅ —— 原生 ext4 语义，Steam/FEX 可用。
+- 注意：`mount -t nfs4 192.168.42.1:/ dir` 会报 “didn't pass remote address”，必须带 `-o addr=192.168.42.1`。开机自动挂载待写入启动脚本（`/root/storage-up.sh`）。
+- 一键起服脚本：`lead-stage1\tmp\start-nfs.sh`（WSL 内 sudo 跑）。
+
+## 十三、音频差量排查（步骤2，按用户纠偏，不改 DTS）
+- 纠正：主线 GPR/APR 共用 **`aprbus`**（drivers/soc/qcom/apr.c 注册），此前查 `/sys/bus/gprbus` 是错的。
+- 现状（跑完 audio-up 后）：`/sys/bus/aprbus` **存在但 devices 为空**；`/sys/bus/rpmsg/devices` 有 glink 通道(IPCRTR/adsp_apps/fastrpcglink/…)，ADSP running、cs35l41 probe。**但 `gpr` 平台设备未生成**（同级 `fastrpc` 平台设备已生成并 probe），故 apr 无法从 `glink-edge/gpr/service@1(q6apm)/@2(q6prm)` 实例化子设备 → q6apm/q6prm 组件缺失 → machine(snd-sc8280xp) 卡注册不了 → 无 sound card。
+- 下一步（差量法）：① 对照 `thor-unified-release.img`（已证发声）的 DTB 与启动链，比较其 `glink-edge/gpr` 节点与本 DTB 差异（只读比较，不改 DTS）；② 查 gpr 设备为何未实例化（是否需 `qcom_glink_smem`/`pdr_interface`/`qrtr`/`pd-mapper` 或加载时序/`qcom,gpr` 绑定的模块缺失）；③ 逐行比对 unified 的 q6load/aud 脚本与 `/root/audio-up.sh`，补齐缺失守护/拓扑/时序。
+
+## 十四、音频 1 轮收口结论（2026-12-10 17:xx）→ 暂缓，转 FEX/Steam
+按用户纠偏做差量定性：
+- **gpr 是 rpmsg 驱动**（非平台设备），依赖 ADSP 广播 `adsp_apps` 通道；实测 `/sys/bus/rpmsg/devices` **确有 adsp_apps**（还有 IPCRTR/adsp_apps/fastrpcglink 等）→ 传输层 OK。
+- `/sys/bus/aprbus` 存在但**为空**；根因指向 **PDR 保护域未就绪**：apr 需 `pdr_add_lookup` 后等 PD ready 才在 aprbus 建 q6apm/q6prm 子设备，而 PD 就绪依赖用户态 **`qrtr-ns` + `pd-mapper`** 守护 + `adspr.jsn` 映射。Arch rootfs 里 **`adspr.jsn/adspua.jsn` 有，但缺 `qrtr-ns`/`pd-mapper`/`libqrtr`**。
+- 包源核查：ArchARM 仓库**无** qrtr/pd-mapper 包（仅 AUR `qrtr-git`，`pd-mapper` 无）→ 补齐需**从源码编译** qrtr-ns+pd-mapper(+libqrtr)，超出「1 轮」范围。
+- **判定**：现场属 (3) —— adsp_apps 在、aprbus 缺子设备，原因是缺 PDR 用户态守护（非 DTS、非驱动缺失）。**按止损规则：音频暂缓**（下次可从源码补 qrtr-ns/pd-mapper 收尾）。
+
+## 十五、步骤3可行性（FEX/Steam）—— 关键事实
+- ArchARM 仓库**没有** `fex-emu / box64 / box86 / wine / steam / tini / dumb-init`；只有 `gamescope 3.17.1`。
+- 含义：FEX-Emu + x86_64 根文件系统 + Steam **不是 apt/pacman 装包能解决**，需要：① FEX-Emu（aarch64）预编译发行包或源码编译 + binfmt；② 一个 x86_64 Linux rootfs（放 /mnt/store）经 FEX 运行；③ Steam x86_64 客户端 + Vulkan thunk。**工作量较大，需明确获取途径（预编译 release vs 源码构建）**。
+- PID1 加固：`tini/dumb-init` 均无包；可自编极小静态 reaper 或在 init_p190 `arch` 里 exec 之（需改 init+重建 boot.img）。
+
+## 十七、FEX-Emu 交叉编译 + 真机跑通 x86_64 ✅（2026-12-10 18:5x）
+- **预编译渠道全堵**：GitHub FEX release 0 资产；packagecloud 404；PPA 仅源码/路径 404。→ 采用 **WSL 交叉编译**（用户选定）。
+- **交叉编译配方（成功）**：
+  - 依赖：`clang lld nasm` + `g++-aarch64-linux-gnu`（FEX **只支持 clang，不支持 gcc**）。
+  - 源码：`git clone --depth1 --recurse-submodules --shallow-submodules https://github.com/FEX-Emu/FEX.git`（1.6G）。
+  - cmake（clang 交叉工具链 aarch64-linux-gnu，`-fuse-ld=lld`）：`-DBUILD_FEXCONFIG=false -DBUILD_THUNKS=false -DENABLE_LTO=false -DENABLE_CCACHE=false`（ccache 会因 ~/.ccache 权限失败；FEXConfig 需 Qt5 故关）。
+  - **不要 `ninja` 全建**（会跑 unittests 的 aarch64 测试二进制而失败）；只建目标：`ninja FEX FEXServer FEXBash FEXRootFSFetcher FEXGetConfig libFEXCore.so`。
+  - 产物：`Bin/FEX`(4.5M aarch64 PIE)、FEXServer/FEXBash/FEXRootFSFetcher/FEXGetConfig、`FEXCore/Source/libFEXCore.so`(3M)。
+- **部署**：`/usr/bin/FEX*` + `/usr/lib/libFEXCore.so` + `/usr/share/fex-emu`(Data) 已装进 Arch rootfs（已 dd 进 cust）。
+- **x86_64 rootfs**：Arch x86_64 bootstrap（127,777,964B）解压到 **`/mnt/steamstore/rootfs64`(593M)**，手机经 NFS 见 `/mnt/store/rootfs64`。
+- **FEX 配置**：`/root/.fex-emu/Config.json` = `{"Config":{"RootFS":"/mnt/store/rootfs64"}}`。
+- **真机验证（Arm 手机跑 x86_64）**：
+  - `FEX /mnt/store/rootfs64/bin/uname -a` → `Linux (none) 6.11.0 # SMP ... x86_64 GNU/Linux`（rc=0）
+  - `FEX .../bin/sh -c "echo FEX_X86_OK; uname -m"` → `FEX_X86_OK` / `x86_64`（rc=0）
+- **待办（Steam）**：① 需要**重编 FEX 带 thunks**（`-DBUILD_THUNKS=true`，Vulkan/图形 thunk，依赖 libdrm/vulkan-headers/xxhash 等 aarch64 交叉库）；② 在 rootfs64 里安装 **Steam x86_64 客户端**（需 guest 网络/离线包）；③ 用 cage/XWayland + Vulkan thunk 拉起，命中 Turnip Adreno 730。④ PID1 加固（tini 无包，自编 reaper 或改 init）。
+
+
+
+

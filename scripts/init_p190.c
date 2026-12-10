@@ -1026,6 +1026,20 @@ static void do_arch(void)
 	sc3(SYS_dup3, gfd, 0, 0);
 	sc3(SYS_dup3, gfd, 1, 0);
 	sc3(SYS_dup3, gfd, 2, 0);
+	/* 优先用极简 PID1 回收器（/thorinit）拉起交互 shell，避免 bash 当 PID1 卡死 */
+	{
+		char *a2[2];
+		char *e2[4];
+
+		a2[0] = (char *)"/thorinit";
+		a2[1] = 0;
+		e2[0] = (char *)"TERM=dumb";
+		e2[1] = (char *)"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin";
+		e2[2] = (char *)"HOME=/root";
+		e2[3] = 0;
+		sc3(SYS_execve, (s64)"/thorinit", (s64)a2, (s64)e2);
+		put("[arch] /thorinit exec failed, fallback /bin/bash\r\n");
+	}
 	{
 		char *av[3];
 		char *ep[3];
