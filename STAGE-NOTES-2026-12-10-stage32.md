@@ -321,6 +321,14 @@
 - 新状态：卡在 **`Extracting package...` + `Show window` 阶段**（FEX 下解包 64 位客户端 tar 慢/CPU 累计 ~10s），随后设备重启回 Android（该 boot 非 GMU OOB）。Steam 3006M、`ubuntu12_64/steamwebhelper` 在。
 - 下轮：① 给解包留足时间（`Extracting package` 到 `steamwebhelper` 起窗可能数分钟，别误判）；② 若反复在解包后重启，按既定「锁 GPU 最低频 vs GMU」排查（但当前 `renderD128=600` 已封 Adreno，重启更像 CPU/内存压力或偶发）；③ 出窗后若白屏优先试 `dbus-run-session --`。
 
+## 四十、零重启取证：重启前心跳缺失 + package 残留 50 个待解包（2026-12-11 22:3x）
+- **Android 复位码**：`pdreason=0x2`（PS_HOLD，SoC 主动复位）、`pureason=0x80001`、`bootreason=bootloader`；电池 **100% / 4.438V / 33.9°C** → 排除过热与低电。与之前每次一致。
+- **`diag-mon.log` 只有 21:35/21:36 两行**（`steam_dir=3.0G mem≈10.1G`），22:20 那轮的 5s 心跳**完全没落盘** → 说明心跳进程在 22:20 启动后即未生效（`setsid` 子进程随 cage 会话结束被杀或未起），**重启瞬间的温度/内存数据缺失**。这是取证盲点，下轮心跳要独立于 cage 并用 `nohup ... &` 双重脱离。
+- **`Steam/package/` = 1015MB、50 个 `.zip.vz.*_<size>`**（`bins_*/runtime_*/webkit_*/steamui_*` 等），`steam_client_steamrt64` 清单 9.7K、`installed` 仍为 0 → **每次冷启都会重新重型解包**，这正是重启诱因；`check-requirements` 已是 `exit 0` 旁路、`ubuntu24/tmp` 已清。
+- **PC 原生解包尝试失败**：chroot 内直接跑 `bin_steam.sh` **静默无输出即退出**（`rc=0`），`ps` 看不到 Steam 进程；`ubuntu24` 与 WSL 均**无 Xvfb**。推测：无可用 X（`DISPLAY` 缺失/连不上）时 `steam.sh` 走 console UI 分支后快速退出，未进入解包。
+- 结论：**手机端「解包→出窗」仍是唯一路径，且它就是重启触发点**；PC 侧要解包得先给 chroot 一个可用 X（装 Xvfb 到 ubuntu24 或 WSL），成本不小。
+- 下轮二选一：① 给 `ubuntu24` 装 Xvfb，PC 原生把 50 包解完（彻底绕开手机峰值），再手机零解包直冲登录窗；② 手机端解包但**心跳独立+限频+分次**，定位重启阈值。
+
 
 
 
