@@ -226,7 +226,26 @@
 - **新卡点（下一处，极简 init 典型缺口）**：`steam-runtime/setup.sh` 停在 **4%**，报 `setup.sh: line 131: /dev/fd/63: No such file or directory`（bash 进程替换）。根因：`devtmpfs` 不自动建 `/dev/fd`、`/dev/std{in,out,err}` 软链与 `/dev/pts`（通常 systemd/udev 补建；我们极简 thorinit 未做）。
 - **看门狗/GPU 纪律**：本次在 GMU OOB 抖动启动上叠跑 Steam 负载导致看门狗重启；下轮起 **GMU 坏启一票否决**（`dmesg` 见 `PREPARE_SLUMBER`/`OOB` 超时即重启重进）。
 - 断点（2026-12-11 18:3x）：设备回 Android、adb 在线；`out/boot/thor-persist-high.img` 已含 switch_root（init 改）；`/mnt/store/steam-bin/ldd` shim 在 NFS；`init_p190.c` 已提交仓库。
-- **下轮第1步（4 行软链根治）**：`ln -sfn /proc/self/fd /dev/fd; ln -sfn /proc/self/fd/0 /dev/stdin; .../1 /dev/stdout; .../2 /dev/stderr; mkdir -p /dev/pts; mount -t devpts devpts /dev/pts`（固化进 store-up.sh 或 thorinit）；验证 `su steam -c 'cat <(echo fd_ok)'` 打印 fd_ok。然后干净 GPU 冷启 + 方案 A 冲过 setup.sh 100% → Steam 登录窗。
+- **下轮第1步（4 行软链根治）**：`ln -sfn /proc/self/fd /dev/fd; ln -sfn /proc/self/fd/0 /dev/stdin; .../1 /dev/stdout; .../2 /dev/stderr; mkdir -p /dev/pts; mount -t devpts devpts /dev/pts`（固化进 store-up.sh 或 thorinit）；**另加 `/dev/shm`：`mkdir -p /dev/shm && mountpoint -q /dev/shm || mount -t tmpfs -o mode=1777 tmpfs /dev/shm`**（极简 devtmpfs 也不建 /dev/shm，steamwebhelper/CEF 强依赖 POSIX 共享内存，提前补可避免空白窗/闪退）；验证 `su steam -c 'cat <(echo fd_ok)'` 打印 fd_ok。然后干净 GPU 冷启 + 方案 A 冲过 setup.sh 100% → Steam 登录窗。
+
+## 三十、devtmpfs 三项补齐完成并验证；Steam 负载下整机重启（2026-12-11 18:4x）
+- **本轮目标（devtmpfs 缺口）已闭环并真机验证**（干净 GMU 启动上）：
+  - `ln -sfn /proc/self/fd /dev/fd` 等 + `mkdir /dev/{pts,shm}` + `mount -t devpts` + `mount -t tmpfs -o mode=1777 tmpfs /dev/shm`。
+  - `su steam -c 'cat <(echo fd_ok) && unshare -Ur id && touch /dev/shm/.shm_ok'` → **`fd_ok` / `uid=0(root)` / `shm_ok` / `uname=x86_64`** 全绿。`/dev/fd` 进程替换、unpriv userns、POSIX 共享内存都对 steam 可用。
+  - 同时确认 `/usr/lib/steam` bind、renderD128 666、`/run/user/1001` 就位。
+- **新问题：Steam 负载下整机反复重启回 Android**（本 boot 起 dmesg 无 GMU 但跑 Steam 后 COM5 掉、adb 回 Android；上一轮同现象）。Steam 进程当时：`bin_steam.sh` + `srt-logger(FEX)` 在跑，但 `console-linux.txt`(mtime 10:44 旧) 未更新、`steam-firstboot.log` 0 字节（steam.sh 进 "Log already open" 后输出转 Steam 自身日志）。
+- 另：`cage` 的 Xwayland 固定起在 **`:1`**（清 `/tmp/.X11-unix` 亦如此），已把 wrapper `DISPLAY=:1` 修正（之前写死 :0 导致连不到 X）。
+- **下轮优先排查重启原因**：读 pstore/ramoops（`/sys/fs/pstore/*console*`）或 `dmesg` 最后行，判断是 GPU/GMU hang、watchdog、还是 OOM；严格 GMU 坏启否决 + 干净冷启再试；必要时 Steam 侧再降负载（已 `-cef-disable-gpu`）。
+- 断点：设备 Android、adb 在线；devtmpfs 补丁尚未固化进 `store-up.sh`（本轮为 live 执行，下轮部署时并入镜像）。仓库 HEAD 仍 `1ae1e32`（本轮离线未改仓库）。
+
+## 三十一、pixman 软件合成一枪：死因锁 Adreno 3D；Steam 卡 bwrap（2026-12-11 19:1x）
+- 隔离条件：`chmod 600 /dev/dri/renderD128`（steam 摸不到 Adreno）、`WLR_RENDERER=pixman WLR_RENDERER_ALLOW_SOFTWARE=1`（让 wstart 的 `WLR_RENDERER=${WLR_RENDERER:-gles2}` 可覆盖）、`LIBGL_ALWAYS_SOFTWARE=1`、`-srt-logger-opened`。
+- 结果：cage pixman 正常（DRM DSI-1 modeset 1440x3200、Xwayland :1、glamor 回退 sw 预期）；`setup.sh: Steam runtime environment up-to-date!`（100% 完成）；心跳 `max_temp 45.5→47.8°C`、`mem_avail 10.3GB`、`load≈0.2`；**全程未重启**（COM5 在、adb 无）。
+- **死因定案：Adreno 3D / GLES / Turnip 渲染负载 = 整机重启元凶**；KMS/xwayland、CPU/FEX、OOM、温控（仅 47°C）全部洗清。
+- **但黑屏（命中 2）**：Steam 链存活（`bin_steam`+`srt-bwrap --bind / / true`+`steam-runtime-check-requirements` 在跑），**未见 `steamwebhelper`/GUI 窗口** → 卡在 FEX 下 `bwrap`/userns 自检；`steam.sh` 已到 `Log already open` 后转自身日志。
+- 插曲：`tee: /mnt/store/steam-home/steam-pixman.log: Permission denied`（文件属 root，steam 1001 无法追加）→ 详细输出落在 `/tmp/cage-pixman.log`；已 `chown steam`（下枪可完整抓）。
+- devtmpfs 补丁已**固化写进 `/root/store-up.sh`**（cust，设备持久；F:\ image 尚未含，若下次 redeploy rootfs 需重新固化或先更新镜像）。
+- **下轮**：① 查 FEX 下 `srt-bwrap --bind / / true` 为何卡（FEX 对 bwrap/userns/mount 的仿真），决定是绕过 Steam runtime 自检、还是单点修 FEX；② 单独查 Adreno DRM/GMU（原生 GPU 路径）；③ 修 steam 日志归属便于抓 GUI。
 
 
 
