@@ -265,6 +265,13 @@
 - 注意：该测试设备时钟 1970（脚本未校时）→ 后续 HTTPS 客户端更新会撞证书；完整跑前先 `date -s`。
 - 断点：设备回 Android；ubuntu24 镜像已补 `/lib` 兼容链接（F: 镜像持久）。下轮完整跑：`date -s` + `renderD128=600` + `pixman` + check 旁路 → 客户端自更新 → 登录窗。
 
+## 三十四、单枪单次自更新：跑到 2% 因速率止损（2026-12-11 21:1x）
+- 条件：`date -s 2026-12-11 21:15`（校时成功）、`renderD128=600`、`panic=0`、check-requirements 旁路在位、`pixman` 软合成、日志属 steam。
+- 结果：**32 位 Steam 客户端真的走自更新了**——`Downloading update (3,758 → 9,698 → 12,397 of 504,927 KB)`，HTTPS 拉 `client-update.steamstatic.com` 正常（时钟已对），`Steam` 目录 74M→76M，`package/` 落盘 `resources_*.zip.vz`。
+- **速率实测 ~64 KB/s**（21:16:06 3,838KB → 21:17:38 9,698KB ≈ 64KB/s），493MB 全量 ETA **≈2 小时**；按“单枪不深耗”纪律 stop-loss：kill + sync + reboot Android。
+- 未到登录窗；但**所有 GUI 前置闸门均通过**（32位 ELF 加载、客户端启动、HTTPS 下载、pixman 稳定零重启）。部分包已在 `Steam/package/`，下轮自更新可续传。
+- 下轮：挑长时段让自更新跑完（`diag-mon` 的 `steam_dir` 持续增长判断），再出登录窗；之后转「锁 GPU 最低频 vs GMU」。
+
 
 
 
