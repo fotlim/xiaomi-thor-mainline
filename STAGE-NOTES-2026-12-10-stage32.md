@@ -272,6 +272,13 @@
 - 未到登录窗；但**所有 GUI 前置闸门均通过**（32位 ELF 加载、客户端启动、HTTPS 下载、pixman 稳定零重启）。部分包已在 `Steam/package/`，下轮自更新可续传。
 - 下轮：挑长时段让自更新跑完（`diag-mon` 的 `steam_dir` 持续增长判断），再出登录窗；之后转「锁 GPU 最低频 vs GMU」。
 
+## 三十五、PC 原生 chroot 跑自更新 + CDN 限速定性（2026-12-11 21:2x）
+- 做法：WSL 里 `chroot --userspec=1001:1001 /mnt/steamstore/ubuntu24`，把 `steam-home` 绑到与手机一致的 `/mnt/store/steam-home`（保证绝对 symlink 通用），原生 x86_64 跑 `/usr/lib/steam/bin_steam.sh`。注意该 FEX rootfs **无系统 `etc/passwd/group`**（精简），需补 `steam:x:1001`。
+- 结果：更新确实推进（`package/` 增长，`Steam` 76→88M），但速率仍 **~50–100 KB/s**。
+- **定性**：WSL 出网实测 **1.8 MB/s**（Cloudflare 25MB），`client-update.steamstatic.com` 可连（HEAD 403 正常）；而手机/FEX 与 PC 原生同样 ~50KB/s → **瓶颈=Steam CDN/更新器单连接限速**，与 FEX、USB-NCM、WSL 带宽均无关。493MB ETA 1–3h。
+- 处置：`setsid chroot ...` 把更新**脱离会话常驻**（日志 `/mnt/steamstore/steam-pc-update.log`；进度看 `Steam/logs/console-linux.txt`），PC 保持开机即可后台跑完；WSL/PC sleep 会暂停、恢复可续传。
+- 下轮：确认 `Steam` 目录 ~1GB 且出现更新后客户端；然后手机干净冷启（GMU 否决）+ `date -s` + `renderD128=600` + `panic=0` + pixman → 零下载直冲登录窗；再复核自更新是否覆写 `check-requirements` 旁路。
+
 
 
 
