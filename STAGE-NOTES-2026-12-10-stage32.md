@@ -279,6 +279,15 @@
 - 处置：`setsid chroot ...` 把更新**脱离会话常驻**（日志 `/mnt/steamstore/steam-pc-update.log`；进度看 `Steam/logs/console-linux.txt`），PC 保持开机即可后台跑完；WSL/PC sleep 会暂停、恢复可续传。
 - 下轮：确认 `Steam` 目录 ~1GB 且出现更新后客户端；然后手机干净冷启（GMU 否决）+ `date -s` + `renderD128=600` + `panic=0` + pixman → 零下载直冲登录窗；再复核自更新是否覆写 `check-requirements` 旁路。
 
+## 三十六、自更新完成＋128 位客户端就位；新拦路=X 连接（XOpenDisplay failed）（2026-12-11 21:4x）
+- PC 原生 chroot 更新完成（Steam 2486M、`ubuntu12_64/steamwebhelper` 12.5M 就位）；手机再跑时又补拉 483MB（这次 ~5MB/s，1–2 分钟完成），最终 **Steam 2984M→3.0G**、64 位客户端就位。自更新把 `steam-runtime-check-requirements` 覆写回 ELF → 已重打 `exit 0` 旁路。
+- **新拦路（GUI 只差这一层）**：x86 更新器/64 位客户端起窗时报
+  `CBaseLinuxUpdateUI::BaseCreateWindow: XOpenDisplay failed`
+  `Error: Unable to open a connection to X` / `Check your DISPLAY environment variable`
+  （DISPLAY=:1，cage 的 Xwayland :1 已在、`xhost +local:` 已执行）。
+- 推测：FEX guest 内对 `/tmp/.X11-unix/X1` 的可见性/鉴权（可能 RootFS 有 `/tmp` 导致路径视图/竞态），或 Xwayland lazy 重启后 socket 变化 + `XAUTHORITY` 未透传。
+- 断点：设备回 Android；Steam 3.0G + 64 位客户端持久在 NFS。下轮修 X 连接：检查 `su steam -c 'ls -l /tmp/.X11-unix; DISPLAY=:1 xdpyinfo'`（若 FEX 下看不到，考虑把 /tmp/.X11-unix 绑进 RootFS 或设 `XAUTHORITY`/`xhost` 后再连），通过后即可出登录窗。
+
 
 
 
