@@ -247,6 +247,15 @@
 - devtmpfs 补丁已**固化写进 `/root/store-up.sh`**（cust，设备持久；F:\ image 尚未含，若下次 redeploy rootfs 需重新固化或先更新镜像）。
 - **下轮**：① 查 FEX 下 `srt-bwrap --bind / / true` 为何卡（FEX 对 bwrap/userns/mount 的仿真），决定是绕过 Steam runtime 自检、还是单点修 FEX；② 单独查 Adreno DRM/GMU（原生 GPU 路径）；③ 修 steam 日志归属便于抓 GUI。
 
+## 三十二、起 bwrap：自检卡死根因 + 旁路后卡 FEX 32 位 ELF（2026-12-11 19:1x-20:xx）
+- 单测（`renderD128=600` 沙箱）：`unshare -Ur id` → `uid=0(root)` rc=0 ✅；但 **`srt-bwrap --bind / / /bin/true` → `bwrap: open /proc/<pid>/ns/ns failed: No such file or directory` rc=1**；**`steam-runtime-check-requirements --verbose` → timeout 124（挂死）**。
+- 结论：**Steam 启动链卡在 FEX 下 `srt-bwrap` 无法正确打开 `/proc/PID/ns/*`（namespace fd）**，自检 hang；userns 本身已通。
+- 旁路：把 `.../steam-runtime/amd64/usr/bin/steam-runtime-check-requirements` 备份为 `.orig` 并换成 `exit 0` shim；配合 `chmod 600 renderD128` + `pixman` 拉起 → **`steam.sh: Steam client's requirements are satisfied`** ✅，随后进入下一阶段。
+- **新单点**：紧接着报
+  `Invalid or Unsupported elf file. This is likely due to a misconfigured x86-64 RootFS` / `Current RootFS path set to '/mnt/store/ubuntu24'`
+  → **FEX 加载 32 位 Steam 客户端（`linux32/steam` / `ubuntu12_32/steam` 的 i386 ELF）失败**。温度 45.9–46.3°C、`mem_avail 10.4GB`、**未重启**（本次 `renderD128` 600 封住 Adreno）。
+- 断点：设备回 Android；下一枪方向 = 让 FEX 正确加载 i386 Steam 客户端（RootFS 的 32 位 loader/库、或 FEX 32bit 模式/参数、或改用 64 位客户端入口）。bwrap 自检旁路与 `check-requirements.orig` 备份已落盘（在 cust/NFS steam-home）。
+
 
 
 
