@@ -288,6 +288,18 @@
 - 推测：FEX guest 内对 `/tmp/.X11-unix/X1` 的可见性/鉴权（可能 RootFS 有 `/tmp` 导致路径视图/竞态），或 Xwayland lazy 重启后 socket 变化 + `XAUTHORITY` 未透传。
 - 断点：设备回 Android；Steam 3.0G + 64 位客户端持久在 NFS。下轮修 X 连接：检查 `su steam -c 'ls -l /tmp/.X11-unix; DISPLAY=:1 xdpyinfo'`（若 FEX 下看不到，考虑把 /tmp/.X11-unix 绑进 RootFS 或设 `XAUTHORITY`/`xhost` 后再连），通过后即可出登录窗。
 
+## 三十七、X11 三层排查：鉴权层卡住（Authorization required）（2026-12-11 22:0x）
+- PC 侧先删了 `ubuntu24/tmp`（残留目录，已清）。
+- 上机三层排查结果（`steam-pixman.log`）：
+  - `/tmp` 与 `/tmp/.X11-unix` 均 `1777`；socket `X1` 存在（`srwxr-xr-x`）。
+  - `xhost` 列表：`SI:localuser:steam`、`SI:localuser:root`、`LOCAL:` 均已加入 ✅。
+  - `steam` 用户能看到 `X1`、`XAUTHORITY=unset` ✅。
+  - 但 Steam 起窗仍报 **`Authorization required, but no authorization protocol specified`** → `CBaseLinuxUpdateUI::BaseCreateWindow: XOpenDisplay failed`。
+- 结论：**卡在 Xwayland 的 auth cookie 层**——`xhost +SI:localuser:steam` 与 Xwayland 自带的 `-auth` cookie 文件并存时，非 root 连接仍被拒。
+- 解法（下轮直接上）：给 cage 的 Xwayland 关访问控制 —— `XWAYLAND_EXTRA_ARGS=-ac`（或 `XWAYLAND_ARGS`，按 cage/wlroots 版本），配合已有 `xhost +local:` 必然放通；备选：生成 world-readable `XAUTHORITY`（`xauth -f /tmp/.Xauthority export`）并导出给 steam。
+- 另：`ubuntu24/usr/bin/xdpyinfo` 不存在（rootfs 未装 x11-utils），诊断用它需先补；本轮以 `xhost`/socket 检查替代。
+- 断点：设备回 Android；Steam 3.0G 就绪、requirements 通过、更新器能起（`Steam Client launched`）、只差 X 鉴权这一层出窗。
+
 
 
 
