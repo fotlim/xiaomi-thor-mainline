@@ -1019,8 +1019,13 @@ static void do_arch(void)
 	sc5(SYS_mount, (s64)"/sys", (s64)"/newroot/sys", 0, 4096, 0);
 	sc5(SYS_mount, (s64)"/run", (s64)"/newroot/run", 0, 4096, 0);
 
-	put("[arch] chroot /newroot -> /bin/bash\r\n");
-	sc1(SYS_chroot, (s64)"/newroot");
+	/* switch_root 语义：把 /newroot(loop ext4) MS_MOVE 到 /，再 chroot(".")，
+	 * 使进程 fs_root 与 mount-ns root 对齐，解除 current_chrooted() 导致的
+	 * unshare(CLONE_NEWUSER) EPERM（Steam 需要非特权 userns）。 */
+	put("[arch] switch_root /newroot (MS_MOVE) -> /thorinit\r\n");
+	sc1(SYS_chdir, (s64)"/newroot");
+	sc5(SYS_mount, (s64)".", (s64)"/", 0, 8192 /* MS_MOVE */, 0);
+	sc1(SYS_chroot, (s64)".");
 	sc1(SYS_chdir, (s64)"/");
 
 	sc3(SYS_dup3, gfd, 0, 0);

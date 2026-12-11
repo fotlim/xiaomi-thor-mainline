@@ -192,6 +192,46 @@
 - **本轮断点状态（最理想停靠点）**：设备回 Android、adb 在线；内核已 `CONFIG_BINFMT_MISC=y`（Image+boot.img 已重打）；cust rootfs 含 FEX/thorinit/store-up；`/mnt/store`(40G NFS)=`ubuntu24`(1.9G, i386+amd64, steam.deb 已解包, libnss3/nspr4/xtst6 i386 已补) + `rootfs64`(旧，可弃) + `steam-home`(uid1001)。下轮：FEXBash 零污染起 Steam 首启。
 - 归属：内核 binfmt_misc + 下轮 Steam 落地 = 线二；线一/线三冻结（Steam 点亮后再补 qrtr-ns/pd-mapper 音频）。
 
+## 廿五、FEXBash 实测：FEX RootFS 不虚拟化文件/exec 路径（关键）（2026-12-10 20:2x）
+- 执行：`sh /root/store-up.sh`（已固化 binfmt）→ 预检结果：
+  - ✅ GMU 本次干净；`CONFIG_BINFMT_MISC=y`、`CONFIG_USER_NS=y`；`/proc/sys/fs/binfmt_misc/{fex-x86_64,fex-i386}` 已注册（store-up 幂等固化生效）。
+  - ⚠️ `xhost` 装不上：设备系统时钟错（SSL 证书 not yet valid）→ pacman 失败（可 `date -s` 修后重试）。
+  - `steam` 用户 uid1001 已建；`/mnt/store/steam-home` 属 1001。
+  - ❌ **`su steam -c "FEX_ROOTFS=/mnt/store/ubuntu24 FEXBash -c 'uname -m; ls /usr/lib/steam/bin_steam.sh'"` → 返回 `aarch64` 且 `/usr/lib/steam` 不存在**。
+- **结论**：FEX 的 RootFS **只用于库加载，不虚拟化任意文件路径/子进程 exec 路径**；guest bash 里 `uname` 仍解析宿主 `/usr/bin/uname`(aarch64)。「FEXBash over overlay 免 bind」在 aarch64-FEX + x86_64-rootfs 组合下**不成立**。
+- **真正可行路径**（下轮决策）：① **proot**（用户态 root，非 root 路径重映射）包住 ubuntu24 + FEX —— 即 DroidDeck 内置 proot 的原因，是跑整台 x86 发行版应用（Steam 绝对路径/子进程）的标准解；② 或把 Steam 所需绝对路径（/usr/lib/steam、/usr/bin/steam、/usr/share/... 及运行时 ~/.steam）**逐个 bind-mount** 到宿主（脆弱、易漏）。②已被证明 over-overlay 不可行，①更彻底。
+- 备注：FEXBash 位于 /usr/sbin 与 /usr/bin；FEX/FEXServer/FEXRootFSFetcher 均在。
+
+## 廿六、源码实锤：FEX RootFS = 库/Thunk Overlay，不做全路径虚拟化（2026-12-10 20:5x）
+- 5-min 排障结果：Config RootFS=ubuntu24 正确；ubuntu24 的 /bin/bash、/usr/bin/bash、/usr/lib/steam(bin_steam.sh/bootstrap) 都在；校时✅；xorg-xhost 装好✅(`/usr/sbin/xhost`)。
+- 直调客机 bash（含 root 与非 root、host/guest 两种 exe 路径）：`uname -m` 恒为 **aarch64**、`/usr/lib/steam` 不存在、os-release=Arch；FEX 日志 `Failed to remap /proc/pid/cmdline (prctl EPERM)`（非 root），但**root 下同样 aarch64**。
+- **源码结论**：`FEXCore/…/Context.h` 读 `RootFSPath`；`Source/Tools/LinuxEmulation/LinuxSyscalls/FileManagement.cpp` 中 RootFS 仅用于 **`RootFSFD=LDPath()` 的库/ThunkDB/multiarch 库前缀/PV overlay**；**没有任何针对任意 open/execve 路径的 chroot 式重映射**。
+- 因此：**「FEX 原生 RootFS overlay 跑 Steam（绝对路径+子进程）」在本构建不存在**；要跑整台 x86 发行版应用必须有“路径虚拟化层”：① proot（用户态 root，ptrace 重映射；用户以性能/与 FEX 冲突为由否决）② bind-mount 关键路径到宿主（B；用户暂缓）③ 真 chroot（aarch64-FEX 进 x86-rootfs 不可行）。
+- 现状：设备回 Android；binfmt_misc/时钟/xhost/i386 库/steam 已解包 均就绪，**仅差“路径虚拟化”这一层**才能拉起 Steam。
+
+## 廿八、方案 A（最小 bind）实机：Steam 引导真跑起来了；卡 userns + i386 libc（2026-12-10 22:0x）
+- 做法：`mount --bind /mnt/store/ubuntu24/usr/lib/steam /usr/lib/steam`；`/mnt/store/steam-bin/uname`→客机 x86 uname（PATH 前置，返回 **x86_64**，不动宿主）；`/run/user/1001`；wrapper `unset LD_PRELOAD`；cage+XWayland `:0`；`su steam` 跑 `bin_steam.sh`。
+- **结果（关键进展）**：Steam 32 位 bootstrap 与 **steam-runtime 真的执行了**：`Setting up Steam content`、解包 `ubuntu12_32/steam-runtime`、`ubuntu12_32/steam` 生成、`steam.sh[393]` 跑起来 → **证明 A 能把 Steam 客户端进程链在 FEX 下启动**（非“跑不起来”）。
+- **两个新拦路（kernel/runtime 级，非路径墙）**：
+  1. **`unshare -Ur true` → EPERM**（`CONFIG_USER_NS=y`、`/proc/sys/user/max_user_namespaces=46359`，`unprivileged_userns_clone` 无此 sysctl）→ Steam `steam-runtime-check-requirements`/`bwrap` 报 “No permissions to create a new namespace … Steam now requires user namespaces”，硬闸门。可能是 LSM/AppArmor 限制 unpriv userns 或内核补丁；需内核/安全级排查。
+  2. **32 位 `libc.so.6` 检测缺失**：`steam-runtime-check-requirements` 报 `You are missing the following 32-bit libraries: libc.so.6`（i386 libc 在 ubuntu24 有，需查 FEX 对 i386 libc 的识别/该检查工具为何判缺）。
+- 另外本次 boot 命中 **GMU OOB 抖动**（`a6xx_gmu_set_oob GPU_SET timeout`），GPU 该次不渲染，Steam UI 即使起来也会受影响，需好 boot。
+- 断点：设备回 Android（adb）。下轮方向：① 排查/放通 unpriv userns（内核 Kconfig/LSM/sysctl 或 AppArmor）；② 解决 i386 libc 检测；③ 好 boot + A 启动观察是否出登录窗。仍未引入 proot。
+
+## 廿九、switch_root 解 userns EPERM + ldd shim 解 libc.so.6 误报（2026-12-11 18:xx）
+- **闸门1 userns EPERM 根因并解决（用户判断正确）**：内核 `create_user_ns()` 有 `if (current_chrooted()) return -EPERM`；旧 `init_p190` 的 `arch` 用普通 `chroot` → 进程被判 chrooted → `unshare(CLONE_NEWUSER)` EPERM。改 `init_p190.c` 的 `arch` 为 **switch_root 语义**：`chdir("/newroot") → mount(".","/",MS_MOVE) → chroot(".") → chdir("/") → exec /thorinit`（仅重编 init/initramfs，未动内核 Image）。
+  - 实机验证：`ROOT_UNSHARE && STEAM_UNSHARE: unshare -Ur id → uid=0(root) rc=0`；`/proc/self/mountinfo` root=`7:0 / / - ext4 /dev/loop0`（fs_root==ns_root）。✅ **EPERM 消除，无需改内核/ DTS。**
+- **闸门2 32位 libc.so.6 误报解决**：`steam.sh` line475 `if ! LD_PRELOAD= ldd "$1"`——宿主 aarch64 `ldd` 对 32 位 x86 二进制失败→误判缺 libc.so.6→`Press enter` 卡住。在 steam PATH 前置 `/mnt/store/steam-bin/ldd` shim（`/usr/bin/ldd "$@"; exit 0`）→ 误报消失。
+  - 实机验证：`steam.sh: Running Steam on archarm 64-bit`、`STEAM_RUNTIME enabled`、**`Updating Steam runtime environment...`**，`srt-bwrap`/`steam-runtime-check-requirements` 均正常跑（userns 真通）。两个硬闸门全破。
+- **新卡点（下一处，极简 init 典型缺口）**：`steam-runtime/setup.sh` 停在 **4%**，报 `setup.sh: line 131: /dev/fd/63: No such file or directory`（bash 进程替换）。根因：`devtmpfs` 不自动建 `/dev/fd`、`/dev/std{in,out,err}` 软链与 `/dev/pts`（通常 systemd/udev 补建；我们极简 thorinit 未做）。
+- **看门狗/GPU 纪律**：本次在 GMU OOB 抖动启动上叠跑 Steam 负载导致看门狗重启；下轮起 **GMU 坏启一票否决**（`dmesg` 见 `PREPARE_SLUMBER`/`OOB` 超时即重启重进）。
+- 断点（2026-12-11 18:3x）：设备回 Android、adb 在线；`out/boot/thor-persist-high.img` 已含 switch_root（init 改）；`/mnt/store/steam-bin/ldd` shim 在 NFS；`init_p190.c` 已提交仓库。
+- **下轮第1步（4 行软链根治）**：`ln -sfn /proc/self/fd /dev/fd; ln -sfn /proc/self/fd/0 /dev/stdin; .../1 /dev/stdout; .../2 /dev/stderr; mkdir -p /dev/pts; mount -t devpts devpts /dev/pts`（固化进 store-up.sh 或 thorinit）；验证 `su steam -c 'cat <(echo fd_ok)'` 打印 fd_ok。然后干净 GPU 冷启 + 方案 A 冲过 setup.sh 100% → Steam 登录窗。
+
+
+
+
+
 
 
 
