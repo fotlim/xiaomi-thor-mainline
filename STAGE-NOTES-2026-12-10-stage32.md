@@ -256,6 +256,15 @@
   → **FEX 加载 32 位 Steam 客户端（`linux32/steam` / `ubuntu12_32/steam` 的 i386 ELF）失败**。温度 45.9–46.3°C、`mem_avail 10.4GB`、**未重启**（本次 `renderD128` 600 封住 Adreno）。
 - 断点：设备回 Android；下一枪方向 = 让 FEX 正确加载 i386 Steam 客户端（RootFS 的 32 位 loader/库、或 FEX 32bit 模式/参数、或改用 64 位客户端入口）。bwrap 自检旁路与 `check-requirements.orig` 备份已落盘（在 cust/NFS steam-home）。
 
+## 三十三、32 位 ELF 加载根因=缺 /lib/ld-linux.so.2（usrmerge 断裂）→ 已修通（2026-12-11 21:0x）
+- 离线核查（PC/WSL）：`steam` = `ELF 32-bit i386, PT_INTERP=/lib/ld-linux.so.2`；但 `ubuntu24/lib` 是**实体目录**（仅含 udev，非 `usr/lib` 软链），`/lib/ld-linux.so.2` 不存在；32 位 loader 只在 `usr/lib/i386-linux-gnu/ld-linux.so.2`。→ FEX `FEXInterpreter.cpp:503 if(!Loader.ELFWasLoaded())` 报 “Invalid or Unsupported elf file”。
+- 修复：`ln -sfn ../usr/lib/i386-linux-gnu/ld-linux.so.2 ubuntu24/lib/ld-linux.so.2`；并补 `lib/i386-linux-gnu → ../usr/lib/i386-linux-gnu`、`lib/x86_64-linux-gnu → ../usr/lib/x86_64-linux-gnu`（后者 64 位走 `/lib64→usr/lib64` 本来已通）。
+- 上机验证（`renderD128=600` 沙箱，防 Adreno 重启）：
+  - `FEX ubuntu24/usr/lib/i386-linux-gnu/ld-linux.so.2 --version` → **`ld.so (Ubuntu GLIBC 2.39-0ubuntu8.8) stable release version 2.39`** ✅
+  - `FEX .../ubuntu12_32/steam --version` → **`Steam Client launched` / `Create window` / `Verifying installation...` / download hosts client-update.steamstatic.com** ✅ —— 32 位客户端启动，ELF 报错消失。
+- 注意：该测试设备时钟 1970（脚本未校时）→ 后续 HTTPS 客户端更新会撞证书；完整跑前先 `date -s`。
+- 断点：设备回 Android；ubuntu24 镜像已补 `/lib` 兼容链接（F: 镜像持久）。下轮完整跑：`date -s` + `renderD128=600` + `pixman` + check 旁路 → 客户端自更新 → 登录窗。
+
 
 
 
