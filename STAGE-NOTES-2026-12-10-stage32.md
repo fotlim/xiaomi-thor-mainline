@@ -300,6 +300,27 @@
 - 另：`ubuntu24/usr/bin/xdpyinfo` 不存在（rootfs 未装 x11-utils），诊断用它需先补；本轮以 `xhost`/socket 检查替代。
 - 断点：设备回 Android；Steam 3.0G 就绪、requirements 通过、更新器能起（`Steam Client launched`）、只差 X 鉴权这一层出窗。
 
+## 三十八、更正：`XWAYLAND_EXTRA_ARGS` 无效，须 `WLR_XWAYLAND` 包装 + `chmod 666` socket（2026-12-11 22:2x）
+- **更正一**：wlroots/cage **不认 `XWAYLAND_EXTRA_ARGS`**（会被静默忽略）。真正变量是 **`WLR_XWAYLAND=<可执行路径>`**，用它指向 2 行包装脚本把 `-ac` 转发给 `/usr/bin/Xwayland`。
+- **更正二**：`/tmp/.X11-unix/X1` 权限是 `srwxr-xr-x`（0755，wlroots 按 root umask 022 建）；Linux 上非 root `connect()` Unix socket **必须有 `w` 权限** → 必须 `chmod 666 /tmp/.X11-unix/X*`。且 wlroots 默认不带 `-auth` cookie、靠 `SO_PEERCRED` 只放行 root，FEX/命名空间边界下即触发 `Authorization required`。→ 故 `-ac` 与 `chmod 666` 必须**同时**到位（这也解释了前一轮"xhost 已加 SI:localuser:steam 却仍拒绝"）。
+- 下轮一枪（三件套）：
+  1. `printf '#!/bin/sh\nexec /usr/bin/Xwayland -ac "$@"\n' > /usr/local/bin/xwayland-ac && chmod +x`
+  2. 包装脚本内（cage 建出 X1 之后、su steam 之前）：`chmod 1777 /tmp /tmp/.X11-unix; chmod 666 /tmp/.X11-unix/X*; DISPLAY="$D" xhost +`
+  3. `WLR_XWAYLAND=/usr/local/bin/xwayland-ac WLR_RENDERER=pixman WLR_RENDERER_ALLOW_SOFTWARE=1 sh /root/wstart.sh /root/steam-pixman.sh`
+  - 验证：`ps -ef|grep Xwayland` 含 `-ac`；日志无 `Authorization required`/`XOpenDisplay failed`；socket 变 `srw-rw-rw-`。
+- 备忘：出窗后若白屏无 X 报错，先查 `steamwebhelper` 是否缺 `dbus`，外层套 `dbus-run-session --`。
+
+## 三十九、X11 鉴权彻底打通（WLR_XWAYLAND=-ac + chmod 666 socket）✅（2026-12-11 22:2x）
+- 实施：`/usr/local/bin/xwayland-ac`（`exec /usr/bin/Xwayland -ac "$@"`）+ 包装脚本内 `chmod 666 /tmp/.X11-unix/X*` + `xhost +`；启动 `WLR_XWAYLAND=/usr/local/bin/xwayland-ac WLR_RENDERER=pixman ...`。
+- **验证全绿**：
+  - `ps` 见 **`/usr/bin/Xwayland -ac :2 ...`** ✅（证明 `WLR_XWAYLAND` 生效、`XWAYLAND_EXTRA_ARGS` 确实无效）
+  - socket `srw-rw-rw-`（X1/X2 均 666）✅
+  - `xhost` → **`access control disabled, clients can connect from any host`** ✅
+  - **日志不再出现 `Authorization required` / `XOpenDisplay failed`** ✅ —— Steam 顺利走到 `Using update UI: xwin` → `Create window` → `Show window` → `Extracting package...`
+- 结论：**X11 这一层彻底通关**（两处更正是对的）。Steam 已用 xwin 更新 UI 建窗成功（`Create window` 全文无错）。
+- 新状态：卡在 **`Extracting package...` + `Show window` 阶段**（FEX 下解包 64 位客户端 tar 慢/CPU 累计 ~10s），随后设备重启回 Android（该 boot 非 GMU OOB）。Steam 3006M、`ubuntu12_64/steamwebhelper` 在。
+- 下轮：① 给解包留足时间（`Extracting package` 到 `steamwebhelper` 起窗可能数分钟，别误判）；② 若反复在解包后重启，按既定「锁 GPU 最低频 vs GMU」排查（但当前 `renderD128=600` 已封 Adreno，重启更像 CPU/内存压力或偶发）；③ 出窗后若白屏优先试 `dbus-run-session --`。
+
 
 
 
