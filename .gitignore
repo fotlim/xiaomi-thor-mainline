@@ -50,3 +50,4 @@ patches/audioreach-tdm-v4/
 /out/security/sec.log
 # 备份本体在仓库外（F:\thor\backup\），不进 git；仓库内只保留演练记录与 manifest 副本
 # 注意：out/security/manifest.sha256 与 out/security/recovery-drill-*.md 允许入库（无隐私）
+out/*.nowdt.bak
