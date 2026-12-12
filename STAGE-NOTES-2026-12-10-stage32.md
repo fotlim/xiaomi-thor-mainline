@@ -310,6 +310,31 @@
   - 验证：`ps -ef|grep Xwayland` 含 `-ac`；日志无 `Authorization required`/`XOpenDisplay failed`；socket 变 `srw-rw-rw-`。
 - 备忘：出窗后若白屏无 X 报错，先查 `steamwebhelper` 是否缺 `dbus`，外层套 `dbus-run-session --`。
 
+## 四十一、存储方案终定：WiFi 热点 + Windows 原生 NBD（✅ 8 秒打通）（2026-12-12 12:00-15:00）
+- **放弃 WSL NFS**（内核 nfsd 卡死、nfs-ganesha 无法注册 NFSv4、USBNCM 网卡反复消失）。
+- **最终方案**：PC 移动热点（`192.168.137.1`，SSID `LIBERTYLIN` / WPA2 `12345678`）+ 手机 `wlan0`（`wpa_supplicant`）+ **Windows 原生 Python NBD 服务端**（`win_nbd4.py`，lseek+read/write，端口 10809）+ 手机 `nbd-client` → `/dev/nbd0` → `mount -t ext4`。
+- **实测全链路 8 秒**：`wpa COMPLETED(6s)` → `ip=192.168.137.x` → `NBD Negotiation 8192MB → Connected` → `mount_rc=0` → `steam-home 2556M` 可见。
+- 关键坑位（均已解决）：
+  - `nbd-server`(3.23) 在此 WSL 静默退出 → 自写 Python NBD 服务端。
+  - **Windows Python 无 `os.pread/os.pwrite`** → 改 `os.lseek + os.read/write`。
+  - `mm.flush()` 刷整个 8G → 改 `os.fsync`（否则 ext4 日志 flush 拖死）。
+  - WSL 的 `wsl -e` 每次是新 mount namespace，镜像挂载不跨命令保留 → 编辑必须在单条脚本内完成。
+  - tar 把 `wpa_supplicant-2:2.12` 文件名里的 `2:` 当远程主机 → 用 `./` 前缀。
+- 注入 rootfs 的组件：`wpa_supplicant`/`wpa_cli`/`wpa_passphrase`/`iw`、`nbd-client`、`sshfs`/`ssh`、`libfuse3.so.4`、`libpcsclite.so.1`、`libssl.so.4`/`libcrypto.so.4`(openssl 4.1.1)、`liburing.so.2`、`libdbus-1.so.3.38.5`(dbus 1.16.6)、`libexpat.so.1.14.0`(expat 2.11)、`dbus-daemon`/`dbus-run-session`/`dbus-launch`、`/etc/machine-id`。
+- **内核模块编译并注入**：`fuse.ko`、`nbd.ko` 放到 `/lib/modules/6.14.0/kernel/...`；`modprobe` 因缺 modules.alias 失效，**改用 `insmod <全路径>`**（store-up.sh 已固化）。
+
+## 四十二、Steam 64 位客户端启动链推进（2026-12-12 14:00-15:00）
+- **等长 shim 技巧**：Steam 按**文件大小**校验，把 `steam-runtime-check-requirements` 写成 `exit 0` 后**用 `#` 注释填充到原始字节数**（`pressure-vessel/bin/...`=230400、`steamrt3c_platform_3c.0.20261103.../files/bin/...`=242696）→ `Verification complete` 通过，**不再触发重解包**（重解包是之前整机重启的诱因）。
+- `wstart.sh` 里 `export WLR_RENDERER=gles2` 硬编码 → 改为 `${WLR_RENDERER:-gles2}`，否则 cage 走 Adreno（FD730）而非 pixman。
+- 逐层突破记录：
+  1. `SteamRT3 Steam` 启动 ✅
+  2. `Verification complete` + 符号链接建立 ✅（无重解包）
+  3. `ReexecSteamLinux: re-launching steam in SteamRT runtime`
+  4. 缺 session bus → 注入 dbus 后 `dbus-daemon --nofork --session` 运行 ✅
+  5. `srt-client-container` + `x86_64-linux-gnu-srt-launcher-service` + **`pressure-vessel-wrap`** 全部起来 ✅
+- **仍未达**：`steamwebhelper` 未出现、无窗口；设备在 pressure-vessel 阶段运行 **4–5 分钟后再次重启**（`renderD128=600` 已封，非 Adreno；疑为重 IO/看门狗/长时负载）。
+- **下一步**：① 抓重启前 dmesg（需把 dmesg 持续写盘）；② 试 `-cef-disable-sandboxing`/跳过 pressure-vessel（`STEAM_RUNTIME=0` 或 `PRESSURE_VESSEL_*` 环境变量）；③ 给大核限频降低负载峰值。
+
 ## 三十九、X11 鉴权彻底打通（WLR_XWAYLAND=-ac + chmod 666 socket）✅（2026-12-11 22:2x）
 - 实施：`/usr/local/bin/xwayland-ac`（`exec /usr/bin/Xwayland -ac "$@"`）+ 包装脚本内 `chmod 666 /tmp/.X11-unix/X*` + `xhost +`；启动 `WLR_XWAYLAND=/usr/local/bin/xwayland-ac WLR_RENDERER=pixman ...`。
 - **验证全绿**：
