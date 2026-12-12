@@ -350,6 +350,32 @@
 - 备选（若模块路线受阻）：把 `CONFIG_QCOM_WDT=y` 编进内核 Image（需重编内核，属必要修复）。
 - **其他已确认可用**：存储(NBD over WiFi 8s)、binfmt 注册、`uname shim -> x86_64`、Steam 哨兵 `.steam-disable-steamrt64-client` 生效跳过 pressure-vessel、dbus 会话总线、大核限频（policy4=998400 / policy7=1171200）。
 
+## 四十四、★复位真因再确认：Gunyah 虚拟看门狗（mainline 6.14 完全无支持）（2026-12-12 17:00-18:00）
+- **从 Android 内核日志取证（决定性）**：
+  ```
+  init: Loading module /lib/modules/qcom_wdt_core.ko
+  init: Loading module /lib/modules/gh_virt_wdt.ko
+  gh-watchdog hypervisor:qcom,gh-watchdog: QCOM Apps Watchdog Initialized
+  modprobe: qcom_soc_wdt.ko
+  ```
+  Android 的 device-tree 里是 **`/hypervisor/qcom,gh-watchdog`**（Gunyah 虚拟机看门狗，无 `reg`，走 HVC）。
+- 我们的内核 `6.14.0`：**根本没有 Gunyah 栈**（无 `drivers/virt/gunyah`、无 `CONFIG_GUNYAH`、无 gh-wdt 驱动）。
+  → 无法喂狗 → 约 **290s(≈4.8min)** 后被 hypervisor/TZ 强制 `PS_HOLD` 复位（与空闲/负载无关，已由 idle 对照实测证实）。
+- **尝试过的替代路径（均失败）**：
+  - `qcom-wdt.ko` 用 `watchdog@17c10000`（SM8250 惯例）→ **synchronous external abort**（地址不存在）。
+  - 改用 `watchdog@17410000`（SM8450 timer@17420000 偏移 0x10000 规律）→ **同样 external abort**。
+  - `/dev/mem` 直读寄存器被 `CONFIG_STRICT_DEVMEM` 拦截。
+- **影响**：Steam 的 pressure-vessel 容器（提供 libpng12 等老库）在 FEX 下初始化 >3 分钟，加上启动开销必然撞上 4.8 分钟墙。
+
+## 四十五、Steam 启动链最新战果（17:00-18:00）
+- **USB-NCM 存储路径打通**（不再依赖 WiFi 热点）：`usb0=192.168.42.2` → `nbd-client 192.168.42.1` → `mount_rc=0` → `STORE_OK 2556M`。
+- **`setup.sh` 跑到 100%**（`/dev/fd` 补齐后）——此前长期卡 4% 的问题彻底解决。
+- 62 秒即到 `ReexecSteamLinux: re-launching steam in SteamRT runtime`（容器/verify 均已在 PC 侧预热）。
+- 去掉哨兵走 steamrt64：`srt-client-container` + `pressure-vessel` 起来，但 webhelper 在 4.8 分钟内未完成。
+- 直接跑 `steamrt64/steam`（跳过容器）：62s 就报 `dlmopen steamui.so failed: libgtk-x11-2.0.so.0`；
+  加 `LD_LIBRARY_PATH`（steamrt3 平台库 + scout 旧库）后 → 改为缺 **`libpng12.so.0`**（老库链，逐个补不现实）。
+- **结论**：容器路径是正解，但需要突破 4.8 分钟复位墙。
+
 ## 三十九、X11 鉴权彻底打通（WLR_XWAYLAND=-ac + chmod 666 socket）✅（2026-12-11 22:2x）
 - 实施：`/usr/local/bin/xwayland-ac`（`exec /usr/bin/Xwayland -ac "$@"`）+ 包装脚本内 `chmod 666 /tmp/.X11-unix/X*` + `xhost +`；启动 `WLR_XWAYLAND=/usr/local/bin/xwayland-ac WLR_RENDERER=pixman ...`。
 - **验证全绿**：
