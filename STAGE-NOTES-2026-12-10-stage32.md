@@ -376,6 +376,28 @@
   加 `LD_LIBRARY_PATH`（steamrt3 平台库 + scout 旧库）后 → 改为缺 **`libpng12.so.0`**（老库链，逐个补不现实）。
 - **结论**：容器路径是正解，但需要突破 4.8 分钟复位墙。
 
+## 四十六、方案 D 实测：SMCCC 喂 Gunyah 看门狗 —— **PING 成功但复位墙仍在**（2026-12-12 18:20-19:00）
+- **反汇编 Android `gh_virt_wdt.ko` 核实调用号（完全匹配主线规格）**：
+  ```
+  gh_reset_wdt:    w0=0x86000007 (PING)  x1=0            → smc #0
+  gh_enable_wdt:   w0=0x86000005         w1=0x3          → smc #0
+  gh_disable_wdt:  w0=0x86000005         w1=0x2          → smc #0
+  gh_set_wdt_bark: w0=0x86000008         w1=arg w2=0xffff → smc #0
+  ```
+  通道确认为 **`smc #0`**（非 hvc）。vermagic 匹配 `6.14.0 SMP preempt mod_unload aarch64`。
+- **自编树外模块 `gh_wdt_pet.ko`（~90 行，48K）**：`insmod` 成功，实测
+  ```
+  gh_wdt_pet: STATUS rc=0 a1=0 a2=33494
+  gh_wdt_pet: initial PING rc=0
+  gh_wdt_pet: petting every 10000 ms
+  ```
+  **PING 返回 0（成功）**，但设备仍在 **~291s** 复位（心跳日志最后一条 `up=291.07s`）。
+- **再测禁用**：`insmod gh_wdt_pet.ko disable_wdt=1` → `STATUS rc=0`、**`DISABLE rc=1`（被拒绝）**。
+- **结论**：290s 复位**不是可通过 SMCCC 喂/关的 Gunyah WDT**。结合 Android 侧还有 `qcom_soc_wdt.ko`（无直接 SMC，经 `qcom_scm` API 走 `ARM_SMCCC_OWNER_SIP`），
+  更可能是 **Gunyah 对 primary VM 的存活/启动完成策略（RM 协议 `gh_rm`）**，需要整套 Gunyah RM 消息队列栈，非 60 行模块可解。
+- **实测提速**：去掉大核限频后，USB-NCM 挂载 105s、Steam 启动 106s，**`starting SteamRT3` 后仍在 ~290-330s 复位**；容器初始化需 ~160-200s，仍然赶不上。
+- **断点**：设备在 Android；rootfs 已含 `gh_wdt_pet.ko`（`/root/` 与 `.../watchdog/`），`store-up.sh` 头部已 insmod；仓库 HEAD 见下。
+
 ## 三十九、X11 鉴权彻底打通（WLR_XWAYLAND=-ac + chmod 666 socket）✅（2026-12-11 22:2x）
 - 实施：`/usr/local/bin/xwayland-ac`（`exec /usr/bin/Xwayland -ac "$@"`）+ 包装脚本内 `chmod 666 /tmp/.X11-unix/X*` + `xhost +`；启动 `WLR_XWAYLAND=/usr/local/bin/xwayland-ac WLR_RENDERER=pixman ...`。
 - **验证全绿**：
