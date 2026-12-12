@@ -335,6 +335,21 @@
 - **仍未达**：`steamwebhelper` 未出现、无窗口；设备在 pressure-vessel 阶段运行 **4–5 分钟后再次重启**（`renderD128=600` 已封，非 Adreno；疑为重 IO/看门狗/长时负载）。
 - **下一步**：① 抓重启前 dmesg（需把 dmesg 持续写盘）；② 试 `-cef-disable-sandboxing`/跳过 pressure-vessel（`STEAM_RUNTIME=0` 或 `PRESSURE_VESSEL_*` 环境变量）；③ 给大核限频降低负载峰值。
 
+## 四十三、★根因锁定：`CONFIG_QCOM_WDT=m` 未加载 → 硬件看门狗 ~5 分钟复位（2026-12-12 15:55-16:55）
+- **决定性对照实验**：仅挂 NBD、**完全不跑 Steam / 不启 cage / 不碰 /dev/dri**，心跳显示
+  `[IDLE 16:37:41] up=293.39s T=45.5C mem=10470MB load=0.05` → 设备在**完全空闲**下仍于 ~293s(4.9min) 复位。
+  → **推翻此前所有「Steam/图形栈导致重启」的判断**；重启是**基线缺陷**，与 Steam、pixman、NBD 均无关。
+- 佐证：`no /dev/watchdog`、`pstore` 为空、dmesg 复位前无任何报错、温度 45°C、内存 10.4GB、`pdreason=0x2`(PS_HOLD)。
+- **根因**：`zcat /proc/config.gz | grep WATCHDOG` →
+  `CONFIG_WATCHDOG=y`、`CONFIG_WATCHDOG_HANDLE_BOOT_ENABLED=y`、**`CONFIG_QCOM_WDT=m`**、`CONFIG_QCOM_SCM=y`。
+  Qualcomm APSS/TZ 看门狗是**模块**，而 persistent rootfs **不含任何内核模块**（仅手工注入 fuse.ko/nbd.ko）→
+  **`qcom-wdt.ko` 从未加载 → 无人喂狗 → TZ 约 5 分钟后强制 PS_HOLD 复位**。
+- **修复方案（待执行）**：`make M=drivers/watchdog modules` 编译 `qcom-wdt.ko` → 注入
+  `/lib/modules/6.14.0/kernel/drivers/watchdog/` → 启动脚本 `insmod`。因 `HANDLE_BOOT_ENABLED=y`，驱动绑定后内核会自动接管喂狗，无需用户态守护。
+- **当前阻塞**：WSL 崩溃（`HCS_E_SERVICE_NOT_AVAILABLE`，`vmcompute`/`LxssManager` 不可用），无法编译模块。需重启 PC 或启动 Hyper-V 服务后继续。
+- 备选（若模块路线受阻）：把 `CONFIG_QCOM_WDT=y` 编进内核 Image（需重编内核，属必要修复）。
+- **其他已确认可用**：存储(NBD over WiFi 8s)、binfmt 注册、`uname shim -> x86_64`、Steam 哨兵 `.steam-disable-steamrt64-client` 生效跳过 pressure-vessel、dbus 会话总线、大核限频（policy4=998400 / policy7=1171200）。
+
 ## 三十九、X11 鉴权彻底打通（WLR_XWAYLAND=-ac + chmod 666 socket）✅（2026-12-11 22:2x）
 - 实施：`/usr/local/bin/xwayland-ac`（`exec /usr/bin/Xwayland -ac "$@"`）+ 包装脚本内 `chmod 666 /tmp/.X11-unix/X*` + `xhost +`；启动 `WLR_XWAYLAND=/usr/local/bin/xwayland-ac WLR_RENDERER=pixman ...`。
 - **验证全绿**：
